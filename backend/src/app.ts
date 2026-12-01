@@ -1,6 +1,6 @@
 import { PushError } from './push/errors.js';
 import { registerPushRoutes, type PushRouteDependencies } from './routes/push.js';
-import Fastify, { LogController, type FastifyServerOptions } from 'fastify';
+import Fastify, { LogController, type FastifyServerOptions, type FastifyRequest, type FastifyReply } from 'fastify';
 import { AuthServiceError } from './auth/service.js';
 import { AuthRateLimitError } from './auth/rateLimit.js';
 import type { PlatformDependencies } from './platform.js';
@@ -65,6 +65,129 @@ export interface ExtendedPlatformDependencies extends PlatformDependencies {
   s2sDinnerContext?: S2sDinnerContextService;
 }
 
+interface ErrorHandler {
+  match: (error: unknown) => error is Error & { code: string; status: number };
+  handle: (error: unknown, request: FastifyRequest, reply: FastifyReply) => FastifyReply | Promise<FastifyReply>;
+}
+
+const isClientError = (error: unknown): error is { statusCode: number } =>
+  typeof error === 'object' && error !== null && 'statusCode' in error && typeof error.statusCode === 'number' && error.statusCode >= 400 && error.statusCode < 500;
+
+const createPlanErrorHandler = (): ErrorHandler => ({
+  match: (error): error is
+    | PlanCommandRequiredError
+    | PlanCommandValidationError
+    | PlanOperationIdReusedError
+    | PlanReadValidationError
+    | PlanRecoveryNotFoundError
+    | PlanRecoveryRevisionConflictError
+    | PlanRecoveryResolutionReusedError
+    | PlanScopeInvalidError
+    | MealPlanCapabilityUnavailableError
+    | PlanMigrationQuarantinedError =>
+    error instanceof PlanCommandRequiredError ||
+    error instanceof PlanCommandValidationError ||
+    error instanceof PlanOperationIdReusedError ||
+    error instanceof PlanReadValidationError ||
+    error instanceof PlanRecoveryNotFoundError ||
+    error instanceof PlanRecoveryRevisionConflictError ||
+    error instanceof PlanRecoveryResolutionReusedError ||
+    error instanceof PlanScopeInvalidError ||
+    error instanceof MealPlanCapabilityUnavailableError ||
+    error instanceof PlanMigrationQuarantinedError,
+  handle: (error, _request, reply) => {
+    const e = error as
+      | PlanCommandRequiredError
+      | PlanCommandValidationError
+      | PlanOperationIdReusedError
+      | PlanReadValidationError
+      | PlanRecoveryNotFoundError
+      | PlanRecoveryRevisionConflictError
+      | PlanRecoveryResolutionReusedError
+      | PlanScopeInvalidError
+      | MealPlanCapabilityUnavailableError
+      | PlanMigrationQuarantinedError;
+    return reply.code(e.status).send({ code: e.code, message: e.message });
+  },
+});
+
+const createHouseMigrationErrorHandler = (): ErrorHandler => ({
+  match: (error): error is HouseMigrationPendingError => error instanceof HouseMigrationPendingError,
+  handle: (error, _request, reply) => {
+    const e = error as HouseMigrationPendingError;
+    return reply.code(e.status).header('retry-after', String(e.retryAfterSeconds)).send({
+      code: e.code,
+      message: e.message,
+      retryable: true,
+    });
+  },
+});
+
+const createSyncErrorHandler = (): ErrorHandler => ({
+  match: (error): error is
+    | SyncPayloadError
+    | SyncScopeInvalidError
+    | SyncScopeRequiredError
+    | SyncMembershipRequiredError
+    | SyncDiaryRecipeLimitError
+    | DinnerConsumptionInputError
+    | DinnerConsumptionConflictError =>
+    error instanceof SyncPayloadError ||
+    error instanceof SyncScopeInvalidError ||
+    error instanceof SyncScopeRequiredError ||
+    error instanceof SyncMembershipRequiredError ||
+    error instanceof SyncDiaryRecipeLimitError ||
+    error instanceof DinnerConsumptionInputError ||
+    error instanceof DinnerConsumptionConflictError,
+  handle: (error, _request, reply) => {
+    const e = error as
+      | SyncPayloadError
+      | SyncScopeInvalidError
+      | SyncScopeRequiredError
+      | SyncMembershipRequiredError
+      | SyncDiaryRecipeLimitError
+      | DinnerConsumptionInputError
+      | DinnerConsumptionConflictError;
+    return reply.code(e.status).send({ code: e.code, message: e.message });
+  },
+});
+
+const createPushErrorHandler = (): ErrorHandler => ({
+  match: (error): error is PushError => error instanceof PushError,
+  handle: (error, _request, reply) => {
+    const e = error as PushError;
+    return reply.code(e.status).send({ code: e.code, message: e.message });
+  },
+});
+
+const createBringErrorHandler = (): ErrorHandler => ({
+  match: (error): error is BringError => error instanceof BringError,
+  handle: (error, _request, reply) => {
+    const e = error as BringError;
+    return reply.code(e.status).send({ code: e.code, message: e.message });
+  },
+});
+
+const createAuthErrorHandler = (): ErrorHandler => ({
+  match: (error): error is AuthServiceError => error instanceof AuthServiceError,
+  handle: (error, _request, reply) => {
+    const e = error as AuthServiceError;
+    if (e instanceof AuthRateLimitError && e.retryAfterSeconds !== undefined) {
+      reply.header('retry-after', String(e.retryAfterSeconds));
+    }
+    return reply.code(e.status).send({ code: e.code, message: e.message });
+  },
+});
+
+const ERROR_HANDLERS: readonly ErrorHandler[] = [
+  createPlanErrorHandler(),
+  createHouseMigrationErrorHandler(),
+  createSyncErrorHandler(),
+  createPushErrorHandler(),
+  createBringErrorHandler(),
+  createAuthErrorHandler(),
+];
+
 export const createApp = (
   dependencies: ExtendedPlatformDependencies,
   options: Pick<FastifyServerOptions, 'logger' | 'trustProxy' | 'logController'> = {},
@@ -79,41 +202,26 @@ export const createApp = (
   });
   app.setErrorHandler((error, request, reply) => {
     if (reply.sent) return reply;
-    if (request.url.split('?')[0] === '/v1/chef-chat' && !(error instanceof AuthServiceError)) {
-      if (typeof error === 'object' && error !== null && 'statusCode' in error && typeof error.statusCode === 'number' && error.statusCode >= 400 && error.statusCode < 500) {
+    const path = request.url.split('?')[0];
+    if (path === '/v1/chef-chat' && !(error instanceof AuthServiceError)) {
+      if (isClientError(error)) {
         return reply.code(400).send({ code: 'invalid_payload', message: 'Request payload is invalid' });
       }
       return reply.code(503).send({ code: 'provider_unavailable', message: 'AI chat is unavailable' });
     }
-    if (request.url.split('?')[0] === '/v1/s2s/dinner-context') {
+    if (path === '/v1/s2s/dinner-context') {
       reply.header('cache-control', 'no-store').header('vary', 'Authorization');
       if (dependencies.s2sDinnerContext?.isRequestExpired(request.raw)) {
         return reply.code(503).send({ code: 'service_unavailable' });
       }
-      if (typeof error === 'object' && error !== null && 'statusCode' in error && typeof error.statusCode === 'number' && error.statusCode >= 400 && error.statusCode < 500) {
+      if (isClientError(error)) {
         return reply.code(400).send({ code: 'invalid_request' });
       }
       app.log.error({ error: error instanceof Error ? error.name : 'unknown' }, 'S2S request failed');
       return reply.code(503).send({ code: 'service_unavailable' });
     }
-    if (error instanceof PlanCommandRequiredError || error instanceof PlanCommandValidationError || error instanceof PlanOperationIdReusedError || error instanceof PlanReadValidationError || error instanceof PlanRecoveryNotFoundError || error instanceof PlanRecoveryRevisionConflictError || error instanceof PlanRecoveryResolutionReusedError || error instanceof PlanScopeInvalidError || error instanceof MealPlanCapabilityUnavailableError || error instanceof PlanMigrationQuarantinedError) {
-      return reply.code(error.status).send({ code: error.code, message: error.message });
-    }
-    if (error instanceof HouseMigrationPendingError) {
-      return reply.code(error.status).header('retry-after', String(error.retryAfterSeconds)).send({ code: error.code, message: error.message, retryable: true });
-    }
-    if (error instanceof SyncPayloadError || error instanceof SyncScopeInvalidError || error instanceof SyncScopeRequiredError || error instanceof SyncMembershipRequiredError || error instanceof SyncDiaryRecipeLimitError || error instanceof DinnerConsumptionInputError || error instanceof DinnerConsumptionConflictError) {
-      return reply.code(error.status).send({ code: error.code, message: error.message });
-    }
-    if (error instanceof PushError) return reply.code(error.status).send({ code: error.code, message: error.message });
-    if (error instanceof BringError) {
-      return reply.code(error.status).send({ code: error.code, message: error.message });
-    }
-    if (error instanceof AuthServiceError) {
-      if (error instanceof AuthRateLimitError && error.retryAfterSeconds !== undefined) {
-        reply.header('retry-after', String(error.retryAfterSeconds));
-      }
-      return reply.code(error.status).send({ code: error.code, message: error.message });
+    for (const handler of ERROR_HANDLERS) {
+      if (handler.match(error)) return handler.handle(error, request, reply);
     }
     app.log.error({ error: error instanceof Error ? error.name : 'unknown' }, 'Unhandled request error');
     return reply.code(500).send({ code: 'internal_error', message: 'Internal server error' });
