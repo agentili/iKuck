@@ -189,60 +189,6 @@ export const latestUserSourceLotRevision = (
   return latestLotsById(revisions)[0] ?? null;
 };
 
-export const lotFingerprint = (lot: PantryLot): string => JSON.stringify({
-  ingredientId: lot.ingredientId,
-  label: lot.label,
-  known: lot.known,
-  quantity: lot.quantity,
-  unit: lot.unit,
-  expiresAt: lot.expiresAt,
-  createdAt: lot.createdAt,
-  updatedAt: lot.updatedAt,
-});
-
-const userSourceLotMarkerPrefix = (
-  userId: string,
-  deviceId: string,
-  entityType: string,
-  entityId: string,
-): string => `user-source:${Buffer.from(userId, 'utf8').toString('hex')}:${Buffer.from(deviceId, 'utf8').toString('hex')}:${Buffer.from(entityType, 'utf8').toString('hex')}:${Buffer.from(entityId, 'utf8').toString('hex')}:`;
-
-export const userSourceLotMarkerForLot = (
-  userId: string,
-  deviceId: string,
-  entityType: string,
-  entityId: string,
-  lot: PantryLot,
-): string => `${userSourceLotMarkerPrefix(userId, deviceId, entityType, entityId)}${lotFingerprint(lot)}`;
-
-export const userSourceLotMarkerForItem = (userId: string, item: import('./types.js').StoredSyncItem): string | null => {
-  if (!new Set(['pantry_item', 'pantry_lot']).has(item.entityType)) return null;
-  const lot = storedPantryLot(item);
-  return lot === null ? null : userSourceLotMarkerForLot(userId, item.deviceId, item.entityType, item.entityId, lot);
-};
-
-export const latestUserSourceLotRevision = (
-  markers: readonly string[],
-  userId: string,
-  deviceId: string,
-  entityType: string,
-  entityId: string,
-): PantryLot | null => {
-  const prefix = userSourceLotMarkerPrefix(userId, deviceId, entityType, entityId);
-  const lotId = entityType === 'pantry_item' ? `legacy:${entityId}` : entityId;
-  const revisions = markers.flatMap((marker) => {
-    if (!marker.startsWith(prefix)) return [];
-    try {
-      const value = JSON.parse(marker.slice(prefix.length)) as Record<string, unknown>;
-      const candidate = { ...value, id: lotId };
-      return isPantryLot(candidate) ? [candidate] : [];
-    } catch {
-      return [];
-    }
-  });
-  return latestLotsById(revisions)[0] ?? null;
-};
-
 export const rekeyCollidingLots = (
   existingLots: readonly PantryLot[],
   incomingLots: readonly PantryLot[],
