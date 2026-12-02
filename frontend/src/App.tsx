@@ -32,6 +32,14 @@ import { hydrateDietProfileStore } from './store/dietProfileStore';
 import { hydratePantryStore } from './store/localPantryStore';
 import { usePantryMergeNoticeStore } from './store/pantryMergeNoticeStore';
 
+// ============================================================================
+// Module-level helpers (pure functions, no React hooks)
+// ============================================================================
+
+/**
+ * Reads the verified session from the auth store.
+ * Uses getState() to access the store outside of React render cycle.
+ */
 const readVerifiedSession = (): SyncSession | null => {
   const { user, csrfToken } = useAuthStore.getState();
   if (user === null || csrfToken === null || user.emailVerifiedAt === '') return null;
@@ -43,15 +51,28 @@ const readVerifiedSession = (): SyncSession | null => {
   };
 };
 
+/**
+ * Subscribes to both scope changes and scope availability changes.
+ * Returns a cleanup function that unsubscribes from both.
+ */
 const subscribeVisibleScope = (listener: () => void): (() => void) => {
   const stopScope = subscribeActiveDataScope(listener);
   const stopAvailability = subscribeScopeAvailability(listener);
   return () => { stopScope(); stopAvailability(); };
 };
+
+/**
+ * Returns the current visible scope string.
+ * If scope is writable, returns the scope; otherwise returns 'revoked:<scope>'.
+ */
 const getVisibleScope = (): string => {
   const scope = getActiveDataScope();
   return isScopeWritable(scope) ? scope : `revoked:${scope}`;
 };
+
+// ============================================================================
+// Main App component
+// ============================================================================
 
 export default function App() {
   return (
@@ -61,8 +82,16 @@ export default function App() {
   );
 }
 
+// ============================================================================
+// AppContent - core application logic organized in sections
+// ============================================================================
+
 function AppContent() {
   const location = useLocation();
+
+  // ---------------------------------------------------------------------------
+  // Section 1: Skip link focus handling (accessibility)
+  // ---------------------------------------------------------------------------
   useEffect(() => {
     const focusSkipLinkFirst = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || event.shiftKey || document.activeElement !== document.body) return;
@@ -76,6 +105,9 @@ function AppContent() {
     return () => document.removeEventListener('keydown', focusSkipLinkFirst, true);
   }, []);
 
+  // ---------------------------------------------------------------------------
+  // Section 2: State subscriptions & derived state
+  // ---------------------------------------------------------------------------
   const user = useAuthStore((state) => state.user);
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const restoreSession = useAuthStore((state) => state.restoreSession);
@@ -83,15 +115,23 @@ function AppContent() {
   const visibleScope = useSyncExternalStore(subscribeVisibleScope, getVisibleScope, getVisibleScope);
   const pantryMergeSummary = usePantryMergeNoticeStore((state) => state.summary);
   const pantryMergeFailed = usePantryMergeNoticeStore((state) => state.mergeFailed);
+
+  // ---------------------------------------------------------------------------
+  // Section 3: Local component state
+  // ---------------------------------------------------------------------------
   const previousSessionKey = useRef<string | null>(null);
   const [sessionRestored, setSessionRestored] = useState(false);
   const [readySessionKey, setReadySessionKey] = useState<string | null>(null);
   const [scopeReadySessionKey, setScopeReadySessionKey] = useState<string | null>(null);
   const [scopeInitializationFailed, setScopeInitializationFailed] = useState(false);
   const [scopeRetryCount, setScopeRetryCount] = useState(0);
+
   const verifiedSession = user !== null && csrfToken !== null && user.emailVerifiedAt !== '';
   const currentSessionKey = verifiedSession ? `${user.id}:${csrfToken}` : 'guest';
 
+  // ---------------------------------------------------------------------------
+  // Section 4: Session restoration effect
+  // ---------------------------------------------------------------------------
   useEffect(() => {
     let active = true;
     void restoreSession().catch(() => undefined).finally(() => {
@@ -100,14 +140,19 @@ function AppContent() {
     return () => { active = false; };
   }, [restoreSession]);
 
+  // ---------------------------------------------------------------------------
+  // Section 5: Scope initialization, hydration & sync effect
+  // ---------------------------------------------------------------------------
   useEffect(() => {
     if (!sessionRestored) return;
+
     const session = readVerifiedSession();
     const sessionKey = session === null ? 'guest' : `${session.userId}:${session.csrfToken}`;
     const sessionChanged = previousSessionKey.current !== sessionKey;
     previousSessionKey.current = sessionKey;
     setScopeInitializationFailed(false);
     setScopeReadySessionKey(null);
+
     let active = true;
     let removeReconnectListener: (() => void) | null = null;
 
@@ -178,6 +223,9 @@ function AppContent() {
     };
   }, [csrfToken, houseId, scopeRetryCount, sessionRestored, user]);
 
+  // ---------------------------------------------------------------------------
+  // Section 6: Derived scope state & error UI
+  // ---------------------------------------------------------------------------
   const expectedVisibleScope = verifiedSession
     ? (houseId === null ? `account:${user.id}` : `house:${houseId}`)
     : 'guest';
@@ -187,6 +235,8 @@ function AppContent() {
   const housePurgeMarkerUnavailable = verifiedSession
     && currentHouseScope !== null
     && isScopePurgeMarkerUnavailable(currentHouseScope);
+
+  // Error UI when scope verification fails (inline to match original test expectations)
   if (verifiedSession && (housePurgeMarkerUnavailable || scopeInitializationFailed)) {
     return (
       <div className="sous-chef-shell min-h-screen bg-[var(--ik-porcelain)]">
@@ -215,23 +265,29 @@ function AppContent() {
       </div>
     );
   }
+
   const sessionRecoveryRoute = location.pathname === '/'
     || location.pathname === '/profile'
     || location.pathname === '/pantry'
     || location.pathname === '/shopping-list';
   const scopeReadyForCurrentSession = sessionRecoveryRoute && scopeReadySessionKey === currentSessionKey;
-  // Show recovery routes after scope verification; PantryPage keeps its own local-data hydration gate.
+
+  // Loading state while session/scope is being restored
   if (!sessionRestored
     || (readySessionKey !== currentSessionKey && !scopeReadyForCurrentSession)
     || visibleScope !== expectedVisibleScope) {
     return <div className="sous-chef-shell min-h-screen bg-[var(--ik-porcelain)]" role="status">Caricamento dati…</div>;
   }
 
+  // ---------------------------------------------------------------------------
+  // Section 7: Main render - routes & layout
+  // ---------------------------------------------------------------------------
   return (
     <div className="sous-chef-shell min-h-screen bg-[var(--ik-porcelain)]">
       <a className="sous-chef-skip-link" href="#sous-chef-main-content">
         Vai al contenuto principale
       </a>
+
       {/* Simplified Header */}
       <SimplifiedHeader />
 
