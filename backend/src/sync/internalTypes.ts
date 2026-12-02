@@ -9,6 +9,18 @@ import { type ManualPlanOrder } from '../mealPlan/stateMachine.js';
  * These are not part of the public SyncRepository interface.
  */
 
+export interface MealPlanStateRow {
+  planDate: string;
+  revision: string;
+  kind: 'automatic' | 'manual' | 'deleted';
+  recipeId: string | null;
+  serverSequence: number;
+  manualClientAt: Date | null;
+  manualServerAt: Date | null;
+  manualDeviceId: string | null;
+  manualOperationId: string | null;
+}
+
 export interface StoredMealPlanMigrationConflict {
   id: string;
   sourceAccountId: string;
