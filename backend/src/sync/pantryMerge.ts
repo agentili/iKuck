@@ -1,10 +1,9 @@
 import { Buffer } from 'node:buffer';
 import type { PantryLot, SyncMutation } from '@ikuck/shared/contracts';
 import type { StoredSyncItem } from './types.js';
-import { isPantryLot, createPresencePantryLot } from '../storage/pantryStorage.js';
+import { isPantryLot } from '../pantry/validation.js';
 
-const pantryItemTypes = new Set<SyncMutation['entityType']>(['pantry_item', 'pantry_lot']);
-const pantryTypes = new Set<SyncMutation['entityType']>(['pantry_item', 'pantry_lot', 'staple_preference']);
+const PANTRY_ITEM_TYPES: ReadonlySet<string> = new Set(['pantry_item', 'pantry_lot']);
 
 const pantryItemPayload = (value: unknown): value is { id: string; label: string; known: boolean } => {
   if (typeof value !== 'object' || value === null) return false;
@@ -163,8 +162,7 @@ export const userSourceLotMarkerForLot = (
 ): string => `${userSourceLotMarkerPrefix(userId, deviceId, entityType, entityId)}${lotFingerprint(lot)}`;
 
 export const userSourceLotMarkerForItem = (userId: string, item: import('./types.js').StoredSyncItem): string | null => {
-  const pantryItemTypes = new Set<string>(['pantry_item', 'pantry_lot']);
-  if (!new Set(['pantry_item', 'pantry_lot']).has(item.entityType)) return null;
+  if (!PANTRY_ITEM_TYPES.has(item.entityType)) return null;
   const lot = storedPantryLot(item);
   return lot === null ? null : userSourceLotMarkerForLot(userId, item.deviceId, item.entityType, item.entityId, lot);
 };
