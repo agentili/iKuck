@@ -15,16 +15,6 @@ import type {
 } from '@ikuck/shared/contracts';
 import { planPantryConsumption } from '@ikuck/shared/pantryConsumption';
 import {
-  dinnerConsumptionReceipts,
-  houseMigrationPending,
-  mealPlanMigrationConflicts,
-  mealPlanMigrationQuarantines,
-  mealPlanReceipts,
-  mealPlanStates,
-  processedSyncMutations,
-  houseMemberships,
-  houses,
-  syncItems,
   users,
 } from '../db/schema.js';
 import { isAiConsent } from '../ai/validation.js';
