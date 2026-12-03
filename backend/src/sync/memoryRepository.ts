@@ -1,13 +1,10 @@
 import { Buffer } from 'node:buffer';
 import { createHash, randomUUID } from 'node:crypto';
 import { isDinnerEntry, type DinnerEntry } from '@ikuck/shared/dinnerDiary';
-import { HOUSE_SYNC_ENTITY_TYPES } from '@ikuck/shared/contracts';
 import type {
   AiConsent,
-  AiRecipeProvider,
   CookEvent,
   DietProfile,
-  DietType,
   PantryLot,
   PlanCommand,
   PlanResult,
@@ -16,9 +13,7 @@ import type {
   SyncMutation,
   SyncMutationScope,
 } from '@ikuck/shared/contracts';
-import { mergePantryLots, type PantryMergeSummary } from '@ikuck/shared/pantryMerge';
-import { planPantryConsumption, type DinnerConsumptionCommand } from '@ikuck/shared/pantryConsumption';
-import { and, asc, eq, gt, inArray, like, or, sql } from 'drizzle-orm';
+import { planPantryConsumption } from '@ikuck/shared/pantryConsumption';
 import {
   dinnerConsumptionReceipts,
   houseMigrationPending,

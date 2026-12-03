@@ -3,7 +3,7 @@ import { isDinnerEntry, type DinnerEntry } from '@ikuck/shared/dinnerDiary';
 import { HOUSE_SYNC_ENTITY_TYPES } from '@ikuck/shared/contracts';
 import type { AiConsent, AiRecipeProvider, CookEvent, DietProfile, DietType, PantryLot, PlanCommand, PlanResult, PlanState, SyncChange, SyncMutation, SyncMutationScope } from '@ikuck/shared/contracts';
 import { mergePantryLots, type PantryMergeSummary } from '@ikuck/shared/pantryMerge';
-import { planPantryConsumption, type DinnerConsumptionCommand } from '@ikuck/shared/pantryConsumption';
+import { planPantryConsumption } from '@ikuck/shared/pantryConsumption';
 import { and, asc, eq, gt, inArray, like, or, sql } from 'drizzle-orm';
 import { Buffer } from 'node:buffer';
 import { createHash, randomUUID } from 'node:crypto';
@@ -38,7 +38,6 @@ import {
   assertPlanCommand,
 } from '../mealPlan/validation.js';
 import { createDispatchCapacityGate, DispatchAbortedError, DispatchCapacityError, type DispatchCapacityGate } from './dispatchCapacity.js';
-import { createMemorySyncRepository } from './memoryRepository.js';
 import {
   SyncScopeInvalidError,
   SyncDiaryRecipeLimitError,
@@ -476,24 +475,6 @@ const nextConsentTimestamp = (clock: () => Date, currentRevision: string): Date 
   Date.parse(currentRevision) + 1,
 ));
 
-const createKeyedLock = () => {
-  const tails = new Map<string, Promise<void>>();
-  return async <T>(key: string, operation: () => Promise<T>): Promise<T> => {
-    const previous = tails.get(key) ?? Promise.resolve();
-    let release!: () => void;
-    const held = new Promise<void>((resolve) => { release = resolve; });
-    const tail = previous.then(() => held);
-    tails.set(key, tail);
-    await previous;
-    try {
-      return await operation();
-    } finally {
-      release();
-      if (tails.get(key) === tail) tails.delete(key);
-    }
-  };
-};
-
 // Account-queue replay is a distinct authenticated import, never a normal
 // shared sync write. A forged foreign/personal scope cannot enter migration.
 const validatePendingAccountMutations = (userId: string, mutations: readonly SyncMutation[]): SyncMutation[] => mutations.map((mutation) => {
@@ -786,48 +767,6 @@ const entityForMergedLot = (lot: PantryLot, now: Date, houseId: string): StoredS
   serverSequence: 0,
 });
 
-const entityForTombstone = (
-  entityType: SyncMutation['entityType'],
-  entityId: string,
-  now: Date,
-  houseId: string,
-): StoredSyncItem => ({
-  entityType,
-  entityId,
-  deviceId: 'house-pantry-merge',
-  payload: null,
-  deleted: true,
-  clientUpdatedAt: now,
-  serverUpdatedAt: now,
-  mutationId: `house-pantry-merge:delete:${entityType}:${entityId}`,
-  syncScope: `house:${houseId}`,
-  serverSequence: 0,
-});
-
-const entityForMergedStaple = (stapleId: string, now: Date, houseId: string): StoredSyncItem => ({
-  entityType: 'staple_preference',
-  entityId: stapleId,
-  deviceId: 'house-pantry-merge',
-  payload: { enabled: true },
-  deleted: false,
-  clientUpdatedAt: now,
-  serverUpdatedAt: now,
-  mutationId: `house-pantry-merge:staple_preference:${stapleId}`,
-  syncScope: `house:${houseId}`,
-  serverSequence: 0,
-});
-
-const isPlanStatePayload = (payload: unknown): payload is PlanState => {
-  if (typeof payload !== 'object' || payload === null) return false;
-  const candidate = payload as Record<string, unknown>;
-  return typeof candidate.date === 'string'
-    && typeof candidate.revision === 'string'
-    && typeof candidate.serverSequence === 'number'
-    && Number.isSafeInteger(candidate.serverSequence)
-    && (candidate.kind === 'automatic' || candidate.kind === 'manual' || candidate.kind === 'deleted')
-    && (candidate.kind === 'deleted' ? candidate.recipeId === null : typeof candidate.recipeId === 'string');
-};
-
 const createPlanState = (
   date: string,
   revision: string,
@@ -935,39 +874,6 @@ export const resolveScopeForCurrentMembership = (
     return { kind: 'house', id: currentHouseId };
   }
   throw new SyncMembershipRequiredError();
-};
-
-const resolveEntityScope = async (
-  userId: string,
-  entityType: SyncMutation['entityType'],
-  options: ResolvedSyncRepositoryOptions,
-  requestedScope?: SyncMutation['syncScope'],
-): Promise<SyncScope | null> => {
-  const currentScope = options.scopeResolverConfigured ? await options.scopeResolver(userId) : null;
-  return resolveScopeForCurrentMembership(
-    userId,
-    entityType,
-    currentScope?.kind === 'house' ? currentScope.id : null,
-    requestedScope,
-  );
-};
-
-const resolveReadScopes = async (
-  userId: string,
-  options: ResolvedSyncRepositoryOptions,
-  requestedScope?: SyncMutation['syncScope'],
-): Promise<ResolvedReadScopes> => {
-  const activeScope = options.scopeResolverConfigured ? await options.scopeResolver(userId) : null;
-  const currentHouse = activeScope?.kind === 'house' ? activeScope : null;
-  if (requestedScope === `account:${userId}`) return { scopes: [userScope(userId)], currentHouse, mode: 'account' };
-  if (requestedScope?.startsWith('account:')) throw new SyncMembershipRequiredError();
-  if (requestedScope?.startsWith('house:')) {
-    if (currentHouse?.kind !== 'house' || requestedScope !== `house:${currentHouse.id}`) throw new SyncMembershipRequiredError();
-    return { scopes: [currentHouse], currentHouse, mode: 'house' };
-  }
-  return currentHouse === null
-    ? { scopes: [userScope(userId)], currentHouse: null, mode: 'account' }
-    : { scopes: [userScope(userId), currentHouse], currentHouse, mode: 'composite' };
 };
 
 interface PreparedMutation {
@@ -1093,45 +999,6 @@ const planImportRequestDigest = (binding: MealPlanImportBinding): string => crea
   .update(canonicalJson(binding))
   .digest('hex');
 
-const verifiedAutomaticMigrationCommand = (
-  receipt: StoredMealPlanReceipt | undefined,
-  userId: string,
-  sourceState: PlanState,
-  sourceProjection: StoredSyncItem,
-): PlanCommand | null => {
-  if (receipt === undefined || sourceState.kind !== 'automatic') return null;
-  let command: PlanCommand;
-  try {
-    command = assertPlanCommand(receipt.command);
-  } catch {
-    return null;
-  }
-  const digest = planCommandDigest(command);
-  const provesReceipt = receipt.binding === null
-    ? receipt.requestDigest === digest && receipt.commandDigest === digest
-    : receipt.binding.sourceAccountId === userId
-      && receipt.binding.targetScope === `account:${userId}`
-      && receipt.binding.commandDigest === digest
-      && receipt.requestDigest === planImportRequestDigest(receipt.binding)
-      && receipt.commandDigest === digest;
-  const resultState = receipt.result.current;
-  if (!provesReceipt
-    || command.scope !== `account:${userId}`
-    || command.date !== sourceState.date
-    || command.operationId !== sourceProjection.mutationId
-    || command.deviceId !== sourceProjection.deviceId
-    || (command.action !== 'auto_create' && command.action !== 'explicit_regenerate')
-    || receipt.result.outcome !== 'applied'
-    || receipt.result.operationId !== command.operationId
-    || resultState === null
-    || canonicalJson(resultState) !== canonicalJson(sourceState)
-    || sourceProjection.entityType !== 'meal_plan_entry'
-    || sourceProjection.entityId !== sourceState.date
-    || sourceProjection.deleted
-    || sourceProjection.syncScope !== `account:${userId}`) return null;
-  return structuredClone(command);
-};
-
 const planReceiptKey = (scope: SyncScope, actorId: string, operationId: string): string =>
   JSON.stringify([scope.kind, scope.id, actorId, operationId]);
 
@@ -1185,7 +1052,6 @@ const wins = (incoming: PreparedMutation, existing: StoredSyncItem): boolean => 
   if (incoming.mutation.deviceId !== existing.deviceId) return incoming.mutation.deviceId > existing.deviceId;
   return incoming.mutation.mutationId > existing.mutationId;
 };
-
 
 export { createMemorySyncRepository } from './memoryRepository.js';
 
