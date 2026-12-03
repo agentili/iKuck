@@ -1,7 +1,7 @@
 import { DIARY_MAX_RECIPES } from '@ikuck/shared/limits';
 import { isDinnerEntry, type DinnerEntry } from '@ikuck/shared/dinnerDiary';
 import { HOUSE_SYNC_ENTITY_TYPES } from '@ikuck/shared/contracts';
-import type { AiConsent, AiRecipeProvider, CookEvent, DietProfile, DietType, PantryLot, PlanCommand, PlanResult, PlanState, SyncChange, SyncMutation, SyncMutationScope } from '@ikuck/shared/contracts';
+import type { AiConsent, AiRecipeProvider, DietProfile, DietType, PantryLot, PlanCommand, PlanResult, PlanState, SyncChange, SyncMutation, SyncMutationScope } from '@ikuck/shared/contracts';
 import { mergePantryLots, type PantryMergeSummary } from '@ikuck/shared/pantryMerge';
 import { planPantryConsumption } from '@ikuck/shared/pantryConsumption';
 import { and, asc, eq, gt, inArray, like, or, sql } from 'drizzle-orm';
@@ -158,20 +158,6 @@ interface StoredMealPlanMigrationConflict extends MealPlanMigrationConflict {
   resolutionResult: PlanResult | null;
   resolvedByUserId: string | null;
   resolvedAt: string | null;
-}
-
-interface StoredMealPlanMigrationQuarantine {
-  id: string;
-  sourceAccountId: string;
-  targetHouseId: string;
-  planDate: string;
-  reasonCode: string;
-  fingerprint: string;
-  rawSourceState: unknown | null;
-  rawSourceProjection: unknown | null;
-  rawTargetState: unknown | null;
-  rawTargetProjection: unknown | null;
-  createdAt: string;
 }
 
 export interface MealPlanMigrationQuarantineView {
