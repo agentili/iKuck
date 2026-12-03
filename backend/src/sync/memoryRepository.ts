@@ -52,19 +52,14 @@ import {
   type MealPlanMigrationConflict,
   type MealPlanImportBinding,
   type SyncRepository,
-  type AiConsentUpdate,
   type AiConsentDispatchRequirement,
   isSharedEntityType,
   DEFAULT_MAX_CLIENT_CLOCK_SKEW_MS,
   canonicalJson,
-  MealPlanStateRow,
 } from './types.js';
 import {
   SyncScopeInvalidError,
-  SyncDiaryRecipeLimitError,
   AiConsentRequiredError,
-  AiConsentRevisionRequiredError,
-  AiConsentRevisionConflictError,
   SyncMembershipRequiredError,
   HouseMigrationPendingError,
   PlanMigrationQuarantinedError,
@@ -85,21 +80,16 @@ import {
   entityIdFromKey,
   entityKey,
   dinnerEntryKey,
-  pantryScopeLockKey,
   consumptionProcessedMutationId,
   planReceiptKey,
   planImportProvenanceKey,
-  planScopeType,
 } from './scopeResolution.js';
 import {
   storedPantryLot,
-  guestMarkerPrefixForItem,
   guestMarkerForItem,
   guestMarkerForLot,
-  entityPayloadEqual,
   entityMatches,
   latestLotsById,
-  lotGroupKey,
   sameLotGroup,
   removeLotContribution,
   userSourceLotMarkerPrefix,
@@ -113,8 +103,6 @@ import {
 } from './pantryMerge.js';
 import {
   applyAiConsentUpdate,
-  hasImageConsentGrant,
-  isAiConsentGrant,
   currentConsentFromItem,
   consentRevisionFromItem,
   assertCurrentConsentRevision,
@@ -122,41 +110,24 @@ import {
   createKeyedLock,
 } from './aiConsent.js';
 import {
-  isPlanStatePayload,
   createPlanState,
   planStateFromSyncItem,
-  manualPlanOrderFromStateRow,
-  planStateFromDatabaseRow,
   planCommandDigest,
   planRecoveryResolutionDigest,
   mealPlanMigrationConflictKey,
   manualPlanCommandFromMigration,
-  planScopeType,
-  mealPlanProjectionSnapshot,
-  jsonSnapshot,
-  mealPlanMigrationQuarantineFingerprint,
   createMealPlanImportBinding,
   planImportRequestDigest,
-  verifiedAutomaticMigrationCommand,
   planReceiptKey,
   planImportProvenanceKey,
   mealPlanImportReceipt,
 } from './mealPlanHelpers.js';
 import {
-  diaryAuthorId,
   normalizeDiaryMutation,
   mergeStaleDinnerRecipeLinks,
-  DIET_RESTRICTION_RANK,
-  lowerNonNull,
-  higherNonNull,
   mergeDietProfiles,
   shouldPreserveLiveHouseDietProfile,
 } from './diaryDietHelpers.js';
-
-type ReservedPostgresConnection = Awaited<ReturnType<ApplicationDatabase['db']['$client']['reserve']>>;
-
-const isDiaryEntityType = (entityType: SyncMutation['entityType']): boolean =>
-  entityType === 'dinner_entry' || entityType === 'saved_recipe';
 
 const pantryItemTypes = new Set<SyncMutation['entityType']>(['pantry_item', 'pantry_lot']);
 const pantryTypes = new Set<SyncMutation['entityType']>(['pantry_item', 'pantry_lot', 'staple_preference']);
