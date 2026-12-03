@@ -1,7 +1,5 @@
 import { Buffer } from 'node:buffer';
 import { createHash, randomUUID } from 'node:crypto';
-import type { ApplicationDatabase } from '../db/client.js';
-import { DIARY_MAX_RECIPES } from '@ikuck/shared/limits';
 import { isDinnerEntry, type DinnerEntry } from '@ikuck/shared/dinnerDiary';
 import { HOUSE_SYNC_ENTITY_TYPES } from '@ikuck/shared/contracts';
 import type {
@@ -1133,7 +1131,7 @@ export const createMemorySyncRepository = (repositoryOptions: SyncRepositoryOpti
       const houseScope: SyncScope = { kind: 'house', id: houseId };
       const lotMarkers = input.lots.map((lot) => guestMarkerForLot(input.deviceId, lot));
       const pendingLots = input.lots.filter((lot, index) => !processed.has(`${scopeKey(houseScope)}:${lotMarkers[index]}`));
-      const stapleMarkers = input.stapleIds.map((id) => `guest:${input.deviceId}:staple_preference:${id}:{\"enabled\":true}`);
+      const stapleMarkers = input.stapleIds.map((id) => `guest:${input.deviceId}:staple_preference:${id}:{"enabled":true}`);
       const pendingStaples = input.stapleIds.filter((id, index) => !processed.has(`${scopeKey(houseScope)}:${stapleMarkers[index]}`));
       return mergeMemoryPantry(
         userId,
