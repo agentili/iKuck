@@ -80,7 +80,7 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - name: Install shared package dependencies
-        run: npm ci
+        run: npm install
         working-directory: shared
       - name: Install backend dependencies
         run: npm ci
