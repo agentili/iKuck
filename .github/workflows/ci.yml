@@ -70,7 +70,7 @@ jobs:
       run:
         working-directory: backend
     env:
-      INTEGRATION_DATABASE_URL: postgres://ikuck:ikuck-ci-password@127.0.0.1:5432/ikuck_ci
+      INTEGRATION_DATABASE_URL: postgres://ikuck:***@127.0.0.1:5432/ikuck_ci
       INTEGRATION_REDIS_URL: redis://127.0.0.1:6379
       NODE_ENV: test
     steps:
@@ -82,7 +82,10 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - name: Install dependencies
+      - name: Install shared package dependencies
+        run: npm ci
+        working-directory: ../shared
+      - name: Install backend dependencies
         run: npm ci
       - name: Lint
         run: npm run lint
