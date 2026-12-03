@@ -14,11 +14,7 @@ import type {
   SyncMutationScope,
 } from '@ikuck/shared/contracts';
 import { planPantryConsumption } from '@ikuck/shared/pantryConsumption';
-import {
-  users,
-} from '../db/schema.js';
 import { isAiConsent } from '../ai/validation.js';
-import { isCookEvent } from '../activity/validation.js';
 import { isDietProfile } from '../diet/validation.js';
 import { isPantryLot } from '../pantry/validation.js';
 import {
@@ -27,7 +23,6 @@ import {
   type DinnerConsumptionReceipt,
   type DinnerConsumptionRequest,
   type DinnerConsumptionResult,
-  type DinnerConsumptionRepository,
 } from '../pantry/consumptionService.js';
 import { assertStoredSyncMutation, assertSyncMutation } from '../sync/validation.js';
 import {
@@ -45,20 +40,16 @@ import {
   PlanScopeInvalidError,
   assertPlanCommand,
 } from '../mealPlan/validation.js';
-import { createDispatchCapacityGate, DispatchAbortedError, DispatchCapacityError, type DispatchCapacityGate } from './dispatchCapacity.js';
+import { DispatchAbortedError } from './dispatchCapacity.js';
 
 // Import extracted modules
 import {
   type StoredSyncItem,
   type MealPlanMigrationProjectionSnapshot,
-  type AppliedSyncMutation,
-  type SyncRepositoryLogger,
   type SyncRepositoryOptions,
   type SyncScope,
   type MealPlanImportReceipt,
   type MealPlanMigrationConflict,
-  type MealPlanRecoveryEntry,
-  type MealPlanRecoveryResolution,
   type MealPlanImportBinding,
   type SyncRepository,
   type AiConsentUpdate,
