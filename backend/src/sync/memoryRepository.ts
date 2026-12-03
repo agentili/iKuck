@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { createHash, randomUUID } from 'node:crypto';
 import { isDinnerEntry, type DinnerEntry } from '@ikuck/shared/dinnerDiary';
+import { HOUSE_SYNC_ENTITY_TYPES } from '@ikuck/shared/contracts';
 import type {
   AiConsent,
   CookEvent,
@@ -14,6 +15,7 @@ import type {
   SyncMutationScope,
 } from '@ikuck/shared/contracts';
 import { planPantryConsumption } from '@ikuck/shared/pantryConsumption';
+import { mergePantryLots } from '@ikuck/shared/pantryMerge';
 import { isAiConsent } from '../ai/validation.js';
 import { isDietProfile } from '../diet/validation.js';
 import { isPantryLot } from '../pantry/validation.js';
@@ -116,6 +118,9 @@ import {
   planRecoveryResolutionDigest,
   mealPlanMigrationConflictKey,
   manualPlanCommandFromMigration,
+  mealPlanProjectionSnapshot,
+  mealPlanMigrationQuarantineFingerprint,
+  verifiedAutomaticMigrationCommand,
   createMealPlanImportBinding,
   planImportRequestDigest,
   planReceiptKey,

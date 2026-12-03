@@ -740,19 +740,6 @@ const rekeyCollidingLots = (
   });
 };
 
-const entityForMergedLot = (lot: PantryLot, now: Date, houseId: string): StoredSyncItem => ({
-  entityType: 'pantry_lot',
-  entityId: lot.id,
-  deviceId: 'house-pantry-merge',
-  payload: lot,
-  deleted: false,
-  clientUpdatedAt: new Date(lot.updatedAt),
-  serverUpdatedAt: now,
-  mutationId: `house-pantry-merge:pantry_lot:${lot.id}`,
-  syncScope: `house:${houseId}`,
-  serverSequence: 0,
-});
-
 const createPlanState = (
   date: string,
   revision: string,
@@ -798,9 +785,6 @@ const planRecoveryResolutionDigest = (resolution: MealPlanRecoveryResolution): s
   .update(canonicalJson(resolution))
   .digest('hex');
 
-const mealPlanMigrationConflictKey = (houseId: string, userId: string, date: string, revision: string): string =>
-  JSON.stringify([houseId, userId, date, revision]);
-
 const manualPlanCommandFromMigration = (
   scope: SyncMutationScope,
   date: string,
@@ -827,13 +811,6 @@ const manualPlanCommandFromMigration = (
 });
 
 const planScopeType = (scope: SyncScope): 'user' | 'house' => scope.kind === 'house' ? 'house' : 'user';
-
-const entityScopeFor = (scope: SyncScope, key: string): boolean => key.startsWith(`${scopeKey(scope)}:`);
-
-const entityIdFromKey = (key: string): string => key.slice(key.lastIndexOf(':') + 1);
-
-const entityKey = (scope: SyncScope, entityType: SyncMutation['entityType'], entityId: string): string =>
-  `${scopeKey(scope)}:${entityType}:${entityId}`;
 
 const isPostgresUniqueViolation = (value: unknown): boolean => typeof value === 'object' && value !== null
   && 'code' in value && (value as { code?: unknown }).code === '23505';
@@ -923,14 +900,7 @@ const mealPlanProjectionSnapshot = (item: StoredSyncItem): MealPlanMigrationProj
 
 type ReadScopeMode = 'account' | 'house' | 'composite';
 
-interface ResolvedReadScopes {
-  scopes: SyncScope[];
-  currentHouse: SyncScope | null;
-  mode: ReadScopeMode;
-}
-
 const scopeLabel = (scope: SyncScope): SyncMutationScope => `${scope.kind === 'house' ? 'house' : 'account'}:${scope.id}`;
-const dinnerEntryKey = (scope: SyncScope, entryId: string): string => `${scopeKey(scope)}:${entryId}`;
 const pantryScopeLockKey = (scope: SyncScope): string => `ikuck:pantry:${scopeKey(scope)}`;
 const consumptionProcessedMutationId = (operationId: string): string => `dinner-consumption:${operationId}`;
 
@@ -984,12 +954,6 @@ const createMealPlanImportBinding = (
 const planImportRequestDigest = (binding: MealPlanImportBinding): string => createHash('sha256')
   .update(canonicalJson(binding))
   .digest('hex');
-
-const planReceiptKey = (scope: SyncScope, actorId: string, operationId: string): string =>
-  JSON.stringify([scope.kind, scope.id, actorId, operationId]);
-
-const planImportProvenanceKey = (scope: SyncScope, actorId: string, binding: MealPlanImportBinding): string =>
-  JSON.stringify([scope.kind, scope.id, actorId, binding.source, binding.sourceId, binding.localRevision]);
 
 const mealPlanImportReceipt = (stored: StoredMealPlanReceipt): MealPlanImportReceipt => {
   if (stored.binding === null) throw new PlanOperationIdReusedError();
