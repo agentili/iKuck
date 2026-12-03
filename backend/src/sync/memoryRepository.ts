@@ -123,8 +123,6 @@ import {
   verifiedAutomaticMigrationCommand,
   createMealPlanImportBinding,
   planImportRequestDigest,
-  planReceiptKey,
-  planImportProvenanceKey,
   mealPlanImportReceipt,
 } from './mealPlanHelpers.js';
 import {
