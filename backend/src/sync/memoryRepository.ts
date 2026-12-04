@@ -14,8 +14,8 @@ import type {
   SyncMutation,
   SyncMutationScope,
 } from '@ikuck/shared/contracts';
-import { planPantryConsumption } from '@ikuck/shared/pantryConsumption';
-import { mergePantryLots } from '@ikuck/shared/pantryMerge';
+import { planPantryConsumption, type DinnerConsumptionCommand } from '@ikuck/shared/pantryConsumption';
+import { mergePantryLots, type PantryMergeSummary } from '@ikuck/shared/pantryMerge';
 import { isAiConsent } from '../ai/validation.js';
 import { isDietProfile } from '../diet/validation.js';
 import { isPantryLot } from '../pantry/validation.js';
@@ -55,6 +55,7 @@ import {
   type MealPlanImportBinding,
   type SyncRepository,
   type AiConsentDispatchRequirement,
+  type PreparedMutation,
   isSharedEntityType,
   DEFAULT_MAX_CLIENT_CLOCK_SKEW_MS,
   canonicalJson,
@@ -418,7 +419,7 @@ export const createMemorySyncRepository = (repositoryOptions: SyncRepositoryOpti
   ): PantryMergeSummary => {
     const houseScope: SyncScope = { kind: 'house', id: houseId };
     const accountSourceUserId = sourcePrefix.startsWith('user:') ? userId : null;
-    const sourceRowsAfterExactDedup = sourceRows.map(([key, item]) => {
+    const sourceRowsAfterExactDedup: [string, StoredSyncItem][] = sourceRows.map(([key, item]: [string, StoredSyncItem]) => {
       const marker = userSourceLotMarkerForItem(userId, item);
       return marker !== null && processed.has(`${scopeKey(houseScope)}:${marker}`)
         ? [key, { ...item, deleted: true }]
@@ -781,7 +782,15 @@ export const createMemorySyncRepository = (repositoryOptions: SyncRepositoryOpti
         if (currentState === null || currentState.revision !== resolution.expectedTargetRevision) {
           throw new PlanRecoveryRevisionConflictError();
         }
-        const { result } = await runMemoryMealPlanCommandInScope(userId, command, currentScope, { ...resolution, commandDigest: planRecoveryResolutionDigest({ ...resolution, command }) });
+        const binding: MealPlanImportBinding = {
+          sourceAccountId: conflict.sourceAccountId,
+          source: 'account',
+          sourceId: conflict.id,
+          localRevision: conflict.sourceRevision,
+          targetScope: scopeLabel(currentScope),
+          commandDigest: planRecoveryResolutionDigest({ ...resolution, command }),
+        };
+        const { result } = await runMemoryMealPlanCommandInScope(userId, command, currentScope, binding);
         conflict.status = 'resolved';
         conflict.resolutionDigest = digest;
         conflict.resolutionCommand = structuredClone(command);
@@ -1037,7 +1046,7 @@ export const createMemorySyncRepository = (repositoryOptions: SyncRepositoryOpti
         .slice(0, limit)
         .map(toChange);
     },
-    readAll: async (userId, expectedSharedScope) => {
+    readAll: async (userId: string, expectedSharedScope?: SyncMutationScope) => {
       const resolved = await resolveReadScopes(userId, options);
       resolveScopeForCurrentMembership(userId, 'generated_recipe', resolved.currentHouse?.id ?? null, expectedSharedScope);
       const pending = houseMigrationPending.get(userId);

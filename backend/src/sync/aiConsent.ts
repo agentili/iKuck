@@ -121,7 +121,7 @@ export const nextConsentTimestamp = (clock: () => Date, currentRevision: string)
  */
 export const createKeyedLock = () => {
   const tails = new Map<string, Promise<void>>();
-  return async (key: string, operation: () => Promise<unknown>): Promise<unknown> => {
+  return async <T>(key: string, operation: () => Promise<T>): Promise<T> => {
     const previous = tails.get(key) ?? Promise.resolve();
     let release!: () => void;
     const held = new Promise<void>((resolve) => { release = resolve; });

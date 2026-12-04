@@ -104,6 +104,11 @@ export const canonicalJson = (value: unknown): string => {
   return JSON.stringify(normalize(value));
 };
 
+export interface PreparedMutation {
+  mutation: SyncMutation;
+  serverUpdatedAt: Date;
+}
+
 export interface SyncRepository extends DinnerConsumptionRepository {
   applyMutation: (userId: string, mutation: SyncMutation) => Promise<AppliedSyncMutation>;
   applyMealPlanCommand: (userId: string, command: PlanCommand) => Promise<PlanResult>;
@@ -136,7 +141,7 @@ export interface SyncRepository extends DinnerConsumptionRepository {
     supportedEntityTypes?: readonly SyncMutation['entityType'][],
     validateSupportedTypesForScope?: boolean,
   ) => Promise<SyncChange[]>;
-  readAll: (userId: string) => Promise<SyncChange[]>;
+  readAll: (userId: string, expectedSharedScope?: SyncMutationScope) => Promise<SyncChange[]>;
   readEntity: (userId: string, entityType: SyncMutation['entityType'], entityId: string) => Promise<StoredSyncItem | null>;
   migrateUserSharedDataToHouse: (userId: string, houseId: string, pendingAccountMutations?: readonly SyncMutation[]) => Promise<void>;
   readHouseMigrationPending: (userId: string) => Promise<{ houseId: string } | null>;
