@@ -1,5 +1,6 @@
 import { HOUSE_SYNC_ENTITY_TYPES } from '@ikuck/shared/contracts';
 import type { SyncMutation, SyncMutationScope } from '@ikuck/shared/contracts';
+export type { SyncMutationScope };
 import type { PlanCommand, PlanResult, PlanState, SyncChange } from '@ikuck/shared/contracts';
 import type { AiConsent, AiRecipeProvider, PantryLot } from '@ikuck/shared/contracts';
 

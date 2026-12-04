@@ -20,7 +20,7 @@ import {
   PlanScopeInvalidError,
 } from './mealPlan/validation.js';
 import { SyncPayloadError, SyncScopeRequiredError } from './routes/sync.js';
-import { SyncDiaryRecipeLimitError, SyncMembershipRequiredError, SyncScopeInvalidError, HouseMigrationPendingError, PlanMigrationQuarantinedError } from './sync/repository.js';
+import { SyncDiaryRecipeLimitError, SyncMembershipRequiredError, SyncScopeInvalidError, HouseMigrationPendingError, PlanMigrationQuarantinedError } from './sync/index.js';
 import { DinnerConsumptionConflictError, DinnerConsumptionInputError } from './pantry/consumptionService.js';
 import { type PantryLotRouteDependencies, registerPantryLotRoutes } from './routes/pantryLots.js';
 import { type ShoppingListRouteDependencies, registerShoppingListRoutes } from './routes/shoppingList.js';

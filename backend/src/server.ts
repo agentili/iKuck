@@ -16,7 +16,7 @@ import { createDatabase, createRecoveringDatabase } from './db/client.js';
 import { createDrizzleAuthRepository } from './auth/repository.js';
 import { createProviders } from './providers/factory.js';
 import { createDrizzleProfileRepository } from './profile/repository.js';
-import { createDrizzleSyncRepository } from './sync/repository.js';
+import { createDrizzleSyncRepository } from './sync/index.js';
 import { createDrizzleHouseRepository } from './house/repository.js';
 import { createHouseService } from './house/service.js';
 import { createRedisGenerationRateLimiter } from './ai/rateLimit.js';
