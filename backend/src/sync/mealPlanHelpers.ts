@@ -184,16 +184,6 @@ export const verifiedAutomaticMigrationCommand = (
   return structuredClone(command);
 };
 
-export const planReceiptKey = (scope: import('./types.js').SyncScope, actorId: string, operationId: string): string =>
-  JSON.stringify([scope.kind, scope.id, actorId, operationId]);
-
-export const planImportProvenanceKey = (
-  scope: import('./types.js').SyncScope,
-  actorId: string,
-  binding: import('./types.js').MealPlanImportBinding,
-): string =>
-  JSON.stringify([scope.kind, scope.id, actorId, binding.source, binding.sourceId, binding.localRevision]);
-
 export const mealPlanImportReceipt = (stored: import('./internalTypes.js').StoredMealPlanReceipt): import('./types.js').MealPlanImportReceipt => {
   if (stored.binding === null) throw new PlanOperationIdReusedError();
   return { ...structuredClone(stored.result), ...structuredClone(stored.binding) };
