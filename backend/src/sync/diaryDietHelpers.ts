@@ -44,7 +44,7 @@ export const normalizeDiaryMutation = (
         recipes.push(recipe);
         linkedIds.add(recipe.recipeId);
       }
-      return { ...mutation, payload: { ...incomingEntry, recipes } };
+      return { ...mutation, payload: { ...incomingEntry, authorId: existingEntry.authorId, recipes } };
     }
   }
   return { ...mutation, payload };

@@ -141,13 +141,15 @@ describe('meal plan import receipt provenance in memory', () => {
     const changes = await repository.readChanges(userId, 0, 20, scope, ['meal_plan_entry']);
 
     expect(receipt).toMatchObject({ outcome: 'applied', current: { kind: 'automatic', recipeId: 'automatic-recipe' } });
-    expect(changes).toContainEqual(expect.objectContaining({
-      entityType: 'meal_plan_entry',
-      entityId: automaticCommand.date,
-      deviceId: automaticCommand.deviceId,
-      mutationId: automaticCommand.operationId,
-      clientUpdatedAt: automaticCommand.clientUpdatedAt,
-      payload: expect.objectContaining({ kind: 'automatic', recipeId: 'automatic-recipe' }),
-    }));
+    const match = changes.find(c => 
+      c.entityType === 'meal_plan_entry' &&
+      c.entityId === automaticCommand.date &&
+      c.deviceId === automaticCommand.deviceId &&
+      c.mutationId === automaticCommand.operationId &&
+      c.clientUpdatedAt === automaticCommand.clientUpdatedAt &&
+      c.payload && typeof c.payload === 'object' && 'kind' in c.payload && c.payload.kind === 'automatic' &&
+      'recipeId' in c.payload && c.payload.recipeId === 'automatic-recipe'
+    );
+    expect(match).toBeDefined();
   });
 });

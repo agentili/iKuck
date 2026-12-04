@@ -24,7 +24,8 @@ import type { GenerationRateLimiter, GenerationRateReservation } from '../ai/rat
 import { isGeneratedRecipeCompatible, parseGeneratedRecipeDraft } from '../ai/validation.js';
 import { AuthServiceError, type AuthService } from '../auth/service.js';
 import { dietProfilePayloadSchema } from '../diet/validation.js';
-import { AiConsentRequiredError, SyncMembershipRequiredError, SyncScopeInvalidError, type SyncRepository } from '../sync/repository.js';
+import { AiConsentRequiredError, SyncMembershipRequiredError, SyncScopeInvalidError } from '../sync/errors.js';
+import type { SyncRepository } from '../sync/repository.js';
 import { ensureCsrf, ensureSameOrigin, requireVerifiedSession } from './auth.js';
 import type { RecipeGenerationProvider } from '../providers/types.js';
 

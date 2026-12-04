@@ -66,13 +66,6 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
-    defaults:
-      run:
-        working-directory: backend
-    env:
-      INTEGRATION_DATABASE_URL: postgres://ikuck:ikuck-ci-password@127.0.0.1:5432/ikuck_ci
-      INTEGRATION_REDIS_URL: redis://127.0.0.1:6379
-      NODE_ENV: test
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -82,24 +75,43 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - name: Install dependencies
+      - name: Install shared package dependencies
+        run: npm install
+        working-directory: shared
+      - name: Install backend dependencies
         run: npm ci
+        working-directory: backend
       - name: Lint
         run: npm run lint
+        working-directory: backend
       - name: Unit and disposable integration tests
         run: npm test
+        working-directory: backend
+        env:
+          INTEGRATION_DATABASE_URL: postgres://ikuck:ikuck-ci-password@127.0.0.1:5432/ikuck_ci
+          INTEGRATION_REDIS_URL: redis://127.0.0.1:6379
+          NODE_ENV: test
       - name: Explicit disposable integration tests
         run: npm run test:integration
+        working-directory: backend
+        env:
+          INTEGRATION_DATABASE_URL: postgres://ikuck:ikuck-ci-password@127.0.0.1:5432/ikuck_ci
+          INTEGRATION_REDIS_URL: redis://127.0.0.1:6379
+          NODE_ENV: test
       - name: Image cutover shell tests (fake Docker)
         run: sh ../deploy/image-cutover.test.sh
+        working-directory: backend
       - name: Recipe image migration from 0019 on a separate disposable database
-        env:
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           docker exec "$POSTGRES_CONTAINER" createdb -U ikuck ikuck_image_upgrade
-          INTEGRATION_RECIPE_IMAGE_UPGRADE_DATABASE_URL="${INTEGRATION_DATABASE_URL%/*}/ikuck_image_upgrade" \
+          INTEGRATION_RECIPE_IMAGE_UPGRADE_DATABASE_URL="postgres://ikuck:ikuck-ci-password@127.0.0.1:5432/ikuck_image_upgrade" \
             npm test -- src/integration/recipe-image-upgrade.integration.test.ts
+        working-directory: backend
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
       - name: Production build
         run: npm run build
+        working-directory: backend
       - name: Runtime dependency audit
         run: npm audit --omit=dev --audit-level=high
+        working-directory: backend

@@ -5,7 +5,8 @@ import type { QuotaReservation } from '../ai/chefChatQuota.js';
 import { AuthServiceError, type AuthService } from '../auth/service.js';
 import type { ChefChatOperation } from '../providers/chefChat.js';
 import { ProviderTimeoutError } from '../providers/types.js';
-import { AiConsentRequiredError, type SyncRepository } from '../sync/repository.js';
+import { AiConsentRequiredError } from '../sync/errors.js';
+import type { SyncRepository } from '../sync/repository.js';
 import { ensureCsrf, ensureSameOrigin, requireVerifiedSession } from './auth.js';
 
 export type ChefChatDependencies = {

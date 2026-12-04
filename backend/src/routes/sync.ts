@@ -8,7 +8,8 @@ import { ensureCsrf, ensureSameOrigin, requireVerifiedSession } from './auth.js'
 import { syncMutationSchema } from '../sync/validation.js';
 import { PlanCommandRequiredError } from '../mealPlan/validation.js';
 import { MealPlanCapabilityUnavailableError } from './mealPlan.js';
-import { isSharedEntityType, SyncScopeInvalidError, type SyncRepository } from '../sync/repository.js';
+import { isSharedEntityType, type SyncRepository } from '../sync/repository.js';
+import { SyncScopeInvalidError } from '../sync/errors.js';
 
 export interface SyncRouteDependencies {
   repository: SyncRepository;
