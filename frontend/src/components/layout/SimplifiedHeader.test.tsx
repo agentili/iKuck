@@ -27,7 +27,7 @@ describe('SimplifiedHeader', () => {
 
     expect(profileButton).toHaveAttribute('aria-expanded', 'true');
     const menu = screen.getByRole('link', { name: /^Profilo$/ }).closest('nav')?.parentElement;
-    expect(menu).toHaveClass('bg-[var(--ik-porcelain)]', 'border-[var(--ik-sage)]');
+    expect(menu).toHaveClass('bg-[var(--ik-porcelain)]', 'border-[var(--ik-border)]');
     expect(screen.getByRole('link', { name: /^Profilo$/ })).toHaveAttribute('href', '/profile');
     expect(screen.getByRole('link', { name: /Casa/ })).toHaveAttribute('href', '/house');
     expect(screen.queryByRole('button', { name: /Tema (chiaro|scuro)/ })).not.toBeInTheDocument();

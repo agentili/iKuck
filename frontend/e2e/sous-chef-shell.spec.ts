@@ -83,7 +83,7 @@ test.describe('T02 · shell cinque voci', () => {
 
     houseUnavailable = false;
     await page.getByRole('button', { name: 'Riprova', exact: true }).click();
-    await expect(heading(page, 'Oggi lo chef propone...')).toBeVisible();
+    await expect(heading(page, 'Oggi lo chef propone')).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(bottomNav(page).getByRole('link')).toHaveCount(5);
   });
@@ -123,7 +123,7 @@ test.describe('T02 · shell cinque voci', () => {
     await page.goto('/recipes');
     await bottomNav(page).getByRole('link', { name: 'Chef', exact: true }).click();
     await expect(page).toHaveURL('/');
-    await expect(heading(page, 'Oggi lo chef propone...')).toBeVisible();
+    await expect(heading(page, 'Oggi lo chef propone')).toBeVisible();
   });
 
   test('«Piano» apre la schermata separata e mostra sette date anche senza capability condivisa', async ({ page }) => {
@@ -153,7 +153,7 @@ test.describe('T02 · shell cinque voci', () => {
     await expect(page).toHaveURL('/plan');
     await bottomNav(page).getByRole('link', { name: 'Chef', exact: true }).click();
     await expect(page).toHaveURL('/');
-    await expect(heading(page, 'Oggi lo chef propone...')).toBeVisible();
+    await expect(heading(page, 'Oggi lo chef propone')).toBeVisible();
   });
 
   test('il server legacy non consente di leggere o modificare il piano condiviso', async ({ page }) => {
@@ -220,7 +220,7 @@ test.describe('T02 · shell cinque voci', () => {
 
   test('il link salta al contenuto e porta il focus al target stabile', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Oggi lo chef propone...', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Oggi lo chef propone', exact: true })).toBeVisible();
 
     const skipLink = page.getByRole('link', { name: 'Vai al contenuto principale' });
     await expect(skipLink).toHaveAttribute('href', '#sous-chef-main-content');
@@ -257,7 +257,7 @@ test.describe('T02 · shell cinque voci', () => {
     await page.goto('/');
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole('heading', { level: 1, name: 'Oggi lo chef propone...', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Oggi lo chef propone', exact: true })).toBeVisible();
   });
 
   test('la nav espone aria-current sulla destinazione attiva', async ({ page }) => {
@@ -450,7 +450,7 @@ test.describe('T02 · shell cinque voci', () => {
 
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/');
-    await expect(heading(page, 'Oggi lo chef propone...')).toBeVisible();
+    await expect(heading(page, 'Oggi lo chef propone')).toBeVisible();
     await expect(page.getByText('Chat AI non disponibile. La chat AI è stata rinviata.', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('textbox')).toHaveCount(0);
     await expect(page.getByRole('log')).toHaveCount(0);

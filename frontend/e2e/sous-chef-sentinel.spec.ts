@@ -83,7 +83,7 @@ test.describe('stato attuale · route condivise', () => {
     // Shell Sous-Chef: header semplificato + bottom nav, nessun header legacy.
     await expect(page.getByRole('button', { name: 'Profilo' })).toBeVisible();
     await expect(bottomNav(page).getByRole('link', { name: 'Chef' })).toBeVisible();
-    await expect(heading(page, 'Oggi lo chef propone...')).toBeVisible();
+    await expect(heading(page, 'Oggi lo chef propone')).toBeVisible();
     await expect(page.getByRole('group', { name: 'Prosegui in cucina' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Cucina', exact: true })).toHaveCount(0);
   });
@@ -124,7 +124,7 @@ test.describe('shell Sous Chef', () => {
     await page.goto('/discover');
     await bottomNav(page).getByRole('link', { name: 'Chef' }).click();
     await expect(page).toHaveURL('/');
-    await expect(heading(page, 'Oggi lo chef propone...')).toBeVisible();
+    await expect(heading(page, 'Oggi lo chef propone')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Ricetta del giorno' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Prosegui in cucina' })).toHaveCount(0);
   });
@@ -159,7 +159,7 @@ test.describe('shell Sous Chef', () => {
 
   test('Chef shows a local recipe and cooking destinations without mounting a chat composer', async ({ page }) => {
     await page.goto('/');
-    await expect(heading(page, 'Oggi lo chef propone...')).toBeVisible();
+    await expect(heading(page, 'Oggi lo chef propone')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Ricetta del giorno' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Prosegui in cucina' })).toHaveCount(0);
     await expect(page.getByPlaceholder(/Chiedimi una ricetta/i)).toHaveCount(0);

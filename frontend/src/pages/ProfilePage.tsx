@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import RecipeImageGeneration from '../components/recipe/RecipeImageGeneration';
 import { safePushDestination } from '../push/payload';
 import PushSettings from '../push/PushSettings';
@@ -34,7 +35,7 @@ function ThemePreferenceControl() {
 
   return (
     <section aria-labelledby="color-theme-title" className="ik-surface ik-profile-surface mt-5 rounded-3xl border-2 p-5">
-      <h2 id="color-theme-title" className="text-xl font-black text-[var(--ik-ink)]">Tema</h2>
+      <h2 id="color-theme-title" className="text-xl font-bold text-[var(--ik-ink)]">Tema</h2>
       <fieldset role="radiogroup" aria-labelledby="color-theme-title" className="mt-3 flex flex-wrap gap-3 border-0 p-0">
         {options.map(({ value, label }) => (
           <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 border-[var(--ik-border)] px-3 font-semibold text-[var(--ik-ink)] has-[:checked]:border-[var(--ik-basil)] has-[:checked]:bg-[var(--ik-sage)]">
@@ -61,7 +62,7 @@ function ColorPaletteControl() {
 
   return (
     <section aria-labelledby="color-palette-title" className="ik-surface ik-profile-surface mt-5 rounded-3xl border-2 p-5">
-      <h2 id="color-palette-title" className="text-xl font-black text-[var(--ik-ink)]">Palette colori</h2>
+      <h2 id="color-palette-title" className="text-xl font-bold text-[var(--ik-ink)]">Palette colori</h2>
       <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">Scegli i colori di iKuck. La modifica si applica subito.</p>
       <fieldset role="radiogroup" aria-labelledby="color-palette-title" className="mt-4 grid grid-cols-2 gap-3 border-0 p-0 sm:grid-cols-3 lg:grid-cols-5">
         {COLOR_PALETTES.map(({ value, label, description }) => (
@@ -80,7 +81,7 @@ function ColorPaletteControl() {
             />
             <span className="flex items-center justify-between gap-2">
               <span className="font-bold">{label}</span>
-              <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-[var(--ik-palette-accent)] text-xs font-black text-[var(--ik-palette-page)] opacity-0 group-has-[:checked]:opacity-100">✓</span>
+              <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-[var(--ik-palette-accent)] text-[var(--ik-palette-page)] opacity-0 group-has-[:checked]:opacity-100"><Check className="h-3 w-3" strokeWidth={2.5} /></span>
             </span>
             <span className="mt-1 text-xs text-[var(--ik-palette-muted-ink)]">{description}</span>
             <span aria-hidden="true" className="mt-2 flex gap-1.5">
@@ -104,7 +105,7 @@ function MotionPreferenceControl() {
   const [storageUnavailable, setStorageUnavailable] = useState(hasUnpersistedMotionPreference);
   return (
     <section aria-labelledby="motion-preference-title" className="ik-surface ik-profile-surface mt-5 rounded-3xl border-2 p-5">
-      <h2 id="motion-preference-title" className="text-xl font-black text-[var(--ik-ink)]">Movimento</h2>
+      <h2 id="motion-preference-title" className="text-xl font-bold text-[var(--ik-ink)]">Movimento</h2>
       <label className="mt-3 flex min-h-11 items-start gap-3 font-semibold text-[var(--ik-ink)]">
         <input type="checkbox" checked={reduced} onChange={(event) => { setReduced(event.target.checked); setStorageUnavailable(!saveReducedMotionPreference(event.target.checked)); }} className="mt-1 h-5 w-5 accent-[var(--ik-basil)]" />
         <span>Riduci le animazioni su questo dispositivo</span>
@@ -384,7 +385,7 @@ export default function ProfilePage() {
         {error !== null && <ErrorBanner message={error} />}
 
         <div className="mt-7 grid gap-4 border-t border-[var(--ik-border)] pt-6">
-          <h2 className="text-xl font-black text-[var(--ik-ink)]">Dettagli</h2>
+          <h2 className="text-xl font-bold text-[var(--ik-ink)]">Dettagli</h2>
           <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
             Nome visualizzato
             <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={80} className="min-h-11 rounded-xl border-2 border-[var(--ik-border)] bg-[var(--ik-mist)] px-3 outline-none focus:border-[var(--ik-basil)]" />
@@ -395,12 +396,12 @@ export default function ProfilePage() {
         <AiConsentSettings />
 
         <section className="mt-7 border-t border-[var(--ik-border)] pt-6" aria-labelledby="recipe-images-heading">
-          <h2 id="recipe-images-heading" className="text-xl font-black text-[var(--ik-ink)]">Immagini delle ricette</h2>
+          <h2 id="recipe-images-heading" className="text-xl font-bold text-[var(--ik-ink)]">Immagini delle ricette</h2>
           <RecipeImageGeneration />
         </section>
 
         <div className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6">
-          <h2 className="text-xl font-black text-[var(--ik-ink)]">I tuoi dati</h2>
+          <h2 className="text-xl font-bold text-[var(--ik-ink)]">I tuoi dati</h2>
           <p className="leading-relaxed text-[var(--ik-ink-muted)]">{hasHouse
             ? 'Importa esplicitamente i dati ospite nella Casa attiva. La dispensa ospite viene unita senza duplicare le quantità e rimossa dal dispositivo solo dopo la conferma del server; gli altri dati ospite restano sul dispositivo.'
             : 'Importa esplicitamente i dati ospite nel tuo account. I dati locali resteranno sul dispositivo e non verranno cancellati.'}</p>
@@ -408,7 +409,7 @@ export default function ProfilePage() {
           {guestPlanCount !== null && guestPlanCount > 0 && (
             <section aria-labelledby="guest-plan-import-title" className="grid gap-3 rounded-2xl border border-[var(--ik-border)] bg-[var(--ik-mist)] p-4">
               <div>
-                <h3 id="guest-plan-import-title" className="font-black text-[var(--ik-ink)]">Piano ospite sul dispositivo</h3>
+                <h3 id="guest-plan-import-title" className="font-bold text-[var(--ik-ink)]">Piano ospite sul dispositivo</h3>
                 <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">{guestPlanCount} scelte locali. L'importazione è separata dal resto dei dati e non parte con il login. Le voci sorgente vengono rimosse solo dopo la conferma del server; conflitti e interruzioni conservano il Piano ospite.</p>
               </div>
               {!confirmPlanImport ? (
@@ -440,7 +441,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="mt-7 border-t border-[var(--ik-border)] pt-6">
-          <h2 className="text-xl font-black text-[var(--ik-ink)]">Accesso con Google</h2>
+          <h2 className="text-xl font-bold text-[var(--ik-ink)]">Accesso con Google</h2>
           <p className="leading-relaxed text-[var(--ik-ink-muted)]">Collega lo stesso indirizzo Google verificato per usare il pulsante di accesso rapido.</p>
           <div className="max-w-sm">
             <GoogleSignInButton onCredential={(credential) => void handleGoogleLink(credential)} />
@@ -449,7 +450,7 @@ export default function ProfilePage() {
         </div>
 
         <section className="mt-7 border-t border-[var(--ik-border)] pt-6" aria-labelledby="privacy-heading">
-          <h2 id="privacy-heading" className="text-xl font-black text-[var(--ik-ink)]">Privacy e servizi esterni</h2>
+          <h2 id="privacy-heading" className="text-xl font-bold text-[var(--ik-ink)]">Privacy e servizi esterni</h2>
           <h3 className="mt-3 font-bold text-[var(--ik-ink)]">Bring!</h3>
           <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Il collegamento richiede una conferma esplicita. Dopo la conferma, email e password vengono inviate a Bring! tramite il backend iKuck. La password non viene conservata; la sessione è cifrata sul server e resta personale, anche quando usi una Casa condivisa.</p>
           <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Le azioni che richiedi inviano a Bring! i nomi degli articoli e le specifiche della lista collegata. La lista Bring! non è copiata nella lista iKuck e non è disponibile offline; gli ingredienti delle ricette non vengono trasferiti automaticamente.</p>
@@ -471,7 +472,7 @@ export default function ProfilePage() {
         </details>
 
         <div className="mt-7 rounded-2xl border border-[var(--ik-tomato-soft)] bg-[var(--ik-surface)] p-4 sm:p-5">
-          <h2 className="text-xl font-black text-[var(--ik-tomato)]">Zona delicata</h2>
+          <h2 className="text-xl font-bold text-[var(--ik-tomato)]">Zona delicata</h2>
           <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Eliminare l’account rimuove i dati personali remoti e chiude la sessione. Se ci sono altri membri, i dati condivisi restano nella Casa. I dati ospite presenti sul dispositivo non vengono cancellati.</p>
           {!confirmDelete ? (
             <button type="button" onClick={() => setConfirmDelete(true)} className="mt-4 min-h-11 w-full rounded-xl border-2 border-[var(--ik-tomato)] px-4 py-2 font-bold text-[var(--ik-tomato)] hover:bg-[var(--ik-tomato-soft)] sm:w-fit">Elimina account</button>

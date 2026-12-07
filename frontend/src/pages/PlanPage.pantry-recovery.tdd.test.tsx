@@ -20,6 +20,9 @@ import { setActiveDataScope, setPersonalDataScope } from '../sync/scopeContext';
 import { waitForPendingQueueWrites } from '../sync/syncQueue';
 import { deleteLocalDatabase } from '../storage/indexedDb';
 import type { ShoppingListItem } from '@ikuck/shared/contracts';
+import { getIngredient } from '@ikuck/shared/ingredients';
+
+const ingredientLabel = (id: string): string => getIngredient(id)?.label ?? id;
 
 const verifiedUser = { id: 'user-1', email: 'user@example.test', emailVerifiedAt: '2026-10-01T00:00:00.000Z' };
 const emptyRecovery: MealPlanRecoveryResponse = { version: 2, conflicts: [], quarantined: [] };
@@ -187,12 +190,12 @@ describe('PlanPage pantry and recovery', () => {
     const missing = await screen.findByRole('region', { name: 'Ingredienti mancanti per il piano' });
     expect(missing).toHaveTextContent('3 ingredienti non presenti in dispensa');
     expect(within(missing).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(missing).getByText('tuna', { exact: true })).toBeVisible();
-    expect(within(missing).getByText('tomato_sauce', { exact: true })).toBeVisible();
-    expect(within(missing).getByText('salt', { exact: true })).toBeVisible();
-    expect(within(missing).queryByText('pasta', { exact: true })).not.toBeInTheDocument();
-    expect(within(missing).queryByText('olive_oil', { exact: true })).not.toBeInTheDocument();
-    expect(within(missing).queryByText('garlic', { exact: true })).not.toBeInTheDocument();
+    expect(within(missing).getByText(ingredientLabel('tuna'), { exact: true })).toBeVisible();
+    expect(within(missing).getByText(ingredientLabel('tomato_sauce'), { exact: true })).toBeVisible();
+    expect(within(missing).getByText(ingredientLabel('salt'), { exact: true })).toBeVisible();
+    expect(within(missing).queryByText(ingredientLabel('pasta'), { exact: true })).not.toBeInTheDocument();
+    expect(within(missing).queryByText(ingredientLabel('olive_oil'), { exact: true })).not.toBeInTheDocument();
+    expect(within(missing).queryByText(ingredientLabel('garlic'), { exact: true })).not.toBeInTheDocument();
     expect(within(missing).getAllByText('Già nella lista')).toHaveLength(2);
     expect(capabilities).not.toHaveBeenCalled();
     expect(readRecovery).not.toHaveBeenCalled();
@@ -214,7 +217,7 @@ describe('PlanPage pantry and recovery', () => {
     await waitForPendingQueueWrites();
     await waitFor(() => {
       expect(within(missing).getAllByRole('listitem')).toHaveLength(2);
-      expect(within(missing).queryByText('tuna', { exact: true })).not.toBeInTheDocument();
+      expect(within(missing).queryByText(ingredientLabel('tuna'), { exact: true })).not.toBeInTheDocument();
     });
   });
 
@@ -250,10 +253,10 @@ describe('PlanPage pantry and recovery', () => {
 
     expect(await screen.findByRole('list', { name: 'Pasti da domani' })).toBeVisible();
     const missingSection = await screen.findByRole('region', { name: 'Ingredienti mancanti per il piano' });
-    expect(within(missingSection).getByText(missing, { exact: true })).toBeVisible();
-    expect(within(missingSection).queryByText(present, { exact: true })).not.toBeInTheDocument();
-    expect(within(missingSection).getByText('tuna', { exact: true })).toBeVisible();
-    expect(within(missingSection).getByText('tomato_sauce', { exact: true })).toBeVisible();
+    expect(within(missingSection).getByText(ingredientLabel(missing), { exact: true })).toBeVisible();
+    expect(within(missingSection).queryByText(ingredientLabel(present), { exact: true })).not.toBeInTheDocument();
+    expect(within(missingSection).getByText(ingredientLabel('tuna'), { exact: true })).toBeVisible();
+    expect(within(missingSection).getByText(ingredientLabel('tomato_sauce'), { exact: true })).toBeVisible();
   });
 
   it('shows the named source and destination recipes and preserves deletion wording in conflict and quarantine recovery', async () => {

@@ -74,7 +74,7 @@ const normalizedIngredients = (ingredients: string[]): string[] => [...new Set(
 
 const RecipeBody = ({ recipe }: { recipe: GeneratedRecipe }) => (
   <>
-    <p data-ai-label className="mt-3 text-xs font-semibold uppercase tracking-wide text-emerald-800">Dieta: {recipe.diets.map((diet) => DIET_LABELS[diet]).join(', ')}</p>
+    <p data-ai-label className="mt-3 text-xs font-semibold text-emerald-800">Dieta: {recipe.diets.map((diet) => DIET_LABELS[diet]).join(', ')}</p>
     <p className="mt-1 text-xs text-gray-600">Allergeni dichiarati: {recipe.allergens.length === 0 ? 'nessuno' : recipe.allergens.map((allergen) => ALLERGEN_LABELS[allergen]).join(', ')}</p>
     <div className="mt-4 grid gap-4 sm:grid-cols-2">
       <div>
@@ -294,7 +294,7 @@ export default function AiRecipePanel({ ingredients, dietProfile, user, csrfToke
             <LockKeyhole size={19} aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-black text-gray-950">{fromTitle ? 'Crea una ricetta con l’AI' : 'Ricette AI private'}</h2>
+            <h2 className="text-xl font-bold text-gray-950">{fromTitle ? 'Crea una ricetta con l’AI' : 'Ricette AI private'}</h2>
             <p className="mt-1 text-sm leading-relaxed text-gray-700">{fromTitle ? 'Scrivi il titolo di un piatto e lascia che l’AI crei ingredienti e procedimento. Accedi con un account verificato per iniziare.' : 'Per ospiti e account non verificati, le ricette AI private restano disattivate: ingredienti, profilo alimentare e ricette non vengono inviati a un provider AI. Dopo la verifica vedrai il destinatario e potrai dare un consenso esplicito.'}</p>
             {!fromTitle && <a href="/profile#ai-consent-settings" className="mt-3 inline-flex min-h-11 items-center rounded-xl px-2 py-2 font-bold text-emerald-900 underline underline-offset-2">Apri il Profilo per gestire il consenso AI</a>}
           </div>
@@ -427,7 +427,7 @@ export default function AiRecipePanel({ ingredients, dietProfile, user, csrfToke
             <Sparkles size={19} aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-xl font-black text-gray-950">{fromTitle ? 'Crea una ricetta con l’AI' : 'Ricette AI private'}</h2>
+            <h2 className="text-xl font-bold text-gray-950">{fromTitle ? 'Crea una ricetta con l’AI' : 'Ricette AI private'}</h2>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-gray-700">{fromTitle ? 'Scrivi il nome del piatto: l’AI preparerà ingredienti, quantità e procedimento rispettando le tue preferenze alimentari.' : onRecipeProposed ? 'Genera una ricetta dalla descrizione del piatto e dal numero di porzioni, poi rivedila prima di salvarla nel ricettario.' : 'Usa gli ingredienti presenti per creare un’idea personale. Il contenuto resta legato al tuo account e non entra nel catalogo pubblico.'}</p>
           </div>
         </div>
@@ -485,8 +485,8 @@ export default function AiRecipePanel({ ingredients, dietProfile, user, csrfToke
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {drafts.map((recipe) => (
             <article key={recipe.id} data-ai-draft className="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">Anteprima — non ancora salvata</p>
-              <h3 className="mt-1 text-xl font-black text-gray-950">{recipe.title}</h3>
+              <p className="text-xs font-bold text-emerald-800">Anteprima — non ancora salvata</p>
+              <h3 className="mt-1 text-xl font-bold text-gray-950">{recipe.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-gray-700">{recipe.description}</p>
               <RecipeBody recipe={recipe} />
               <div className="mt-4 flex flex-wrap gap-2">
@@ -511,7 +511,7 @@ export default function AiRecipePanel({ ingredients, dietProfile, user, csrfToke
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <RecipeImage recipeId={recipe.id} recipeTitle={recipe.title} />
-                  <h3 className="text-xl font-black text-gray-950">{recipe.title}</h3>
+                  <h3 className="text-xl font-bold text-gray-950">{recipe.title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-gray-700">{recipe.description}</p>
                 </div>
                 <button type="button" onClick={() => remove(recipe.id)} aria-label={`Elimina ${recipe.title}`} className="rounded-xl p-2 text-gray-500 hover:bg-rose-50 hover:text-rose-700">

@@ -31,7 +31,7 @@ export const DayIndicator = memo(({ onDayChange }: DayIndicatorProps) => {
           role="tab"
           aria-selected={selectedDay === day.key}
           onClick={() => handleClick(day.key)}
-          className={`chat-day-indicator flex items-center gap-2 transition-all ${
+          className={`chat-day-indicator flex items-center gap-2 transition-[box-shadow,background-color] ${
             selectedDay === day.key
               ? 'shadow-md'
               : ''

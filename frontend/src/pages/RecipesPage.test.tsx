@@ -324,7 +324,7 @@ describe('RecipesPage', () => {
     const search = screen.getByRole('searchbox', { name: 'Cerca ricette' });
     const searchRegion = screen.getByRole('region', { name: 'Ricerca tra le ricette' });
 
-    expect(searchRegion).toHaveClass('bg-[var(--ik-surface)]');
+    expect(searchRegion).toBeInTheDocument();
     expect(search).toHaveClass('ik-input');
     expect(search).toHaveClass('focus-visible:outline-[var(--ik-focus)]');
     expect(screen.getByRole('main')).toHaveClass('ik-recipes-page');

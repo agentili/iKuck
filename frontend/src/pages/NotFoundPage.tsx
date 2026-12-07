@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CookingPot } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -17,9 +17,9 @@ export default function NotFoundPage({ resource = 'recipe' }: NotFoundPageProps)
   return (
     <main ref={mainRef} id="main-content" tabIndex={-1} className="ik-page mx-auto grid min-h-screen w-full max-w-3xl !max-w-3xl place-content-center px-4 py-12 text-[var(--ik-ink)] sm:px-6">
       <section aria-labelledby="not-found-title" className="ik-surface ik-profile-surface w-full border-2 p-6 text-center sm:p-10">
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[var(--ik-yolk-soft)] text-4xl" aria-hidden="true">🍳</div>
+        <CookingPot className="mx-auto h-8 w-8 text-[var(--ik-ink-muted)]" strokeWidth={1.5} aria-hidden="true" />
         <p className="ik-eyebrow mt-5">{isRecipe ? 'Catalogo' : 'Percorso non disponibile'}</p>
-        <h1 id="not-found-title" className="mt-1 text-[clamp(1.6rem,5.6vw,2.8rem)] font-black leading-tight tracking-[-0.03em] text-[var(--ik-ink)]">{isRecipe ? 'Ricetta non trovata' : 'Pagina non trovata'}</h1>
+        <h1 id="not-found-title" className="mt-1 text-[clamp(1.6rem,5.6vw,2.8rem)] font-bold leading-tight tracking-[-0.03em] text-[var(--ik-ink)]">{isRecipe ? 'Ricetta non trovata' : 'Pagina non trovata'}</h1>
         <p className="mx-auto mt-3 max-w-lg text-base leading-relaxed text-[var(--ik-ink-muted)] sm:text-lg">
           {isRecipe ? 'Questa ricetta non è presente nel catalogo.' : 'L’indirizzo richiesto non corrisponde a una pagina disponibile.'}
         </p>

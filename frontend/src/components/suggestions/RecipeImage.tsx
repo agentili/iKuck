@@ -45,7 +45,6 @@ export default function RecipeImage({ recipeId, recipeTitle, variant = 'card' }:
             <circle cx="514" cy="113" r="8" className="ik-recipe-illustration-spice" />
             <path d="M282 230h169" className="ik-recipe-illustration-rule" />
           </svg>
-          <span aria-hidden="true">Illustrazione</span>
         </div>
       )}
       {asset !== undefined && !failed ? (

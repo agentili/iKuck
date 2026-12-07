@@ -36,8 +36,8 @@ const PAGE_INTERACTION_FOCUS_CLASS = [
   '[&_button:focus-visible]:outline-[var(--ik-focus)]',
 ].join(' ');
 
-const scopeLabel = (scope: string): string => (
-  scope.startsWith('house:') ? 'Casa' : scope === 'guest' ? 'dati locali' : 'personale'
+const scopeLabel = (scope: string): string | null => (
+  scope.startsWith('house:') ? 'condiviso con la casa' : null
 );
 
 const errorMessage = (error: unknown): string => {
@@ -260,42 +260,41 @@ export default function RecipesPage() {
 
   return (
     <main id="main-content" className={`ik-page ik-recipes-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 text-[var(--ik-ink)] sm:px-6 sm:pt-8 lg:px-8 ${PAGE_INTERACTION_FOCUS_CLASS}`}>
-      <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
-        <p className="ik-eyebrow text-sm font-bold uppercase tracking-[0.14em]">
-          Ricette · {scopeLabel(activeScope)}
+      <header className="ik-page-intro mb-5 max-w-2xl sm:mb-6">
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-[var(--ik-ink)]">Ricette</h1>
+        <p className="mt-1.5 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">
+          Le tue ricette salvate, quelle generate con l’AI e il catalogo della casa{scopeLabel(activeScope) !== null && ` · ${scopeLabel(activeScope)}`}.
         </p>
-        <h1 className="mt-1 text-[clamp(2rem,4.8vw,3rem)] font-black leading-[1.04] tracking-[-0.03em] text-[var(--ik-ink)]">Ricette</h1>
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">
-          Le tue ricette salvate, quelle generate con l’AI e il catalogo della casa.
-        </p>
-
       </header>
 
       <div className="mb-6">
-        <AiRecipePanel
-          key={`${activeScope}:${userId ?? 'guest'}`}
-          generationMode="title"
-          generationReady={dietReady}
-          ingredients={[]}
-          dietProfile={dietProfile}
-          user={user}
-          csrfToken={csrfToken}
-          onRecipeSaved={handleRecipeSaved}
-        />
-        {!verified && (
+        {verified ? (
+          <AiRecipePanel
+            key={`${activeScope}:${userId ?? 'guest'}`}
+            generationMode="title"
+            generationReady={dietReady}
+            ingredients={[]}
+            dietProfile={dietProfile}
+            user={user}
+            csrfToken={csrfToken}
+            onRecipeSaved={handleRecipeSaved}
+          />
+        ) : (
           <aside
             aria-labelledby="recipes-ai-access-title"
-            className="mt-4 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-5"
+            className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[var(--ik-radius-panel)] bg-[var(--ik-mist)] p-5"
           >
-            <h2 id="recipes-ai-access-title" className="text-xl font-black text-[var(--ik-ink)]">
-              Ricette AI riservate agli account verificati
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
-              Le ricette AI richiedono un account verificato: accedi per vedere e gestire le tue ricette salvate.
-            </p>
+            <div className="min-w-0 max-w-xl">
+              <h2 id="recipes-ai-access-title" className="text-base font-bold text-[var(--ik-ink)]">
+                Crea una ricetta con l’AI
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
+                Scrivi il nome di un piatto e l’AI prepara ingredienti e procedimento. Serve un account verificato.
+              </p>
+            </div>
             <Link
               to="/profile"
-              className="ik-button-secondary mt-3 inline-flex min-h-11 items-center border-2 px-4 py-2 font-bold hover:bg-[var(--ik-mist)]"
+              className="ik-button-secondary inline-flex min-h-11 max-w-full items-center border-2 bg-[var(--ik-surface)] px-4 py-2 font-semibold hover:bg-[var(--ik-sage)]"
             >
               Accedi al tuo account
             </Link>
@@ -305,7 +304,7 @@ export default function RecipesPage() {
 
       <div className="ik-kitchen-layout ik-kitchen-layout--two-columns mt-4">
         <div className="ik-kitchen-column min-w-0">
-        <section aria-label="Ricerca tra le ricette" className="mb-6 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-5">
+        <section aria-label="Ricerca tra le ricette" className="mb-6">
           <div className="min-w-0 flex-1">
             <label htmlFor="recipe-search" className="sr-only">Cerca ricette</label>
             <input
@@ -317,9 +316,6 @@ export default function RecipesPage() {
               onChange={(event) => setQuery(event.target.value)}
               className="ik-input block min-h-12 w-full border-2 px-4 py-2 text-[var(--ik-ink)] placeholder:text-[var(--ik-ink-muted)] focus:border-[var(--ik-basil)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] sm:text-base"
             />
-            <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">
-              Filtra live per titolo o ingrediente; nessun dato lascia il dispositivo.
-            </p>
           </div>
         </section>
         </div>

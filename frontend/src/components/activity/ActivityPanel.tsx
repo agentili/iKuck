@@ -71,7 +71,7 @@ export default function ActivityPanel({ events, preferences, onRemoveEvent, onRe
     >
       <div className="mt-6 grid gap-6">
         <section aria-labelledby="cooking-history-title">
-          <h2 id="cooking-history-title" className="text-xl font-black text-[var(--ik-ink)]">Ricette cucinate</h2>
+          <h2 id="cooking-history-title" className="text-xl font-bold text-[var(--ik-ink)]">Ricette cucinate</h2>
           {events.length === 0 ? (
             <EmptyState text="Non hai ancora segnato ricette come cucinate." />
           ) : (
@@ -94,7 +94,7 @@ export default function ActivityPanel({ events, preferences, onRemoveEvent, onRe
 
         {preferences.length > 0 && (
           <section aria-labelledby="recipe-preferences-title">
-            <h2 id="recipe-preferences-title" className="text-xl font-black text-[var(--ik-ink)]">Preferiti e valutazioni</h2>
+            <h2 id="recipe-preferences-title" className="text-xl font-bold text-[var(--ik-ink)]">Preferiti e valutazioni</h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
               {preferences.map((preference) => {
                 const title = getRecipeById(preference.recipeId)?.title ?? preference.recipeId;

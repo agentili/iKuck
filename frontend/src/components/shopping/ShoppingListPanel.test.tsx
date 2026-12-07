@@ -533,7 +533,7 @@ describe('ShoppingListPanel', () => {
       renderPanel([]);
 
       expect(screen.getByText('La lista è vuota')).toBeInTheDocument();
-      expect(screen.getByText('🛒')).toBeInTheDocument();
+      expect(document.querySelector('.lucide-shopping-cart')).toBeInTheDocument();
       expect(screen.getByText('Aggiungi il primo prodotto dalla barra sopra.')).toBeInTheDocument();
     });
   });

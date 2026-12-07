@@ -1,6 +1,6 @@
 import RecipeImage from '../suggestions/RecipeImage';
 import { memo, useEffect, useRef, useState } from 'react';
-import { X, ChefHat, Clock, Users, Save, Trash2, Share2 } from 'lucide-react';
+import { X, ChefHat, Clock, Users, Save, Trash2, Share2, ShoppingBasket } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useShoppingListStore } from '../../store/shoppingListStore';
 import { useAuthStore } from '../../auth/authStore';
@@ -280,7 +280,7 @@ export const RecipeDetailModal = memo(({
               {recipe.servings} porzioni
             </span>
             {recipe.source === 'ai' && (
-              <Tag variant="default">🤖 AI</Tag>
+              <Tag variant="default">Creata con AI</Tag>
             )}
           </div>
 
@@ -294,7 +294,7 @@ export const RecipeDetailModal = memo(({
             <div className="mb-4">
               {recipe.diets.length > 0 && (
                 <div className="mb-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ik-ink-muted)] mb-1">Dieta</p>
+                  <p className="text-xs font-semibold text-[var(--ik-ink-muted)] mb-1">Dieta</p>
                   <div className="flex flex-wrap gap-1.5">
                     {recipe.diets.map((diet) => (
                       <Tag key={diet} variant="ready">{DIET_LABELS[diet] || diet}</Tag>
@@ -304,7 +304,7 @@ export const RecipeDetailModal = memo(({
               )}
               {recipe.allergens.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ik-ink-muted)] mb-1">Allergeni</p>
+                  <p className="text-xs font-semibold text-[var(--ik-ink-muted)] mb-1">Allergeni</p>
                   <div className="flex flex-wrap gap-1.5">
                     {recipe.allergens.map((allergen) => (
                       <Tag key={allergen} variant="missing">{ALLERGEN_LABELS[allergen] || allergen}</Tag>
@@ -417,7 +417,7 @@ export const RecipeDetailModal = memo(({
                   fontSize: '14px',
                 }}
               >
-                <span className="w-4 h-4">🛒</span>
+                <ShoppingBasket className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 Lista spesa
               </button>
 

@@ -347,7 +347,7 @@ export default function PantryPage() {
     <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pt-8 lg:px-8">
       <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
 
-        <h1 className="text-[1.5rem] font-extrabold leading-tight text-[var(--ik-ink)] sm:text-[1.8rem]">La tua dispensa</h1>
+        <h1 className="text-[1.5rem] font-bold leading-tight text-[var(--ik-ink)] sm:text-[1.8rem]">La tua dispensa</h1>
         <p className="mt-2 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">
           {'Aggiungi quello che hai in casa. Puoi consultare l’inventario quando vuoi.'}
         </p>
@@ -436,7 +436,7 @@ export default function PantryPage() {
       {!pantryConflict && archivedConflicts.length > 0 && (
         <details className="ik-disclosure mt-4 rounded-3xl border-2 border-amber-200 bg-amber-50/60 p-4 sm:p-5">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
-            <span className="font-black text-gray-950">Copie archiviate della dispensa</span>
+            <span className="font-bold text-gray-950">Copie archiviate della dispensa</span>
             <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-amber-950">
               {archivedConflicts.length} {archivedConflicts.length === 1 ? 'recupero' : 'recuperi'}
             </span>
@@ -487,7 +487,7 @@ export default function PantryPage() {
 
       <details className="ik-disclosure ik-disclosure--ideas mt-7 rounded-3xl border-2 border-emerald-100 bg-emerald-50/50 p-4 sm:p-5">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 flex-wrap">
-          <span className="font-black text-gray-950">Idee per ampliare la dispensa</span>
+          <span className="font-bold text-gray-950">Idee per ampliare la dispensa</span>
           <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-emerald-900 whitespace-nowrap">Facoltativo</span>
         </summary>
         <div className="border-t border-emerald-100 pt-4">
@@ -503,7 +503,7 @@ export default function PantryPage() {
 
       <details className="ik-disclosure mt-4 rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-5">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
-          <span className="font-black text-gray-950">Personalizza la dispensa</span>
+          <span className="font-bold text-gray-950">Personalizza la dispensa</span>
           <span className="text-sm font-medium text-gray-600">Filtri, lotti e ingredienti di base</span>
         </summary>
         <div className="mt-4 space-y-5 border-t border-gray-200 pt-4">

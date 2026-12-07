@@ -56,7 +56,7 @@ export default function RecipeCard({
       {recipeId && <RecipeImage recipeId={recipeId} recipeTitle={title} />}
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-3 mb-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h3 className="text-xl font-black text-gray-950">{title}</h3>
+          <h3 className="text-xl font-bold text-gray-950">{title}</h3>
           <span className={`whitespace-nowrap rounded-full border-2 ${style.border} ${style.background} px-2.5 py-0.5 text-xs font-bold ${style.text}`}>
             {style.label}
           </span>
@@ -80,7 +80,7 @@ export default function RecipeCard({
         <div id={detailsId} className="space-y-3">
           {ingredients && ingredients.length > 0 && (
             <>
-              <h4 className="text-sm font-bold uppercase tracking-[0.14em] text-gray-600">
+              <h4 className="text-sm font-bold text-gray-600">
                 Ingredienti
               </h4>
               <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
@@ -97,7 +97,7 @@ export default function RecipeCard({
           )}
           {steps && steps.length > 0 && (
             <>
-              <h4 className="text-sm font-bold uppercase tracking-[0.14em] text-gray-600">
+              <h4 className="text-sm font-bold text-gray-600">
                 Procedimento
               </h4>
               <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-700">

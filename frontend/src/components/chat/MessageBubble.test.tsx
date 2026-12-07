@@ -150,6 +150,6 @@ describe('MessageBubble', () => {
     const message: ChatMessage = { id: 'typing', role: 'assistant', type: 'typing', timestamp };
     render(<MessageBubble message={message} />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Chef sta pensando...');
+    expect(screen.getByRole('status')).toHaveTextContent('Chef sta pensando…');
   });
 });
