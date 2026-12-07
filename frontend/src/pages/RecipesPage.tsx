@@ -294,7 +294,7 @@ export default function RecipesPage() {
             </div>
             <Link
               to="/profile"
-              className="ik-button-secondary inline-flex min-h-11 shrink-0 items-center border-2 bg-[var(--ik-surface)] px-4 py-2 font-semibold hover:bg-[var(--ik-sage)]"
+              className="ik-button-secondary inline-flex min-h-11 max-w-full items-center border-2 bg-[var(--ik-surface)] px-4 py-2 font-semibold hover:bg-[var(--ik-sage)]"
             >
               Accedi al tuo account
             </Link>
