@@ -41,7 +41,7 @@ export default function PageSection({
             </p>
           )}
           {title && (
-            <TitleElement id={titleId} className="mt-1 text-2xl font-black text-[var(--ik-ink)]">
+            <TitleElement id={titleId} className="mt-1 text-2xl font-bold text-[var(--ik-ink)]">
               {title}
             </TitleElement>
           )}

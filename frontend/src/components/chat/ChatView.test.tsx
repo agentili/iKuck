@@ -64,8 +64,8 @@ describe('Chef landing page', () => {
   it('shows the daily proposal without duplicate cooking navigation', () => {
     renderChef();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Oggi lo chef propone...' })).toBeVisible();
-    expect(screen.getByText('Trova una ricetta adatta alla tua dispensa e organizza i pasti della settimana.')).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Oggi lo chef propone' })).toBeVisible();
+    expect(screen.getByText(/una ricetta adatta alla tua dispensa/)).toBeVisible();
     expect(screen.getByText('Proposta locale')).toBeVisible();
     expect(screen.queryByRole('group', { name: 'Prosegui in cucina' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
@@ -87,7 +87,7 @@ describe('Chef landing page', () => {
     chatState.hasHydrated = false;
     renderChef();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Oggi lo chef propone...' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Oggi lo chef propone' })).toBeVisible();
     expect(screen.getByText('Proposta locale')).toBeVisible();
     expect(screen.queryByRole('group', { name: 'Prosegui in cucina' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'accedi con un account verificato' })).toHaveAttribute('href', '/profile');

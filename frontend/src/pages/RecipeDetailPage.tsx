@@ -264,7 +264,7 @@ export default function RecipeDetailPage() {
         <RecipeImage recipeId={recipe.id} recipeTitle={recipe.title} variant="detail" />
         <div className="max-w-3xl">
           <p className="font-bold text-[var(--ik-recipe-category)]">{CATEGORY_LABELS[recipe.category]}</p>
-          <h1 className="mt-2 text-[1.8rem] font-black leading-tight tracking-tight text-[var(--ik-porcelain)] sm:text-[2.4rem] lg:text-[3rem]">{recipe.title}</h1>
+          <h1 className="mt-2 text-[1.8rem] font-bold leading-tight tracking-tight text-[var(--ik-porcelain)] sm:text-[2.4rem] lg:text-[3rem]">{recipe.title}</h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--ik-porcelain)] sm:text-lg">{recipe.description}</p>
           <dl className="mt-5 grid gap-2 sm:grid-cols-3">
             <div className="flex min-h-11 items-center gap-2 rounded-[var(--ik-radius-pill)] border border-[var(--ik-border-strong)] bg-[var(--ik-sage)] px-3 py-2 text-sm font-semibold text-[var(--ik-ink)]">
@@ -338,7 +338,7 @@ export default function RecipeDetailPage() {
           <ol className="space-y-3">
             {recipe.steps.map((step, index) => (
               <li key={step} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-3 sm:gap-4 sm:p-4">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--ik-basil)] font-black text-[var(--ik-porcelain)]" aria-hidden="true">{index + 1}</span>
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--ik-basil)] font-bold text-[var(--ik-porcelain)]" aria-hidden="true">{index + 1}</span>
                 <p className="pt-1 leading-relaxed text-[var(--ik-ink)]">{step}</p>
               </li>
             ))}
@@ -347,7 +347,7 @@ export default function RecipeDetailPage() {
       </div>
 
       <section aria-labelledby="dinner-confirm-title" className="rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-6">
-        <h2 id="dinner-confirm-title" className="text-2xl font-black text-[var(--ik-ink)] sm:text-3xl">Conferma la cena</h2>
+        <h2 id="dinner-confirm-title" className="text-2xl font-bold text-[var(--ik-ink)] sm:text-3xl">Conferma la cena</h2>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--ik-ink-muted)] sm:text-base">
           Dichiarate cosa avete usato dalla dispensa: solo gli ingredienti selezionati vengono scalati quando confermate.
         </p>
@@ -377,7 +377,7 @@ export default function RecipeDetailPage() {
       </section>
 
       <section aria-labelledby="recipe-actions-title" className="ik-surface--quiet mt-6 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] p-4 sm:p-6">
-        <h2 id="recipe-actions-title" className="text-2xl font-black text-[var(--ik-ink)]">La tua esperienza</h2>
+        <h2 id="recipe-actions-title" className="text-2xl font-bold text-[var(--ik-ink)]">La tua esperienza</h2>
         <div className="mt-3 flex flex-wrap gap-3">
           <button type="button" aria-pressed={favorite} onClick={() => setFavorite((value) => !value)} className="ik-button-secondary inline-flex min-h-12 w-full items-center justify-center gap-2 border-2 bg-[var(--ik-surface)] px-4 py-2 font-bold sm:w-auto">
             <Heart size={18} fill={favorite ? 'currentColor' : 'none'} aria-hidden="true" />
@@ -402,7 +402,7 @@ export default function RecipeDetailPage() {
 
       {metadata !== undefined && (
         <section aria-labelledby="nutrition-title" className="mt-6 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-6">
-          <h2 id="nutrition-title" className="text-2xl font-black text-[var(--ik-ink)]">Nutrizione stimata per porzione</h2>
+          <h2 id="nutrition-title" className="text-2xl font-bold text-[var(--ik-ink)]">Nutrizione stimata per porzione</h2>
           <RecipeNutritionSummary nutrition={metadata.nutrition} />
           <p className="mt-3 text-sm font-semibold text-[var(--ik-ink-muted)]">
             Allergeni dichiarati: {metadata.allergens.length === 0 ? 'nessuno' : metadata.allergens.map((allergen) => ALLERGEN_LABELS[allergen]).join(', ')}

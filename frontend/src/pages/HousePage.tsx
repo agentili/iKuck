@@ -116,7 +116,7 @@ export default function HousePage() {
 
         {houseState === null ? (
           <form className="mt-7 grid gap-3" onSubmit={handleCreate}>
-            <h2 className="text-xl font-black text-[var(--ik-ink)]">Crea una casa</h2>
+            <h2 className="text-xl font-bold text-[var(--ik-ink)]">Crea una casa</h2>
             <p className="text-[var(--ik-ink-muted)]">La Casa condividerà dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario. Usa un unico profilo alimentare e allergeni. I dati funzionali già salvati nel tuo account verranno trasferiti alla Casa quando la crei o ne entri a far parte, senza copie personali divergenti. I dati ospite presenti solo su questo dispositivo non vengono importati automaticamente: puoi scegliere l’importazione dal Profilo. L’identità, il consenso AI e le anteprime non salvate restano personali.</p>
             <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
               Nome della casa
@@ -128,7 +128,7 @@ export default function HousePage() {
           <>
             <div className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-xl font-black text-[var(--ik-ink)]">Membri</h2>
+                <h2 className="text-xl font-bold text-[var(--ik-ink)]">Membri</h2>
                 <span className="text-sm font-semibold text-[var(--ik-ink-muted)]">Il tuo ruolo: {roleLabel(isAdmin ? 'admin' : 'member')}</span>
               </div>
               <ul className="grid gap-3" aria-label="Membri della casa">
@@ -154,7 +154,7 @@ export default function HousePage() {
 
             {isAdmin && (
               <form className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6" onSubmit={handleAddMember}>
-                <h2 className="text-xl font-black text-[var(--ik-ink)]">Aggiungi persona</h2>
+                <h2 className="text-xl font-bold text-[var(--ik-ink)]">Aggiungi persona</h2>
                 <p className="text-[var(--ik-ink-muted)]">Inserisci l’email di un account già registrato. La persona verrà informata esternamente.</p>
                 <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
                   Email della persona
@@ -165,7 +165,7 @@ export default function HousePage() {
             )}
 
             <div className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6">
-              <h2 className="text-xl font-black text-[var(--ik-ink)]">Dati della casa</h2>
+              <h2 className="text-xl font-bold text-[var(--ik-ink)]">Dati della casa</h2>
               <p className="text-[var(--ik-ink-muted)]">Dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario appartengono alla Casa. Un unico profilo alimentare e allergeni vale per tutti i membri, che possono creare, modificare ed eliminare questi contenuti, anche quelli di altre persone. L’identità e il consenso AI restano personali; le anteprime non salvate non vengono condivise.</p>
               <button type="button" disabled={isLoading || csrfToken === null} onClick={() => void run(() => importPersonalData(csrfToken ?? ''), 'Importazione dati funzionali completata.')} className="min-h-11 w-fit rounded-[var(--ik-radius-control)] border-2 border-[var(--ik-yolk)] bg-[var(--ik-yolk-soft)] px-4 py-2 font-bold text-[var(--ik-warn-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Riprova importazione dati funzionali</button>
             </div>

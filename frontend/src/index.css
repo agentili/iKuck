@@ -101,6 +101,9 @@
   --ik-layout-content-max-width-desktop: 80rem;
   --ik-layout-grid-gap: 1rem;
   --ik-layout-grid-gap-desktop: 1.5rem;
+  /* One reading column for every screen, header and navigation included. */
+  --ik-app-column: 48rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   color: var(--ik-ink);
@@ -312,11 +315,12 @@ details:not([open]) > :not(summary) {
 }
 
 .ik-eyebrow {
-  color: var(--ik-basil-dark);
-  font-size: 0.75rem;
-  font-weight: 750;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  /* Quiet source/meta line. Sentence case, never tracked caps. */
+  color: var(--ik-ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .ik-surface {
@@ -1136,12 +1140,16 @@ html[data-motion='reduced'] *::after {
   top: 0.75rem;
   left: 0.75rem;
   max-width: calc(100vw - 3rem);
-  transform: translateY(calc(-100% - 1rem));
+  transform: translateY(calc(-100% - 3rem));
   border-radius: 0.75rem;
   background: var(--ik-porcelain);
   padding: 0.75rem 1rem;
   color: var(--ik-ink);
-  font-weight: 700;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.sous-chef-skip-link:focus-visible {
   box-shadow: var(--ik-shadow-lift);
 }
 
@@ -1165,11 +1173,8 @@ html[data-motion='reduced'] *::after {
   .animate-slide-up {
     animation: slideUp 300ms ease-out;
   }
-  .animate-pulse {
-    animation: pulse 1.5s ease-in-out infinite;
-  }
-  .animate-bounce {
-    animation: bounce 0.6s ease-in-out infinite;
+  .animate-slide-down {
+    animation: slideDown 160ms var(--ease-out);
   }
 }
 
@@ -1182,16 +1187,6 @@ html[data-motion='reduced'] *::after {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-@keyframes bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
 }
 
 /* 320px / 200% zoom overflow protection */
@@ -1211,4 +1206,118 @@ html[data-motion='reduced'] *::after {
   .chat-bubble-recipe {
     max-width: 100%;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   App column: every screen, the header and the navigation share one width,
+   so the desktop reads as one composed column instead of a different
+   max-width per page.
+   --------------------------------------------------------------------------- */
+.sous-chef-main-content > main,
+.sous-chef-main-content > .ik-page {
+  max-width: var(--ik-app-column);
+  margin-inline: auto;
+}
+
+.sous-chef-header-inner {
+  max-width: var(--ik-app-column);
+}
+
+@media (min-width: 640px) {
+  .sous-chef-header-inner {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sous-chef-header-inner {
+    padding-inline: 2rem;
+  }
+}
+
+/* Inside the shared column, page blocks take its full width. */
+.sous-chef-main-content > main :where(.max-w-3xl, .max-w-4xl, .max-w-5xl, .max-w-6xl) {
+  max-width: 100%;
+}
+
+/* Text, links and numbers that belong to the kitchen, not to the browser. */
+:where(a) {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+:where(input, textarea) {
+  caret-color: var(--ik-basil);
+}
+
+.ik-num,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   Signature: the availability mark. Filled = in dispensa, ring = da comprare.
+   Used wherever an ingredient's availability is stated.
+   --------------------------------------------------------------------------- */
+.ik-mark {
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--ik-basil);
+  background: var(--ik-basil);
+  vertical-align: 0.08em;
+}
+
+.ik-mark--missing {
+  border-color: var(--ik-warn-ink);
+  background: transparent;
+}
+
+html[data-theme='dark'] .ik-mark--missing {
+  border-color: var(--ik-warn-ink);
+}
+
+/* Chef: today's recipe is the one rich moment of the app. */
+.ik-daily-card {
+  overflow: hidden;
+  padding: 0;
+}
+
+.ik-daily-card > .ik-recipe-image {
+  margin: 0;
+  border-radius: 0;
+}
+
+.ik-daily-card > .ik-recipe-image img,
+.ik-daily-card > .ik-recipe-image .ik-recipe-image-fallback {
+  border-radius: 0;
+  aspect-ratio: 16 / 9;
+  max-height: 22rem;
+}
+
+.ik-daily-card > .ik-recipe-image figcaption {
+  padding-inline: 1.25rem;
+}
+
+.ik-daily-card details > summary {
+  list-style: none;
+}
+
+.ik-daily-card details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ik-daily-card .ik-daily-toggle svg {
+  transition: transform 160ms var(--ease-out);
+}
+
+.ik-daily-card details[open] .ik-daily-toggle svg {
+  transform: rotate(180deg);
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }

@@ -224,11 +224,11 @@ export default function SavedPage() {
 
   const filters = [
     { id: 'all', label: 'Tutte', icon: null },
-    { id: 'veloce', label: '< 20 min', icon: '⚡' },
-    { id: 'vegetariano', label: 'Vegetariano', icon: '🌱' },
-    { id: 'carne', label: 'Carne', icon: '🥩' },
-    { id: 'pesce', label: 'Pesce', icon: '🐟' },
-    { id: 'forno', label: 'Forno', icon: '🔥' },
+    { id: 'veloce', label: '< 20 min', icon: null },
+    { id: 'vegetariano', label: 'Vegetariano', icon: null },
+    { id: 'carne', label: 'Carne', icon: null },
+    { id: 'pesce', label: 'Pesce', icon: null },
+    { id: 'forno', label: 'Forno', icon: null },
   ];
 
   const applyFilter = useCallback((filterId: string) => setActiveFilter(filterId), []);
@@ -253,7 +253,7 @@ export default function SavedPage() {
         <p className="ik-eyebrow text-sm font-bold text-[var(--ik-basil-dark)]">
           Ambito: {scopeLabel(activeScope)}
         </p>
-        <h1 className="mt-1 text-[clamp(2rem,4.8vw,3rem)] font-black leading-[1.04] tracking-[-0.03em] text-[var(--ik-ink)]">
+        <h1 className="mt-1 text-[clamp(2rem,4.8vw,3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ik-ink)]">
           Le tue ricette
         </h1>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">
@@ -348,7 +348,7 @@ export default function SavedPage() {
         >
           <header className="max-w-2xl">
             <p className="text-sm font-semibold text-[var(--ik-basil-dark)]">Dal Diario</p>
-            <h2 id="library-recipes-title" className="mt-1 text-2xl font-black tracking-[-0.02em] text-[var(--ik-ink)]">
+            <h2 id="library-recipes-title" className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[var(--ik-ink)]">
               {LIBRARY_GROUP_LABEL}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
@@ -394,7 +394,7 @@ export default function SavedPage() {
         >
           <header className="max-w-2xl">
             <p className="text-sm font-semibold text-[var(--ik-basil-dark)]">Generate con l’AI</p>
-            <h2 id="ai-recipes-title" className="mt-1 text-2xl font-black tracking-[-0.02em] text-[var(--ik-ink)]">
+            <h2 id="ai-recipes-title" className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[var(--ik-ink)]">
               {AI_GROUP_LABEL}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">

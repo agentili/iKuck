@@ -32,14 +32,14 @@ colors:
 typography:
   h1:
     fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
-    fontSize: "3.75rem"
-    fontWeight: 800
+    fontSize: "1.75rem"
+    fontWeight: 700
     lineHeight: 1.04
     letterSpacing: "-0.03em"
   h2:
     fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 800
+    fontSize: "1.5rem"
+    fontWeight: 700
     lineHeight: 1.12
     letterSpacing: "-0.02em"
   body-md:
@@ -280,6 +280,9 @@ Do:
 - Put the action before optional controls.
 - State availability in plain language: “Hai tutto” or “Ti manca solo…”.
 - Use semantic status and route users directly to the next task.
+- Mark ingredient availability with the shared `ik-mark` dot: filled basil means “in dispensa”, an empty warn-ink ring (`ik-mark--missing`) means “da comprare”. Always pair the mark with text.
+- Keep every screen on the shared app column (`--ik-app-column`, 48rem) so the header, content and bottom navigation align.
+- Use lucide icons at 16–18px with 1.75 stroke for UI glyphs.
 - Preserve keyboard focus, live-region feedback, safe-area clearance, and reduced-motion support.
 
 Don't:
@@ -287,3 +290,6 @@ Don't:
 - Use a hero-plus-three-cards marketing composition on Home.
 - Center every section or add decorative statistics.
 - Make the primary action depend on scrolling past explanatory copy.
+- Use emoji as icons or status glyphs.
+- Put uppercase, letter-spaced eyebrows above page titles; when a quiet label is needed, use `ik-eyebrow` (sentence case, muted).
+- Use weights above 700 or bouncing/pulsing animation.

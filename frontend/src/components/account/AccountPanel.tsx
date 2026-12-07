@@ -163,7 +163,7 @@ export default function AccountPanel() {
     <section aria-labelledby="account-title" className="ik-profile-surface rounded-2xl border p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="account-title" className="text-xl font-black text-[var(--ik-ink)]">Il tuo account</h2>
+          <h2 id="account-title" className="text-xl font-bold text-[var(--ik-ink)]">Il tuo account</h2>
           <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">La verifica email è necessaria per sincronizzare tra dispositivi.</p>
         </div>
         <button type="button" onClick={() => setMode('closed')} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-[var(--ik-ink-muted)] underline underline-offset-2 hover:bg-[var(--ik-mist)]">Chiudi</button>

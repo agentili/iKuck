@@ -9,7 +9,7 @@ export function GenerateCandidatePreview({ recipe, ingredientReview, onSave, onD
         <p className="mt-4 text-sm text-[var(--ik-ink-muted)]">{recipe.description}</p>
         {ingredientReview !== undefined && <IngredientReviewSummary review={ingredientReview} />}
         <div className="mt-4">
-          <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--ik-basil-dark)]">Ingredienti</h4>
+          <h4 className="text-xs font-bold text-[var(--ik-basil-dark)]">Ingredienti</h4>
           <ul className="mt-1 list-inside list-disc space-y-1 text-sm text-[var(--ik-ink)]">
             {recipe.ingredients.map((ing, i) => (
               <li key={i}>{ing.name} {ing.amount}</li>
@@ -17,7 +17,7 @@ export function GenerateCandidatePreview({ recipe, ingredientReview, onSave, onD
           </ul>
         </div>
         <div className="mt-4">
-          <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--ik-basil-dark)]">Procedimento</h4>
+          <h4 className="text-xs font-bold text-[var(--ik-basil-dark)]">Procedimento</h4>
           <ol className="mt-1 list-inside list-decimal space-y-1 text-sm text-[var(--ik-ink)]">
             {recipe.steps.map((step, i) => (
               <li key={i}>{step}</li>

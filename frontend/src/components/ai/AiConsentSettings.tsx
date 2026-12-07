@@ -218,7 +218,7 @@ export default function AiConsentSettings() {
 
   return (
     <section id="ai-consent-settings" aria-labelledby="ai-consent-settings-title" className="ik-surface ik-profile-surface mt-7 grid gap-3 rounded-3xl border-2 p-5">
-      <h2 id="ai-consent-settings-title" className="text-xl font-black text-[var(--ik-ink)]">Consenso per le ricette AI</h2>
+      <h2 id="ai-consent-settings-title" className="text-xl font-bold text-[var(--ik-ink)]">Consenso per le ricette AI</h2>
       {!verified
         ? <p className="text-sm text-[var(--ik-ink-muted)]">Per autorizzare l’invio di dati a un provider AI, accedi con un account verificato.</p>
         : status === null

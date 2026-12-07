@@ -36,7 +36,7 @@ const verifiedUser = {
   emailVerifiedAt: '2026-09-12T10:00:00.000Z',
 };
 
-const getHomeHeading = (): string => 'Oggi lo chef propone...';
+const getHomeHeading = (): string => 'Oggi lo chef propone';
 
 const deferred = <T,>() => {
   let resolve!: (value: T) => void;

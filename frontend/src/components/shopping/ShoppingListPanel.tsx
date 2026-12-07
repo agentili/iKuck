@@ -358,13 +358,10 @@ export default function ShoppingListPanel({
     <section aria-labelledby="shopping-list-title" className="min-w-0">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 text-sm font-bold text-[var(--ik-basil-dark)]">
-            <ShoppingCart size={14} aria-hidden="true" /> Spesa
-          </p>
-          <h1 id="shopping-list-title" className="mt-1 text-[1.5rem] font-black leading-tight text-[var(--ik-ink)]">Lista della spesa</h1>
+          <h1 id="shopping-list-title" className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-[var(--ik-ink)]">Lista della spesa</h1>
           <p className="mt-1 text-[var(--ik-ink-muted)]">Aggiungi quello che manca. La lista resta disponibile anche offline.</p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ik-border)] bg-[var(--ik-surface)] px-3 py-1 text-[var(--ik-ink-muted)] text-xs font-bold">
+        <span className="ik-num inline-flex items-center gap-1.5 rounded-full bg-[var(--ik-mist)] px-3 py-1 text-xs font-semibold text-[var(--ik-ink-muted)]">
           {pendingCountText(pendingItems.length)}
         </span>
       </header>
@@ -439,15 +436,15 @@ export default function ShoppingListPanel({
       </form>
 
       {items.length === 0 ? (
-        <div className="mt-6 text-center rounded-[var(--ik-radius-panel)] border-2 border-dashed border-[var(--ik-border)] p-5 text-[var(--ik-ink-muted)]">
-          <span className="block text-4xl mb-3">🛒</span>
+        <div className="mt-6 rounded-[var(--ik-radius-panel)] border border-dashed border-[var(--ik-border-strong)] p-5 text-[var(--ik-ink-muted)]">
+          <ShoppingCart className="mb-3 h-[18px] w-[18px] text-[var(--ik-ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
           <p className="font-bold text-[var(--ik-ink)]">La lista è vuota</p>
           <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">Aggiungi il primo prodotto dalla barra sopra.</p>
         </div>
       ) : (
         <div className="mt-6 grid min-w-0 gap-6">
           <section aria-labelledby="shopping-pending-title" className="min-w-0">
-            <h2 id="shopping-pending-title" className="text-xl font-black text-[var(--ik-ink)]">
+            <h2 id="shopping-pending-title" className="text-xl font-bold text-[var(--ik-ink)]">
               Da acquistare <span className="font-semibold text-[var(--ik-ink-muted)]">({pendingItems.length})</span>
             </h2>
             {pendingItems.length === 0 ? (

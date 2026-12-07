@@ -196,7 +196,7 @@ const DraftBubble = memo(({ message, onSaveDraft, onDiscardDraft }: { message: D
         </div>
       </div>
       <div className="p-5" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}>
-        <p className="text-xs font-bold uppercase tracking-wide text-[var(--ik-basil-dark)] mb-1">Anteprima — non ancora salvata</p>
+        <p className="text-xs font-bold text-[var(--ik-basil-dark)] mb-1">Anteprima — non ancora salvata</p>
         <h3 className="text-xl font-bold text-[var(--ik-ink)] mb-2" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}>
           {recipe.emoji} {recipe.title}
         </h3>
@@ -290,7 +290,7 @@ const ErrorBubble = memo(({ message }: { message: ErrorMessage }) => (
 
 const TypingBubble = memo(() => (
   <div
-    className="chat-bubble-assistant max-w-[85%] animate-pulse"
+    className="chat-bubble-assistant max-w-[85%]"
     role="status"
     aria-live="polite"
     aria-atomic="true"
@@ -305,12 +305,8 @@ const TypingBubble = memo(() => (
     }}
   >
     <div className="flex items-center gap-2 text-[var(--ik-ink-muted)]" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif', fontSize: '0.9375rem' }}>
-      <span className="relative flex h-5 w-5">
-        <span className="animate-bounce absolute top-0 left-0 h-1.5 w-1.5 rounded-full bg-[var(--ik-basil-dark)]" style={{ animationDelay: '0ms' }} />
-        <span className="animate-bounce absolute top-0 left-1.5 h-1.5 w-1.5 rounded-full bg-[var(--ik-basil-dark)]" style={{ animationDelay: '150ms' }} />
-        <span className="animate-bounce absolute top-0 left-3 h-1.5 w-1.5 rounded-full bg-[var(--ik-basil-dark)]" style={{ animationDelay: '300ms' }} />
-      </span>
-      <span>Chef sta pensando...</span>
+      <span className="chef-chat-typing-dots" aria-hidden="true"><span /><span /><span /></span>
+      <span>Chef sta pensando…</span>
     </div>
   </div>
 ));

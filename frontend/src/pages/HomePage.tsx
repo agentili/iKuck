@@ -494,8 +494,8 @@ export default function HomePage() {
   return (
     <main id="main-content" className="ik-page ik-kitchen-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pt-8 lg:px-8">
       <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
-        <p className="ik-eyebrow text-sm font-bold uppercase tracking-[0.14em] text-[var(--ik-basil-dark)]">Cucina · {activeScope.startsWith('house:') ? 'Casa' : activeScope === 'guest' ? 'dati locali' : 'personale'}</p>
-        <h1 className="mt-1 text-[1.8rem] font-black leading-[1.04] text-[var(--ik-ink)] sm:text-[2.4rem]">Cucina viva</h1>
+        <p className="ik-eyebrow text-sm font-bold text-[var(--ik-basil-dark)]">Cucina · {activeScope.startsWith('house:') ? 'Casa' : activeScope === 'guest' ? 'dati locali' : 'personale'}</p>
+        <h1 className="mt-1 text-[1.8rem] font-bold leading-[1.04] text-[var(--ik-ink)] sm:text-[2.4rem]">Cucina viva</h1>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">Aggiungi quello che hai, poi scegli cosa cucinare. La ricerca parte solo quando la avvii.</p>
       </header>
 
@@ -526,8 +526,8 @@ export default function HomePage() {
       <div className="ik-kitchen-layout mt-4">
         <section aria-labelledby="pantry-summary-title" className="ik-pantry-workbench ik-surface space-y-4 rounded-3xl border-2 p-4 sm:p-5">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[var(--ik-basil-dark)]">Banco ingredienti</p>
-            <h2 id="pantry-summary-title" className="mt-1 text-2xl font-black text-[var(--ik-ink)]">{hasPantryItems ? 'Quello che hai' : 'Partiamo da cosa hai'}</h2>
+            <p className="text-sm font-bold text-[var(--ik-basil-dark)]">Banco ingredienti</p>
+            <h2 id="pantry-summary-title" className="mt-1 text-2xl font-bold text-[var(--ik-ink)]">{hasPantryItems ? 'Quello che hai' : 'Partiamo da cosa hai'}</h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
               {hasPantryItems
                 ? `${pantryItems.length} ${pantryItems.length === 1 ? 'ingrediente' : 'ingredienti'} · ambito ${activeScope.startsWith('house:') ? 'Casa' : activeScope === 'guest' ? 'locale' : 'personale'}`
@@ -574,7 +574,7 @@ export default function HomePage() {
             {hasSearched && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 id="results-title" ref={resultsTitleRef} tabIndex={-1} className="text-3xl font-black text-[var(--ik-ink)]">Ricette per te</h2>
+                  <h2 id="results-title" ref={resultsTitleRef} tabIndex={-1} className="text-3xl font-bold text-[var(--ik-ink)]">Ricette per te</h2>
                   <p className="mt-1 text-[var(--ik-ink-muted)]">Scelte usando quello che hai indicato nella dispensa.</p>
                 </div>
                 {suggestions.length > 0 && (
@@ -590,8 +590,8 @@ export default function HomePage() {
                 {readySuggestions.length > 0 && (
                   <section aria-labelledby="ready-recipes-title" className="ik-results-group ik-results-group--ready rounded-3xl border-2 border-[var(--ik-sage)] bg-[var(--ik-mist)] p-4 sm:p-5">
                     <div className="mb-4 max-w-2xl">
-                      <p className="text-sm font-bold uppercase tracking-[0.14em] text-[var(--ik-basil-dark)]">Senza spesa</p>
-                      <h3 id="ready-recipes-title" className="mt-1 text-2xl font-black text-[var(--ik-ink)]">Pronte da cucinare</h3>
+                      <p className="text-sm font-bold text-[var(--ik-basil-dark)]">Senza spesa</p>
+                      <h3 id="ready-recipes-title" className="mt-1 text-2xl font-bold text-[var(--ik-ink)]">Pronte da cucinare</h3>
                       <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)] sm:text-base">Hai tutti gli ingredienti necessari; controlla le quantità indicate nella ricetta.</p>
                     </div>
                     <div className="grid gap-4 lg:grid-cols-2">
@@ -602,8 +602,8 @@ export default function HomePage() {
                 {onePurchaseSuggestions.length > 0 && (
                   <section aria-labelledby="one-purchase-recipes-title" className="ik-results-group ik-results-group--one-purchase rounded-3xl border-2 border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-4 sm:p-5">
                     <div className="mb-4 max-w-2xl">
-                      <p className="text-sm font-bold uppercase tracking-[0.14em] text-[var(--ik-warn-ink)]">Un piccolo acquisto</p>
-                      <h3 id="one-purchase-recipes-title" className="mt-1 text-2xl font-black text-[var(--ik-ink)]">Con un solo acquisto</h3>
+                      <p className="text-sm font-bold text-[var(--ik-warn-ink)]">Un piccolo acquisto</p>
+                      <h3 id="one-purchase-recipes-title" className="mt-1 text-2xl font-bold text-[var(--ik-ink)]">Con un solo acquisto</h3>
                       <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)] sm:text-base">Manca un solo ingrediente: aggiungilo alla lista e la ricetta è pronta.</p>
                     </div>
                     <div className="grid gap-3 xl:grid-cols-2">
@@ -670,7 +670,7 @@ export default function HomePage() {
             onKeyDown={handleRecipeDialogKeyDown}
           >
             <div className="mb-4 flex shrink-0 items-start justify-between gap-4 border-b border-[var(--ik-border)] pb-3">
-              <h2 id="generated-recipe-dialog-title" ref={recipeDialogTitleRef} tabIndex={-1} className="text-xl font-black text-[var(--ik-ink)]">
+              <h2 id="generated-recipe-dialog-title" ref={recipeDialogTitleRef} tabIndex={-1} className="text-xl font-bold text-[var(--ik-ink)]">
                 {candidate !== null ? 'Anteprima ricetta' : 'Generazione non riuscita'}
               </h2>
               <button

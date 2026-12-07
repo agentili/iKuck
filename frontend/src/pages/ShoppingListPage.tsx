@@ -92,22 +92,21 @@ export default function ShoppingListPage() {
           <ArrowLeft size={18} aria-hidden="true" /> {'Torna a Chef'}
         </Link>
         {(providerChecking || currentProviderError !== null || source === 'bring') && (
-          <h1 className="mt-2 text-[1.5rem] font-extrabold leading-tight text-[var(--ik-ink)] sm:text-[1.8rem]">Spesa</h1>
+          <h1 className="mt-2 text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-[var(--ik-ink)]">Spesa</h1>
         )}
       </header>
       <div className="min-w-0">
-        <div role="group" aria-label="Origine della lista" className="mb-5 min-w-0 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-3 sm:p-4">
-          <p className="mb-2 text-sm font-bold text-[var(--ik-ink)]">Scegli la lista</p>
-          <div className="grid min-w-0 gap-2 sm:flex sm:flex-wrap">
+        <div role="group" aria-label="Origine della lista" className="mb-5 min-w-0">
+          <div className="inline-flex min-w-0 rounded-[var(--ik-radius-control)] bg-[var(--ik-mist)] p-1">
             {(['ikuck', 'bring'] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={activeSource === option}
                 onClick={() => chooseSource(option)}
-                className={`min-h-11 min-w-0 rounded-[var(--ik-radius-control)] border-2 px-4 py-2 text-left font-bold sm:text-center ${activeSource === option
-                  ? 'border-[var(--ik-basil)] bg-[var(--ik-sage)] text-[var(--ik-basil-dark)]'
-                  : 'border-[var(--ik-border-strong)] bg-[var(--ik-surface)] text-[var(--ik-ink)] hover:bg-[var(--ik-sage)]'}`}
+                className={`min-h-10 min-w-0 rounded-[8px] px-4 text-sm font-semibold transition-colors ${activeSource === option
+                  ? 'bg-[var(--ik-sage)] text-[var(--ik-basil-dark)] shadow-sm'
+                  : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}
               >{option === 'ikuck' ? 'iKuck' : 'Bring!'}</button>
             ))}
           </div>
@@ -133,7 +132,7 @@ export default function ShoppingListPage() {
           <BringIntegration key={`${user!.id}:${csrfToken!}`} userId={user!.id} csrfToken={csrfToken!} />
         ) : (
           <section className="max-w-2xl rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-4 text-[var(--ik-ink)] sm:p-5">
-            <h2 className="text-xl font-extrabold">Lista Bring!</h2>
+            <h2 className="text-xl font-bold">Lista Bring!</h2>
             <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Per collegare Bring! accedi a un account iKuck verificato. La lista iKuck resta utilizzabile senza account e offline.</p>
             <Link to="/profile" className="ik-back-link mt-3 inline-flex min-h-11 items-center font-bold underline underline-offset-2">Accedi o verifica il tuo account</Link>
             <button type="button" onClick={() => chooseSource('ikuck')} className="ik-button-secondary mt-2 block min-h-11 w-full rounded-[var(--ik-radius-control)] border border-[var(--ik-border-strong)] bg-[var(--ik-surface)] px-4 py-2 text-left font-bold hover:bg-[var(--ik-sage)] sm:w-auto">

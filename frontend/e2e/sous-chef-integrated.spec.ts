@@ -13,7 +13,7 @@ test('Chef shows the local recipe card and current cooking destinations', async 
   await page.goto('/');
 
   await expect(page.getByRole('region', { name: 'Ricetta del giorno' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Oggi lo chef propone...', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Oggi lo chef propone', exact: true })).toBeVisible();
   await expect(page.getByPlaceholder(/Chiedimi una ricetta/i)).toHaveCount(0);
   await expect(page.getByRole('log')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Invia messaggio' })).toHaveCount(0);

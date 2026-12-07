@@ -271,7 +271,7 @@ export default function BringIntegration({ userId, csrfToken }: { userId: string
       aria-labelledby="bring-title"
     >
       <header className="min-w-0">
-        <h2 id="bring-title" className="text-2xl font-black leading-tight sm:text-3xl">Lista Bring!</h2>
+        <h2 id="bring-title" className="text-2xl font-bold leading-tight sm:text-3xl">Lista Bring!</h2>
         <p className="mt-2 max-w-2xl leading-relaxed text-[var(--ik-ink-muted)]">La lista resta su Bring! e richiede Internet. La lista iKuck rimane separata.</p>
       </header>
 

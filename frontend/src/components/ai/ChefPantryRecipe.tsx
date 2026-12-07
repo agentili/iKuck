@@ -27,9 +27,9 @@ export default function ChefPantryRecipe() {
   const scope = useSyncExternalStore(subscribeActiveDataScope, getActiveDataScope);
   const writable = useSyncExternalStore(subscribeScopeAvailability, () => isScopeWritable(scope));
   const owner = createAiRecipeCollectionOwner(user?.id ?? null, Boolean(user?.emailVerifiedAt.trim()), csrfToken, scope);
-  return <section aria-labelledby="chef-pantry-title" className="mx-4 mt-4 min-w-0 rounded-2xl border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4">
-    <h2 id="chef-pantry-title" className="text-lg font-bold">Una ricetta dalla dispensa</h2>
-    {owner === null ? <p className="mt-2 text-sm">Per generare con l’AI, <Link to="/profile" className="underline">accedi con un account verificato</Link>.</p>
+  return <section aria-labelledby="chef-pantry-title" className="mx-4 mb-6 mt-4 min-w-0 rounded-[var(--ik-radius-panel)] bg-[var(--ik-mist)] p-5">
+    <h2 id="chef-pantry-title" className="text-base font-bold">Una ricetta dalla dispensa</h2>
+    {owner === null ? <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">Per generare con l’AI, <Link to="/profile" className="font-semibold text-[var(--ik-basil-dark)] underline">accedi con un account verificato</Link>.</p>
       : !writable || scope === 'guest' ? <p className="mt-2 text-sm">La dispensa non è ancora pronta.</p>
       : <ChefPantryAction key={JSON.stringify([owner.userId, owner.scope, owner.sessionTokenIdentity])} owner={owner} />}
   </section>;

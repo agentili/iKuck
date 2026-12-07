@@ -71,7 +71,7 @@ export default function QuickAddIngredientsDialog({ open, scope, onClose, onAdd 
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <p className="ik-eyebrow">Dispensa · {scope.startsWith('house:') ? 'Casa' : scope === 'guest' ? 'dati locali' : 'account'}</p>
-            <h2 id="quick-add-title" className="mt-1 text-2xl font-black">Aggiungi ingredienti</h2>
+            <h2 id="quick-add-title" className="mt-1 text-2xl font-bold">Aggiungi ingredienti</h2>
             <p className="mt-1 text-sm text-gray-700">Le aggiunte aggiornano la stessa dispensa usata in Dispensa.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Chiudi dialogo" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-gray-300 font-bold hover:bg-white">×</button>

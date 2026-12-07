@@ -1,6 +1,6 @@
 import { useMemo, useState, useCallback, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { Lock, Search, X } from 'lucide-react';
 import { RECIPES } from '../domain/recipes';
 import { fetchAiRecipes } from '../ai/aiRecipeApi';
 import { readSavedRecipes } from '../storage/dinnerDiaryStorage';
@@ -233,11 +233,11 @@ export default function DiscoverPage() {
 
   const filters = [
     { id: 'all', label: 'Tutte', icon: null },
-    { id: 'veloce', label: '< 20 min', icon: '⚡' },
-    { id: 'vegetariano', label: 'Vegetariano', icon: '🌱' },
-    { id: 'carne', label: 'Carne', icon: '🥩' },
-    { id: 'pesce', label: 'Pesce', icon: '🐟' },
-    { id: 'forno', label: 'Forno', icon: '🔥' },
+    { id: 'veloce', label: '< 20 min', icon: null },
+    { id: 'vegetariano', label: 'Vegetariano', icon: null },
+    { id: 'carne', label: 'Carne', icon: null },
+    { id: 'pesce', label: 'Pesce', icon: null },
+    { id: 'forno', label: 'Forno', icon: null },
   ];
 
   const applyFilter = useCallback((filterId: string) => {
@@ -254,10 +254,10 @@ export default function DiscoverPage() {
   return (
     <main id="main-content" className={`ik-page ik-discover-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 text-[var(--ik-ink)] sm:px-6 sm:pt-8 lg:px-8 ${PAGE_INTERACTION_FOCUS_CLASS}`}>
       <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
-        <p className="ik-eyebrow text-sm font-bold uppercase tracking-[0.14em]">
+        <p className="ik-eyebrow text-sm font-bold">
           Ambito: {scopeLabel(activeScope)}
         </p>
-        <h1 className="mt-1 text-[clamp(2rem,4.8vw,3rem)] font-black leading-[1.04] tracking-[-0.03em] text-[var(--ik-ink)]">Cerca ricette</h1>
+        <h1 className="mt-1 text-[clamp(2rem,4.8vw,3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ik-ink)]">Cerca ricette</h1>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">
           Cerca per titolo, ingrediente o filtra per categoria.
         </p>
@@ -377,11 +377,9 @@ export default function DiscoverPage() {
           {!verified && (
             <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-700 text-white">
-                  🔒
-                </span>
+                <Lock className="mt-1 h-[18px] w-[18px] shrink-0 text-[var(--ik-ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-xl font-black text-gray-950">Ricette AI riservate agli account verificati</h3>
+                  <h3 className="text-xl font-bold text-gray-950">Ricette AI riservate agli account verificati</h3>
                   <p className="mt-1 text-sm leading-relaxed text-gray-700">
                     Le ricette AI richiedono un account verificato: accedi per vedere e gestire le tue ricette salvate.
                   </p>

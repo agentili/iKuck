@@ -68,7 +68,7 @@ export default function PushSettings() {
     setDeviceId(id); setDraft({ ...draft, enabled: true }); setMessage('Notifiche attive su questo dispositivo.');
   };
   return <section aria-labelledby="push-settings-title" className="ik-surface ik-profile-surface mt-5 rounded-3xl border-2 p-5">
-    <h2 id="push-settings-title" className="text-xl font-black">Notifiche</h2>
+    <h2 id="push-settings-title" className="text-xl font-bold">Notifiche</h2>
     <p className="mt-2">Un promemoria il venerdì per creare o completare il piano della settimana successiva. Arriva solo se manca almeno una ricetta, dal lunedì alla domenica.</p>
     {!user ? <p className="mt-3"><Link to="/profile" className="underline">Accedi con un account verificato</Link> per attivare le notifiche.</p> : <>
       {status && !status.enabled && <p className="mt-3">Le notifiche non sono ancora disponibili su questo server.</p>}

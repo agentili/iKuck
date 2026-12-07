@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Loader2, Pencil, Plus, ShoppingCart, Sparkles } from 'lucide-react';
+import { Loader2, Pencil, Plus, Sparkles } from 'lucide-react';
+import { getIngredient } from '@ikuck/shared/ingredients';
 import type { DietProfile, PlanCommand, PlanState, SyncMutationScope } from '@ikuck/shared/contracts';
 import { APP_TIME_ZONE } from '@ikuck/shared/contracts';
 import { ApiClientError } from '../api/apiClient';
@@ -545,7 +546,7 @@ export default function PlanPage() {
         if (ingredient.optional || availableIds.has(ingredient.ingredientId)) continue;
         result.push({
           ingredientId: ingredient.ingredientId,
-          label: ingredient.name ?? ingredient.ingredientId,
+          label: ingredient.name ?? getIngredient(ingredient.ingredientId)?.label ?? ingredient.ingredientId,
           recipeId: recipe.id,
           recipeTitle: recipe.title,
           alreadyListed: listedIds.has(ingredient.ingredientId),
@@ -780,13 +781,12 @@ export default function PlanPage() {
   return (
     <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-3xl px-4 pb-8 pt-5 text-[var(--ik-ink)] sm:px-6 sm:pt-8 lg:px-8">
       <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
-        <p className="ik-eyebrow text-sm font-bold">Una ricetta al giorno</p>
-        <h1 className="mt-1 text-[1.5rem] font-bold tracking-tight text-[var(--ik-ink)]">Piano settimanale</h1>
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">{week ? `Organizza la settimana dal ${formatCivilDateLong(week)}.` : 'Organizza i prossimi sette giorni e cambia le ricette quando vuoi.'}</p>
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-[var(--ik-ink)]">Piano settimanale</h1>
+        <p className="mt-1.5 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">{week ? `Organizza la settimana dal ${formatCivilDateLong(week)}.` : 'Organizza i prossimi sette giorni e cambia le ricette quando vuoi.'}</p>
         {searchParams.has('week') && week === null && <p role="status">Settimana non valida: sono mostrati i prossimi sette giorni.</p>}
-        <nav aria-label="Periodo del piano" className="mt-3 flex flex-wrap gap-4">
-          <Link to="/plan" className="inline-flex min-h-11 items-center font-bold underline">Prossimi sette giorni</Link>
-          <Link to={`/plan?week=${getNextWeekMonday(new Date(), APP_TIME_ZONE)}`} className="inline-flex min-h-11 items-center font-bold underline">Prossima settimana</Link>
+        <nav aria-label="Periodo del piano" className="mt-4 inline-flex rounded-[var(--ik-radius-control)] bg-[var(--ik-mist)] p-1">
+          <Link to="/plan" aria-current={week === null ? 'page' : undefined} className={`inline-flex min-h-10 items-center rounded-[8px] px-3.5 text-sm font-semibold transition-colors ${week === null ? 'bg-[var(--ik-surface)] text-[var(--ik-ink)] shadow-sm' : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}>Prossimi sette giorni</Link>
+          <Link to={`/plan?week=${getNextWeekMonday(new Date(), APP_TIME_ZONE)}`} aria-current={week !== null ? 'page' : undefined} className={`inline-flex min-h-10 items-center rounded-[8px] px-3.5 text-sm font-semibold transition-colors ${week !== null ? 'bg-[var(--ik-surface)] text-[var(--ik-ink)] shadow-sm' : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}>Prossima settimana</Link>
         </nav>
       </header>
 
@@ -805,7 +805,7 @@ export default function PlanPage() {
             return (
               <li key={date} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-3 sm:gap-x-4 sm:gap-y-1.5 sm:p-4" data-date={date}>
                 <div className="col-span-2 flex flex-wrap items-center justify-between gap-2">
-                  <time dateTime={date} className="text-sm font-bold capitalize text-[var(--ik-basil-dark)]">{label}</time>
+                  <time dateTime={date} className="text-sm font-semibold capitalize text-[var(--ik-ink-muted)]">{label}</time>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                     {state?.kind === 'manual' && <span className="rounded-full bg-[var(--ik-sage)] px-2.5 py-1 text-[var(--ik-basil-dark)]">Scelta manuale</span>}
                     {state?.kind === 'deleted' && <span className="rounded-full bg-[var(--ik-yolk-soft)] px-2.5 py-1 text-[var(--ik-warn-ink)]">Pasto rimosso</span>}
@@ -819,9 +819,9 @@ export default function PlanPage() {
                         role="img"
                         aria-label="Proposta automatica"
                         title="Proposta automatica"
-                        className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--ik-mist)] text-[var(--ik-basil-dark)]"
+                        className="mt-1 inline-flex shrink-0 text-[var(--ik-ink-muted)]"
                       >
-                        <Sparkles size={18} strokeWidth={2.2} aria-hidden="true" />
+                        <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
                       </span>
                     )}
                     <div className="min-w-0 break-words">
@@ -857,10 +857,7 @@ export default function PlanPage() {
                   <section aria-label="Ingredienti mancanti per il piano" className="mt-5 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-5">
                     <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="inline-flex items-center gap-2 text-xs font-bold text-[var(--ik-basil-dark)]">
-                          <ShoppingCart size={14} aria-hidden="true" /> Spesa
-                        </p>
-                        <h2 className="mt-1 text-xl font-black text-[var(--ik-ink)]">Ingredienti mancanti per il piano</h2>
+                        <h2 className="text-xl font-bold text-[var(--ik-ink)]">Ingredienti mancanti per il piano</h2>
                         <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">{missingIngredients.length} ingredienti non presenti in dispensa</p>
                       </div>
                       <button
@@ -872,12 +869,13 @@ export default function PlanPage() {
                         <Plus size={18} aria-hidden="true" /> Aggiungi alla lista
                       </button>
                     </header>
-                    <ul className="grid gap-2 sm:grid-cols-2">
+                    <ul className="divide-y divide-[var(--ik-border)] border-t border-[var(--ik-border)]">
                       {missingIngredients.map((ingredient, index) => (
-                        <li key={`${ingredient.ingredientId}-${index}`} className="flex flex-wrap items-center gap-2 rounded-[var(--ik-radius-control)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-3">
+                        <li key={`${ingredient.ingredientId}-${index}`} className="flex min-h-12 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-2.5">
+                          <span className={`ik-mark${ingredient.alreadyListed ? '' : ' ik-mark--missing'}`} aria-hidden="true" />
                           <p className="font-semibold text-[var(--ik-ink)]">{ingredient.label}</p>
                           <p className="text-sm text-[var(--ik-ink-muted)]">Per: {ingredient.recipeTitle}</p>
-                          {ingredient.alreadyListed && <p className="text-sm font-semibold text-[var(--ik-basil-dark)]">Già nella lista</p>}
+                          {ingredient.alreadyListed && <p className="ml-auto text-sm font-semibold text-[var(--ik-basil-dark)]">Già nella lista</p>}
                         </li>
                       ))}
                     </ul>
@@ -886,7 +884,7 @@ export default function PlanPage() {
 
                 {currentView.status === 'ready' && (currentView.conflicts.length > 0 || currentView.recoveryConflicts.length > 0 || currentView.recoveryQuarantines.length > 0) && (
         <section aria-label="Modifiche in conflitto e recovery" className="mt-5 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-5">
-          <h2 className="text-2xl font-black text-[var(--ik-ink)]">Modifiche da rivedere</h2>
+          <h2 className="text-2xl font-bold text-[var(--ik-ink)]">Modifiche da rivedere</h2>
           {currentView.conflicts.map((conflict) => {
             const recipeId = conflict.command.action === 'manual_set' ? conflict.command.recipeId : null;
             const recipe = recipeId === null ? undefined : libraryRecipes.find((candidate) => candidate.id === recipeId);

@@ -34,7 +34,7 @@ export default function DietFiltersPanel({ profile, onChange, onReset }: DietFil
       <summary className="cursor-pointer list-none">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="diet-filters-title" className="text-xl font-black text-gray-950">Filtri alimentari</h2>
+            <h2 id="diet-filters-title" className="text-xl font-bold text-gray-950">Filtri alimentari</h2>
           <p id="diet-filters-help" className="mt-1 max-w-2xl text-sm leading-relaxed text-gray-700">
             Gli allergeni sono esclusioni bloccanti. I valori nutrizionali sono stime indicative e non sostituiscono un parere medico.
           </p>
