@@ -1,13 +1,15 @@
 import { sql } from 'drizzle-orm';
 import { RECIPES } from '@ikuck/shared/recipeCatalog';
 import { getIngredient } from '@ikuck/shared/ingredients';
+import { hasBundledRecipeImage } from '@ikuck/shared/recipeImages';
 import type { ApplicationDatabase } from '../db/client.js';
 import type { ImageConfig } from './config.js';
 
 type Database = Pick<ApplicationDatabase['db'], 'execute'>;
 // The existing model slot is a provenance tag for Commons, never an AI model.
 export const COMMONS_ASSET_PROVENANCE = 'commons-cc0-v2';
-export const catalogImageRecipes = RECIPES.filter(recipe => recipe.id !== 'uova-al-pomodoro').map(recipe => ({
+// Bundled artwork is final; only catalog recipes without it can be generated.
+export const catalogImageRecipes = RECIPES.filter(recipe => !hasBundledRecipeImage(recipe.id)).map(recipe => ({
   id: recipe.id,
   title: recipe.title,
   ingredients: recipe.ingredients.map(item => ({ name: item.name ?? getIngredient(item.ingredientId)?.label ?? item.ingredientId })),
