@@ -89,7 +89,7 @@ describe('ProfilePage', () => {
     render(<MemoryRouter><ProfilePage /></MemoryRouter>);
 
     expect(screen.getByRole('heading', { name: 'Accedi al tuo profilo' })).toBeInTheDocument();
-    expect(screen.getByText(/non importa automaticamente i dati locali/i)).toBeInTheDocument();
+    expect(screen.getByText(/il login non li importa da solo/i)).toBeInTheDocument();
   });
 
   it('requires explicit approval for the server-selected recipe provider', async () => {
@@ -592,6 +592,7 @@ describe('ProfilePage', () => {
 
     await screen.findByRole('heading', { name: 'Il tuo profilo' });
     expect(screen.getByRole('heading', { name: 'Privacy e servizi esterni' })).toBeVisible();
+    await userEvent.setup().click(screen.getByText('Bring!: cosa viene inviato'));
     expect(screen.getByText(/il collegamento richiede una conferma esplicita.*dopo la conferma, email e password vengono inviate a Bring!/i)).toBeVisible();
     expect(screen.getByText(/la password non viene conservata.*sessione è cifrata sul server.*resta personale/i)).toBeVisible();
     expect(screen.getByText(/nomi degli articoli e le specifiche.*non è copiata nella lista iKuck.*non è disponibile offline/i)).toBeVisible();
@@ -710,7 +711,7 @@ describe('ProfilePage', () => {
 
     await screen.findByRole('heading', { name: 'Il tuo profilo' });
     await user.click(screen.getByRole('button', { name: 'Importa i dati locali' }));
-    expect(screen.getByText(/I dati locali resteranno sul dispositivo/)).toBeInTheDocument();
+    expect(screen.getByText(/I dati locali restano sul dispositivo/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Conferma importazione' }));
 
     const syncMessage = await screen.findByText(/Sincronizzazione completata/);

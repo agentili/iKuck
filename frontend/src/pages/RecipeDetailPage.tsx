@@ -255,7 +255,7 @@ export default function RecipeDetailPage() {
 
   return (
     <main id="main-content" className={`ik-page mx-auto min-h-screen w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 ${RECIPE_DETAIL_FOCUS_CLASS}`}>
-      <Link to="/" className="ik-back-link inline-flex min-h-11 items-center gap-2 rounded-[var(--ik-radius-control)] px-2 py-2 font-semibold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-mist)]">
+      <Link to="/" className="ik-back-link -ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-sm hover:bg-[var(--ik-mist)]">
         <ArrowLeft size={18} aria-hidden="true" />
         {returnLinkLabel}
       </Link>
@@ -264,7 +264,7 @@ export default function RecipeDetailPage() {
         <RecipeImage recipeId={recipe.id} recipeTitle={recipe.title} variant="detail" />
         <div className="max-w-3xl">
           <p className="font-bold text-[var(--ik-recipe-category)]">{CATEGORY_LABELS[recipe.category]}</p>
-          <h1 className="mt-2 text-[1.8rem] font-bold leading-tight tracking-tight text-[var(--ik-porcelain)] sm:text-[2.4rem] lg:text-[3rem]">{recipe.title}</h1>
+          <h1 className="ik-display-xl mt-2 text-[var(--ik-porcelain)]">{recipe.title}</h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--ik-porcelain)] sm:text-lg">{recipe.description}</p>
           <dl className="mt-5 grid gap-2 sm:grid-cols-3">
             <div className="flex min-h-11 items-center gap-2 rounded-[var(--ik-radius-pill)] border border-[var(--ik-border-strong)] bg-[var(--ik-sage)] px-3 py-2 text-sm font-semibold text-[var(--ik-ink)]">
@@ -288,9 +288,9 @@ export default function RecipeDetailPage() {
 
       <section aria-label="Disponibilità della ricetta" aria-live="polite" className={`mt-5 rounded-[var(--ik-radius-panel)] border p-4 sm:p-5 ${availabilityTone}`}>
         <p className="text-lg font-bold">{quantityWarnings.length > 0 ? 'Verifica le quantità' : missingIngredientIds.length > 0 ? 'Ingredienti mancanti' : 'Ingredienti disponibili'}</p>
-        {quantityWarnings.length > 0 && <p className="mt-1 text-sm leading-relaxed">La quantità potrebbe non bastare per: {quantityWarnings.map((id) => getIngredient(id)?.label ?? id).join(', ')}. Verifica prima di cucinare.</p>}
+        {quantityWarnings.length > 0 && <p className="mt-1 text-sm leading-relaxed">La quantità potrebbe non bastare per: {quantityWarnings.map((id) => getIngredient(id)?.label ?? id).join(', ')}.</p>}
         {missingIngredientIds.length > 0 && <p className="mt-1 text-sm leading-relaxed">Da acquistare: {missingIngredientIds.map((id) => getIngredient(id)?.label ?? recipe.ingredients.find((item) => item.ingredientId === id)?.name ?? id).join(', ')}.</p>}
-        {missingIngredientIds.length === 0 && quantityWarnings.length === 0 && <p className="mt-1 text-sm leading-relaxed">Gli ingredienti risultano presenti in dispensa; verifica le quantità effettive.</p>}
+        {missingIngredientIds.length === 0 && quantityWarnings.length === 0 && <p className="mt-1 text-sm leading-relaxed">Hai tutto in dispensa. Controlla le quantità.</p>}
       </section>
 
       <div className="grid gap-4 py-6 sm:gap-6 sm:py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -337,8 +337,8 @@ export default function RecipeDetailPage() {
         <PageSection title="Preparazione" titleId="steps-title" className="bg-[var(--ik-surface)]">
           <ol className="space-y-3">
             {recipe.steps.map((step, index) => (
-              <li key={step} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-3 sm:gap-4 sm:p-4">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--ik-basil)] font-bold text-[var(--ik-porcelain)]" aria-hidden="true">{index + 1}</span>
+              <li key={step} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3 py-2 sm:gap-4">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--ik-ink)] font-display text-xl text-[var(--ik-porcelain)]" aria-hidden="true">{index + 1}</span>
                 <p className="pt-1 leading-relaxed text-[var(--ik-ink)]">{step}</p>
               </li>
             ))}
@@ -347,13 +347,13 @@ export default function RecipeDetailPage() {
       </div>
 
       <section aria-labelledby="dinner-confirm-title" className="rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-6">
-        <h2 id="dinner-confirm-title" className="text-2xl font-bold text-[var(--ik-ink)] sm:text-3xl">Conferma la cena</h2>
+        <h2 id="dinner-confirm-title" className="ik-display-md text-[var(--ik-ink)]">Conferma la cena</h2>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--ik-ink-muted)] sm:text-base">
-          Dichiarate cosa avete usato dalla dispensa: solo gli ingredienti selezionati vengono scalati quando confermate.
+          Solo gli ingredienti selezionati vengono scalati dalla dispensa.
         </p>
         <label htmlFor="cooked-servings" className="mt-4 grid max-w-xs gap-2 text-sm font-semibold text-[var(--ik-ink)]">
           Porzioni cucinate
-          <input id="cooked-servings" type="number" min="1" step="1" value={cookedServings} onChange={(event) => setCookedServings(event.target.value)} className="ik-input min-h-12 w-full border-2 px-3 py-2" />
+          <input id="cooked-servings" type="number" min="1" step="1" value={cookedServings} onChange={(event) => setCookedServings(event.target.value)} className="ik-input min-h-12 w-full px-3 py-2" />
         </label>
         <DinnerConsumptionSelection
           mode="recipe"
@@ -377,7 +377,7 @@ export default function RecipeDetailPage() {
       </section>
 
       <section aria-labelledby="recipe-actions-title" className="ik-surface--quiet mt-6 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] p-4 sm:p-6">
-        <h2 id="recipe-actions-title" className="text-2xl font-bold text-[var(--ik-ink)]">La tua esperienza</h2>
+        <h2 id="recipe-actions-title" className="text-2xl font-semibold text-[var(--ik-ink)]">La tua esperienza</h2>
         <div className="mt-3 flex flex-wrap gap-3">
           <button type="button" aria-pressed={favorite} onClick={() => setFavorite((value) => !value)} className="ik-button-secondary inline-flex min-h-12 w-full items-center justify-center gap-2 border-2 bg-[var(--ik-surface)] px-4 py-2 font-bold sm:w-auto">
             <Heart size={18} fill={favorite ? 'currentColor' : 'none'} aria-hidden="true" />
@@ -402,7 +402,7 @@ export default function RecipeDetailPage() {
 
       {metadata !== undefined && (
         <section aria-labelledby="nutrition-title" className="mt-6 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-6">
-          <h2 id="nutrition-title" className="text-2xl font-bold text-[var(--ik-ink)]">Nutrizione stimata per porzione</h2>
+          <h2 id="nutrition-title" className="text-2xl font-semibold text-[var(--ik-ink)]">Nutrizione stimata per porzione</h2>
           <RecipeNutritionSummary nutrition={metadata.nutrition} />
           <p className="mt-3 text-sm font-semibold text-[var(--ik-ink-muted)]">
             Allergeni dichiarati: {metadata.allergens.length === 0 ? 'nessuno' : metadata.allergens.map((allergen) => ALLERGEN_LABELS[allergen]).join(', ')}

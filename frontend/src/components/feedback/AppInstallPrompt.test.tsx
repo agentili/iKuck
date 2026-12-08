@@ -103,11 +103,7 @@ describe('AppInstallPrompt', () => {
     expect(banner).toHaveClass('border-[var(--ik-border)]', 'bg-[var(--ik-surface)]');
     expect(screen.getByText('Installa iKuck')).toHaveClass('text-[var(--ik-ink)]');
     expect(screen.getByText(/Aggiungi iKuck alla schermata home/)).toHaveClass('text-[var(--ik-ink-muted)]');
-    expect(screen.getByRole('button', { name: /^Installa/ })).toHaveClass(
-      'bg-[var(--ik-basil-dark)]',
-      'text-[var(--ik-porcelain)]',
-      'hover:bg-[var(--ik-basil)]',
-    );
+    expect(screen.getByRole('button', { name: /^Installa/ })).toHaveClass('ik-button-primary');
     expect(screen.getByRole('button', { name: 'Più tardi' })).toHaveClass(
       'border-[var(--ik-border)]',
       'text-[var(--ik-ink)]',

@@ -79,7 +79,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Bricolage Grotesque Variable', 'system-ui', 'sans-serif'],
+        sans: ['Instrument Sans Variable', 'Instrument Sans', 'system-ui', 'sans-serif'],
+        display: ['Instrument Serif', 'Georgia', 'serif'],
       }
     },
   },

@@ -1,5 +1,6 @@
 import RecipeImage from '../suggestions/RecipeImage';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 
 type RecipeCardVariant = 'salvata' | 'ai' | 'catalogo';
 
@@ -27,9 +28,9 @@ const VARIANT_STYLE: Record<
   RecipeCardVariant,
   { label: string; border: string; background: string; text: string }
 > = {
-  salvata: { label: 'Salvata', border: 'border-emerald-200', background: 'bg-emerald-50', text: 'text-emerald-900' },
-  ai: { label: 'AI', border: 'border-emerald-200', background: 'bg-emerald-50', text: 'text-emerald-900' },
-  catalogo: { label: 'Catalogo', border: 'border-gray-200', background: 'bg-gray-50', text: 'text-gray-900' },
+  salvata: { label: 'Salvata', border: 'border-transparent', background: 'bg-[var(--ik-sage)]', text: 'text-[var(--ik-basil-dark)]' },
+  ai: { label: 'AI', border: 'border-transparent', background: 'bg-[var(--ik-yolk-soft)]', text: 'text-[var(--ik-warn-ink)]' },
+  catalogo: { label: 'Catalogo', border: 'border-transparent', background: 'bg-[var(--ik-mist)]', text: 'text-[var(--ik-ink-muted)]' },
 };
 
 export default function RecipeCard({
@@ -49,75 +50,75 @@ export default function RecipeCard({
   const style = VARIANT_STYLE[variant];
 
   return (
-    <article
-      className={`rounded-[var(--ik-radius-panel)] border ${style.border} bg-white p-4`}
-      style={{ boxShadow: 'var(--ik-shadow-card)' }}
-    >
+    <article className={`ik-recipe-tile flex min-w-0 flex-col rounded-[var(--ik-radius-panel)] border ${style.border} bg-[var(--ik-surface)] p-2`}>
       {recipeId && <RecipeImage recipeId={recipeId} recipeTitle={title} />}
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-3 mb-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h3 className="text-xl font-bold text-gray-950">{title}</h3>
-          <span className={`whitespace-nowrap rounded-full border-2 ${style.border} ${style.background} px-2.5 py-0.5 text-xs font-bold ${style.text}`}>
+      <div className="flex min-w-0 flex-1 flex-col px-2 pb-2 pt-1">
+        <div className="flex min-w-0 items-start justify-between gap-3">
+          <h3 className="min-w-0 text-lg font-semibold leading-snug text-[var(--ik-ink)]">{title}</h3>
+          <span className={variant === 'catalogo' ? 'sr-only' : `mt-0.5 shrink-0 whitespace-nowrap rounded-full ${style.background} px-2.5 py-0.5 text-xs font-semibold ${style.text}`}>
             {style.label}
           </span>
         </div>
-        {onToggle && (
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-expanded={isExpanded}
-            aria-controls={detailsId}
-            className="max-w-full whitespace-normal rounded-xl p-2 text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-          >
-            {isExpanded ? 'Nascondi dettagli' : 'Mostra dettagli'}
-          </button>
+        {description && description.trim().length > 0 && (
+          <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[var(--ik-ink-muted)]">{description}</p>
         )}
-      </div>
-      {description && description.trim().length > 0 && (
-        <p className="mb-3 text-sm leading-relaxed text-gray-600">{description}</p>
-      )}
-      {isExpanded && detailsId && (
-        <div id={detailsId} className="space-y-3">
-          {ingredients && ingredients.length > 0 && (
-            <>
-              <h4 className="text-sm font-bold text-gray-600">
-                Ingredienti
-              </h4>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
-                {ingredients.map((ingredient, index) => (
-                  <li key={`${ingredient.name}-${index}`}>
-                    <span>{ingredient.name}</span>
-                    {showIngredientAmounts && ingredient.amount && (
-                      <span className="ml-1 text-gray-500">{ingredient.amount}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </>
+        {isExpanded && detailsId && (
+          <div id={detailsId} className="mt-3 space-y-3 border-t border-[var(--ik-border)] pt-3">
+            {ingredients && ingredients.length > 0 && (
+              <>
+                <h4 className="ik-section-label">
+                  Ingredienti
+                </h4>
+                <ul className="space-y-1 text-sm text-[var(--ik-ink)]">
+                  {ingredients.map((ingredient, index) => (
+                    <li key={`${ingredient.name}-${index}`}>
+                      <span>{ingredient.name}</span>
+                      {showIngredientAmounts && ingredient.amount && (
+                        <span className="ml-1 text-[var(--ik-ink-muted)]">{ingredient.amount}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {steps && steps.length > 0 && (
+              <>
+                <h4 className="ik-section-label">
+                  Procedimento
+                </h4>
+                <ol className="list-decimal space-y-1 pl-5 text-sm text-[var(--ik-ink)]">
+                  {steps.map((step, index) => (
+                    <li key={index}>{step}</li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </div>
+        )}
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+          {openHref && (
+            <Link
+              to={openHref}
+              aria-label={openAriaLabel ?? `Apri ${title}`}
+              className="ik-button-primary min-h-11 px-4 py-2 text-sm"
+            >
+              Apri ricetta
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           )}
-          {steps && steps.length > 0 && (
-            <>
-              <h4 className="text-sm font-bold text-gray-600">
-                Procedimento
-              </h4>
-              <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-700">
-                {steps.map((step, index) => (
-                  <li key={index}>{step}</li>
-                ))}
-              </ol>
-            </>
+          {onToggle && (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-expanded={isExpanded}
+              aria-controls={detailsId}
+              className="min-h-11 rounded-full px-3 text-sm font-semibold text-[var(--ik-ink-muted)] hover:bg-[var(--ik-mist)] hover:text-[var(--ik-ink)]"
+            >
+              {isExpanded ? 'Nascondi dettagli' : 'Mostra dettagli'}
+            </button>
           )}
         </div>
-      )}
-      {openHref && (
-        <Link
-          to={openHref}
-          aria-label={openAriaLabel ?? `Apri ${title}`}
-          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-gray-900 px-4 py-2 font-bold text-gray-900 hover:bg-gray-900 hover:text-white"
-        >
-          Apri ricetta
-        </Link>
-      )}
+      </div>
     </article>
   );
 }

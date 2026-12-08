@@ -161,7 +161,7 @@
     "h1": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Bricolage Grotesque Variable, system-ui, sans-serif",
+        "fontFamily": "Instrument Sans Variable, system-ui, sans-serif",
         "fontSize": {
           "value": 3.75,
           "unit": "rem"
@@ -176,7 +176,7 @@
     "h2": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Bricolage Grotesque Variable, system-ui, sans-serif",
+        "fontFamily": "Instrument Sans Variable, system-ui, sans-serif",
         "fontSize": {
           "value": 2,
           "unit": "rem"
@@ -191,7 +191,7 @@
     "body-md": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Bricolage Grotesque Variable, system-ui, sans-serif",
+        "fontFamily": "Instrument Sans Variable, system-ui, sans-serif",
         "fontSize": {
           "value": 1,
           "unit": "rem"

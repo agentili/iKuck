@@ -95,13 +95,13 @@ describe('DiscoverPage', () => {
     const selectedFilter = within(filters).getByRole('button', { name: 'Tutte' });
 
     expect(main).toHaveClass('ik-discover-page', 'text-[var(--ik-ink)]');
-    expect(searchRegion).toHaveClass('bg-[var(--ik-surface)]');
+    expect(searchRegion).toHaveClass('ik-search-region');
     expect(search).toHaveClass('ik-input', 'focus-visible:outline-[var(--ik-focus)]');
     expect(selectedFilter).toHaveClass('min-h-11', 'ik-button-primary', 'focus-visible:outline-[var(--ik-focus)]');
-    expect(within(filters).getByRole('button', { name: 'Carne' })).toHaveClass('bg-[var(--ik-sage)]');
-    expect(screen.getByRole('region', { name: 'Ricette salvate' })).toHaveClass('bg-[var(--ik-surface)]');
-    expect(screen.getByRole('region', { name: 'Ricette AI' })).toHaveClass('bg-[var(--ik-surface)]');
-    expect(screen.getByRole('region', { name: 'Tutte le ricette' })).toHaveClass('bg-[var(--ik-surface)]');
+    expect(within(filters).getByRole('button', { name: 'Carne' })).toHaveClass('bg-[var(--ik-mist)]');
+    expect(screen.getByRole('region', { name: 'Ricette salvate' })).toHaveClass('ik-page-section--bare');
+    expect(screen.getByRole('region', { name: 'Ricette AI' })).toHaveClass('ik-page-section--bare');
+    expect(screen.getByRole('region', { name: 'Tutte le ricette' })).toHaveClass('ik-page-section--bare');
   });
 
   it('searches locally by title and ingredient across Diary, AI and catalog groups', async () => {
@@ -226,7 +226,7 @@ describe('DiscoverPage', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Minestra locale' })).toBeInTheDocument();
-    expect(screen.getByText(/Ambito: dati locali/)).toBeInTheDocument();
+    expect(screen.queryByText('Condivise con la casa')).not.toBeInTheDocument();
     expect(screen.getByText(/Ricette AI riservate agli account verificati/)).toBeInTheDocument();
     expect(readSavedRecipes).toHaveBeenCalledWith('guest');
     expect(fetchAiRecipes).not.toHaveBeenCalled();
@@ -246,7 +246,7 @@ describe('DiscoverPage', () => {
     expect(await screen.findByRole('heading', { name: 'Risotto personale' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Ceci speziati' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Zuppa locale' })).not.toBeInTheDocument();
-    expect(screen.getByText(/Ambito: personale/)).toBeInTheDocument();
+    expect(screen.queryByText('Condivise con la casa')).not.toBeInTheDocument();
     expect(readSavedRecipes).toHaveBeenCalledTimes(1);
     expect(readSavedRecipes).toHaveBeenCalledWith('account:user-1');
     expect(fetchAiRecipes).toHaveBeenCalledTimes(1);

@@ -52,11 +52,11 @@ test.describe('production target smoke checks', () => {
     await expect(page.getByText(/Sincronizzazione completata/)).toBeVisible();
 
     await page.goto('/pantry');
-    await page.getByText('Personalizza la dispensa', { exact: true }).click();
+    await page.getByText('Preferenze e scadenze', { exact: true }).click();
     await page.getByText('Filtri alimentari', { exact: true }).click();
     await page.getByLabel('Dieta').selectOption('vegetarian');
     await page.reload();
-    await page.getByText('Personalizza la dispensa', { exact: true }).click();
+    await page.getByText('Preferenze e scadenze', { exact: true }).click();
     await page.getByText('Filtri alimentari', { exact: true }).click();
     await expect(page.getByLabel('Dieta')).toHaveValue('vegetarian');
 

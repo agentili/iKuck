@@ -24,7 +24,7 @@ const INTERACTION_FOCUS_CLASS = [
   '[&_button:focus-visible]:outline-[var(--ik-focus)]',
 ].join(' ');
 const RECIPE_GRID_CLASS = [
-  'grid grid-cols-1 gap-4 lg:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]',
+  'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3',
   '[&_article]:border-[var(--ik-border)]',
   '[&_article]:bg-[var(--ik-surface)]',
   '[&_article]:text-[var(--ik-ink)]',
@@ -35,10 +35,6 @@ const RECIPE_GRID_CLASS = [
   '[&_article_a]:border-[var(--ik-border-strong)]',
   '[&_article_a]:text-[var(--ik-ink)]',
 ].join(' ');
-
-const scopeLabel = (scope: string): string => (
-  scope.startsWith('house:') ? 'Casa' : scope === 'guest' ? 'dati locali' : 'personale'
-);
 
 const newestFirst = <T extends { createdAt: string; updatedAt?: string | null }>(recipes: T[]): T[] => (
   [...recipes].sort((a, b) => (
@@ -77,7 +73,7 @@ function SavedEmptyState({ text }: { text: string }) {
   return (
     <div
       role="status"
-      className="rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] px-4 py-5 text-[var(--ik-ink-muted)]"
+      className="ik-empty px-4 py-5 text-[var(--ik-ink-muted)]"
     >
       <p className="text-sm leading-relaxed">{text}</p>
     </div>
@@ -249,21 +245,14 @@ export default function SavedPage() {
 
   return (
     <main id="main-content" className={`ik-page ik-saved-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 text-[var(--ik-ink)] sm:px-6 sm:pt-8 lg:px-8 ${INTERACTION_FOCUS_CLASS}`}>
-      <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
-        <p className="ik-eyebrow text-sm font-bold text-[var(--ik-basil-dark)]">
-          Ambito: {scopeLabel(activeScope)}
-        </p>
-        <h1 className="mt-1 text-[clamp(2rem,4.8vw,3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ik-ink)]">
-          Le tue ricette
-        </h1>
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">
-          Ritrova qui le ricette del Diario e quelle generate con l’AI.
-        </p>
+      <header className="ik-page-intro mb-5 max-w-2xl sm:mb-6">
+        <h1>Le tue ricette</h1>
+        {activeScope.startsWith('house:') && <p className="mt-3 text-base text-[var(--ik-ink-muted)]">Condivise con la casa</p>}
       </header>
 
       <section
         aria-label="Ricerca ricette salvate"
-        className="mb-5 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-5"
+        className="ik-search-region mb-4"
       >
         <div className="flex min-w-0 gap-3">
           <div className="relative min-w-0 flex-1">
@@ -275,7 +264,7 @@ export default function SavedPage() {
               placeholder="Cerca per titolo o ingrediente…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="ik-input block min-h-12 w-full border-2 border-[var(--ik-border-strong)] bg-[var(--ik-surface)] py-2 pl-12 pr-4 text-[var(--ik-ink)] placeholder:text-[var(--ik-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] sm:text-base"
+              className="ik-input block min-h-12 w-full rounded-full py-2 pl-12 pr-4 text-[var(--ik-ink)] placeholder:text-[var(--ik-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] sm:text-base"
             />
           </div>
           {query.length > 0 && (
@@ -289,9 +278,6 @@ export default function SavedPage() {
             </button>
           )}
         </div>
-        <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">
-          La ricerca confronta titoli e ingredienti sul dispositivo.
-        </p>
       </section>
 
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtri categoria">
@@ -305,7 +291,7 @@ export default function SavedPage() {
             className={`inline-flex min-h-11 items-center gap-1.5 rounded-[var(--ik-radius-pill)] border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] ${
               activeFilter === filter.id
                 ? 'ik-button-primary border-transparent'
-                : 'border-[var(--ik-border)] bg-[var(--ik-sage)] text-[var(--ik-ink)] hover:border-[var(--ik-border-strong)] hover:bg-[var(--ik-mist)]'
+                : 'border-transparent bg-[var(--ik-mist)] text-[var(--ik-ink)] hover:border-[var(--ik-border-strong)]'
             }`}
           >
             {filter.icon && <span aria-hidden="true">{filter.icon}</span>}
@@ -315,12 +301,12 @@ export default function SavedPage() {
       </div>
 
       {isEmptyFilter && (
-        <div className="mb-6 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] px-4 py-6" role="status">
+        <div className="ik-empty mb-6 px-4 py-6" role="status">
           <p className="mb-3 text-[var(--ik-ink-muted)]">Nessuna ricetta corrisponde al filtro selezionato.</p>
           <button
             type="button"
             onClick={() => applyFilter('all')}
-            className="ik-button-primary inline-flex min-h-11 items-center justify-center rounded-[var(--ik-radius-control)] px-4 py-2 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]"
+            className="ik-button-primary inline-flex min-h-11 items-center justify-center px-5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]"
           >
             Mostra tutte
           </button>
@@ -328,12 +314,12 @@ export default function SavedPage() {
       )}
 
       {hasNoSearchResults && (
-        <div className="mb-6 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] px-4 py-6" role="status">
+        <div className="ik-empty mb-6 px-4 py-6" role="status">
           <p className="mb-3 text-[var(--ik-ink-muted)]">Nessuna ricetta corrisponde alla ricerca.</p>
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="ik-button-primary inline-flex min-h-11 items-center justify-center rounded-[var(--ik-radius-control)] px-4 py-2 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]"
+            className="ik-button-primary inline-flex min-h-11 items-center justify-center px-5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]"
           >
             Pulisci la ricerca
           </button>
@@ -344,18 +330,10 @@ export default function SavedPage() {
         <section
           role="region"
           aria-labelledby="library-recipes-title"
-          className="space-y-4 border-t border-[var(--ik-border)] pt-5 first:border-t-0 first:pt-0"
+          className="space-y-4 border-t border-[var(--ik-border)] pt-6 first:border-t-0 first:pt-0"
         >
-          <header className="max-w-2xl">
-            <p className="text-sm font-semibold text-[var(--ik-basil-dark)]">Dal Diario</p>
-            <h2 id="library-recipes-title" className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[var(--ik-ink)]">
-              {LIBRARY_GROUP_LABEL}
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
-              Ricette salvate nel Diario, disponibili anche offline.
-            </p>
-          </header>
-          {libraryLoading && <p role="status" className="text-sm font-semibold text-[var(--ik-basil-dark)]">Carico le ricette salvate…</p>}
+          <h2 id="library-recipes-title" className="ik-display-md text-[var(--ik-ink)]">{LIBRARY_GROUP_LABEL}</h2>
+          {libraryLoading && <p role="status" className="text-sm font-semibold text-[var(--ik-ink-muted)]">Carico le ricette salvate…</p>}
           {libraryError !== null && <SavedError message={libraryError} />}
           {!libraryLoading && libraryError === null && filteredLibrary.length === 0 && (
             <SavedEmptyState text={query.trim().length > 0
@@ -390,33 +368,25 @@ export default function SavedPage() {
         <section
           role="region"
           aria-labelledby="ai-recipes-title"
-          className="space-y-4 border-t border-[var(--ik-border)] pt-5 first:border-t-0 first:pt-0"
+          className="space-y-4 border-t border-[var(--ik-border)] pt-6 first:border-t-0 first:pt-0"
         >
-          <header className="max-w-2xl">
-            <p className="text-sm font-semibold text-[var(--ik-basil-dark)]">Generate con l’AI</p>
-            <h2 id="ai-recipes-title" className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[var(--ik-ink)]">
-              {AI_GROUP_LABEL}
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
-              Le ricette AI salvate sono legate al tuo account verificato.
-            </p>
-          </header>
+          <h2 id="ai-recipes-title" className="ik-display-md text-[var(--ik-ink)]">{AI_GROUP_LABEL}</h2>
           {savedError !== null && <SavedError message={savedError} />}
           {!verified && (
-            <div className="rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-4 sm:p-5">
-              <h3 className="text-lg font-bold text-[var(--ik-ink)]">Ricette AI riservate agli account verificati</h3>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
-                Accedi con un account verificato per vedere le ricette AI salvate.
+            <div className="rounded-[var(--ik-radius-panel)] bg-[var(--ik-sage)] p-5">
+              <h3 className="text-base font-semibold text-[var(--ik-ink)]">Ricette AI riservate agli account verificati</h3>
+              <p className="mt-0.5 text-sm text-[var(--ik-ink-muted)]">
+                Accedi per vederle qui.
               </p>
               <Link
                 to="/profile"
-                className="mt-3 inline-flex min-h-11 items-center justify-center rounded-[var(--ik-radius-control)] border border-[var(--ik-basil)] px-4 py-2 font-bold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]"
+                className="ik-button-primary mt-3 inline-flex min-h-11 items-center justify-center px-5 py-2"
               >
                 Accedi al tuo account
               </Link>
             </div>
           )}
-          {verified && savedLoading && <p role="status" className="text-sm font-semibold text-[var(--ik-basil-dark)]">Carico le ricette AI…</p>}
+          {verified && savedLoading && <p role="status" className="text-sm font-semibold text-[var(--ik-ink-muted)]">Carico le ricette AI…</p>}
           {verified && !savedLoading && savedError === null && filteredSaved.length === 0 && (
             <SavedEmptyState text={query.trim().length > 0
               ? 'Nessuna ricetta AI corrisponde alla ricerca.'

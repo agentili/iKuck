@@ -8,12 +8,12 @@ const formatToday = (): string => {
 };
 
 export const ChatView = () => (
-  <main id="main-content" className="chef-chat-page mx-auto w-full max-w-2xl bg-[var(--ik-porcelain)]">
-    <header className="px-4 pb-3 pt-6">
-      <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-[var(--ik-ink)]">Oggi lo chef propone</h1>
-      <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-[var(--ik-ink-muted)]">
-        <time dateTime={localDateKey()}>{formatToday()}</time> · una ricetta adatta alla tua dispensa
+  <main id="main-content" className="chef-chat-page ik-chef-home mx-auto w-full max-w-2xl">
+    <header className="ik-chef-masthead px-4 pb-5 pt-8 sm:pt-12">
+      <p className="ik-dateline">
+        <time dateTime={localDateKey()}>{formatToday()}</time>
       </p>
+      <h1 className="ik-display-xl mt-2">Oggi lo chef propone</h1>
     </header>
     <DailyRecipeCard />
     <ChefPantryRecipe />

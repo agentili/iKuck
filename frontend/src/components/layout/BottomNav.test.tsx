@@ -67,12 +67,12 @@ describe('BottomNav (shell Sous-Chef)', () => {
     const navigation = screen.getByRole('navigation', { name: 'Navigazione principale' });
     expect(navigation).toHaveClass('ik-navigation-surface');
     expect(screen.getByRole('link', { name: 'Chef' })).toHaveClass(
-      'bg-[var(--ik-sage)]',
-      'text-[var(--ik-basil-dark)]',
+      'ik-bottom-nav-item',
+      'text-[var(--ik-ink)]',
     );
     expect(screen.getByRole('link', { name: 'Dispensa' })).toHaveClass(
       'text-[var(--ik-ink-muted)]',
-      'hover:bg-[var(--ik-sage)]',
+      'hover:text-[var(--ik-ink)]',
     );
   });
 

@@ -117,7 +117,7 @@ export default function IngredientInput({ onAdd, idBase = 'pantry' }: Ingredient
           {!iconOnlyAdd && 'Aggiungi ingredienti'}
         </button>
       </div>
-      <p id={`${idBase}-input-help`} className={`text-sm ${pantryEntry ? 'text-[var(--ik-ink-muted)]' : 'text-gray-600'}`}>Separa più ingredienti con una virgola. Puoi usare anche le frecce e Invio per scegliere un suggerimento.</p>
+      <p id={`${idBase}-input-help`} className={`text-sm ${pantryEntry ? 'text-[var(--ik-ink-muted)]' : 'text-gray-600'}`}>Più ingredienti? Separali con una virgola.</p>
       {showSuggestions && (
         <ul id={`${idBase}-suggestions`} role="listbox" aria-label="Ingredienti suggeriti" className="absolute left-0 right-0 z-20 grid gap-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl sm:right-auto sm:min-w-72">
           {suggestions.map((ingredient) => (

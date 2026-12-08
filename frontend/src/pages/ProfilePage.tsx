@@ -34,19 +34,19 @@ function ThemePreferenceControl() {
   };
 
   return (
-    <section aria-labelledby="color-theme-title" className="ik-surface ik-profile-surface mt-5 rounded-3xl border-2 p-5">
-      <h2 id="color-theme-title" className="text-xl font-bold text-[var(--ik-ink)]">Tema</h2>
-      <fieldset role="radiogroup" aria-labelledby="color-theme-title" className="mt-3 flex flex-wrap gap-3 border-0 p-0">
+    <section aria-labelledby="color-theme-title" className="ik-surface ik-profile-surface mt-4 rounded-[var(--ik-radius-panel)] p-5">
+      <h2 id="color-theme-title" className="text-xl font-semibold text-[var(--ik-ink)]">Tema</h2>
+      <fieldset role="radiogroup" aria-labelledby="color-theme-title" className="ik-segmented mt-3 inline-flex flex-wrap border-0">
         {options.map(({ value, label }) => (
-          <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 border-[var(--ik-border)] px-3 font-semibold text-[var(--ik-ink)] has-[:checked]:border-[var(--ik-basil)] has-[:checked]:bg-[var(--ik-sage)]">
-            <input type="radio" name="color-theme" value={value} checked={preference === value} onChange={() => choosePreference(value)} className="h-4 w-4 accent-[var(--ik-basil)]" />
+          <label key={value} className="ik-segmented-option ik-theme-option cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ik-focus)]">
+            <input type="radio" name="color-theme" value={value} checked={preference === value} onChange={() => choosePreference(value)} className="sr-only" />
             <span>{label}</span>
           </label>
         ))}
       </fieldset>
       {storageUnavailable
         ? <p role="status" className="mt-2 rounded-xl border border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-3 text-sm font-semibold text-[var(--ik-warn-ink)]">La scelta vale solo finché l’app resta aperta: questo browser non consente di salvarla.</p>
-        : <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">La scelta è conservata solo in questo browser; con Sistema segue il tema del dispositivo.</p>}
+        : null}
     </section>
   );
 }
@@ -61,15 +61,14 @@ function ColorPaletteControl() {
   };
 
   return (
-    <section aria-labelledby="color-palette-title" className="ik-surface ik-profile-surface mt-5 rounded-3xl border-2 p-5">
-      <h2 id="color-palette-title" className="text-xl font-bold text-[var(--ik-ink)]">Palette colori</h2>
-      <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">Scegli i colori di iKuck. La modifica si applica subito.</p>
+    <section aria-labelledby="color-palette-title" className="ik-surface ik-profile-surface mt-4 rounded-[var(--ik-radius-panel)] p-5">
+      <h2 id="color-palette-title" className="text-xl font-semibold text-[var(--ik-ink)]">Palette colori</h2>
       <fieldset role="radiogroup" aria-labelledby="color-palette-title" className="mt-4 grid grid-cols-2 gap-3 border-0 p-0 sm:grid-cols-3 lg:grid-cols-5">
         {COLOR_PALETTES.map(({ value, label, description }) => (
           <label
             key={value}
             data-palette={value}
-            className="ik-palette-option group relative flex min-h-24 cursor-pointer flex-col justify-between rounded-2xl border-2 border-[var(--ik-border)] bg-[var(--ik-palette-page)] p-3 text-left text-[var(--ik-palette-ink)] transition-colors hover:border-[var(--ik-basil)] has-[:checked]:border-[var(--ik-basil)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ik-focus)]"
+            className="ik-palette-option group relative flex min-h-24 cursor-pointer flex-col justify-between rounded-[var(--ik-radius-control)] border border-[var(--ik-border)] bg-[var(--ik-palette-page)] p-3 text-left text-[var(--ik-palette-ink)] transition-colors hover:border-[var(--ik-basil)] has-[:checked]:border-[var(--ik-ink)] has-[:checked]:ring-1 has-[:checked]:ring-[var(--ik-ink)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ik-focus)]"
           >
             <input
               type="radio"
@@ -95,7 +94,7 @@ function ColorPaletteControl() {
       </fieldset>
       {storageUnavailable
         ? <p role="status" className="mt-3 rounded-xl border border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-3 text-sm font-semibold text-[var(--ik-warn-ink)]">La palette scelta vale solo finché l’app resta aperta: questo browser non consente di salvarla.</p>
-        : <p className="mt-3 text-sm text-[var(--ik-ink-muted)]">La scelta è conservata solo in questo browser.</p>}
+        : null}
     </section>
   );
 }
@@ -104,15 +103,15 @@ function MotionPreferenceControl() {
   const [reduced, setReduced] = useState(isReducedMotionPreference);
   const [storageUnavailable, setStorageUnavailable] = useState(hasUnpersistedMotionPreference);
   return (
-    <section aria-labelledby="motion-preference-title" className="ik-surface ik-profile-surface mt-5 rounded-3xl border-2 p-5">
-      <h2 id="motion-preference-title" className="text-xl font-bold text-[var(--ik-ink)]">Movimento</h2>
+    <section aria-labelledby="motion-preference-title" className="ik-surface ik-profile-surface mt-4 rounded-[var(--ik-radius-panel)] p-5">
+      <h2 id="motion-preference-title" className="text-xl font-semibold text-[var(--ik-ink)]">Movimento</h2>
       <label className="mt-3 flex min-h-11 items-start gap-3 font-semibold text-[var(--ik-ink)]">
         <input type="checkbox" checked={reduced} onChange={(event) => { setReduced(event.target.checked); setStorageUnavailable(!saveReducedMotionPreference(event.target.checked)); }} className="mt-1 h-5 w-5 accent-[var(--ik-basil)]" />
         <span>Riduci le animazioni su questo dispositivo</span>
       </label>
       {storageUnavailable
         ? <p role="status" className="mt-2 rounded-xl border border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-3 text-sm font-semibold text-[var(--ik-warn-ink)]">La scelta vale solo finché l’app resta aperta: questo browser non consente di salvarla.</p>
-        : <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">Impostazione conservata solo in questo browser; il movimento ridotto del sistema operativo resta sempre rispettato.</p>}
+        : <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">L’impostazione del sistema resta sempre rispettata.</p>}
     </section>
   );
 }
@@ -204,13 +203,13 @@ export default function ProfilePage() {
   if (user === null) {
     return (
       <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-2xl px-4 py-5 sm:px-6 sm:py-8">
-        <div className="mb-5"><Link to="/" className="ik-back-link inline-flex min-h-11 items-center rounded-xl px-2 font-semibold underline underline-offset-2">← {returnLinkLabel}</Link></div>
+        <div className="mb-5"><Link to="/" className="ik-back-link -ml-2 inline-flex min-h-11 items-center gap-1.5 px-3 text-sm hover:bg-[var(--ik-mist)]">← {returnLinkLabel}</Link></div>
         <PageSection
           eyebrow="Account ospite"
           title="Accedi al tuo profilo"
           titleId="profile-title"
           titleLevel="h1"
-          description="La dispensa ospite resta sul dispositivo. Il login non importa automaticamente i dati locali: l’importazione è un’azione separata."
+          description="I dati ospite restano qui: il login non li importa da solo."
           className="ik-profile-surface sm:space-y-5"
         >
           <div className="mt-6"><AccountPanel /></div>
@@ -365,60 +364,60 @@ export default function ProfilePage() {
 
   return (
     <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
-      <div className="mb-5"><Link to="/" className="ik-back-link inline-flex min-h-11 items-center rounded-xl px-2 font-semibold underline underline-offset-2">← {returnLinkLabel}</Link></div>
+      <div className="mb-5"><Link to="/" className="ik-back-link -ml-2 inline-flex min-h-11 items-center gap-1.5 px-3 text-sm hover:bg-[var(--ik-mist)]">← {returnLinkLabel}</Link></div>
       <PageSection
         eyebrow="Account verificato"
         title="Il tuo profilo"
         titleId="profile-title"
         titleLevel="h1"
         action={
-          <button type="button" onClick={() => { void handleLogout(); }} className="rounded-xl border-2 border-[var(--ik-border)] px-4 py-2 font-bold text-[var(--ik-ink)] hover:border-[var(--ik-basil)]">Esci</button>
+          <button type="button" onClick={() => { void handleLogout(); }} className="ik-button-secondary min-h-11 px-5 py-2">Esci</button>
         }
         className="ik-profile-surface sm:space-y-5"
       >
         <p className="mt-2 text-[var(--ik-ink-muted)]">{user.email}</p>
         <div className="mt-4">
-          <Link to="/house" className="inline-flex min-h-11 items-center rounded-xl border-2 border-[var(--ik-sage)] bg-[var(--ik-mist)] px-4 py-2 font-bold text-[var(--ik-basil-dark)] hover:border-[var(--ik-basil-dark)]">La mia casa</Link>
+          <Link to="/house" className="ik-button-secondary min-h-11 px-5 py-2">La mia casa</Link>
         </div>
 
         {message !== null && <p role="status" className="mt-5 rounded-xl bg-[var(--ik-mist)] p-3 font-semibold text-[var(--ik-basil-dark)]">{message}</p>}
         {error !== null && <ErrorBanner message={error} />}
 
         <div className="mt-7 grid gap-4 border-t border-[var(--ik-border)] pt-6">
-          <h2 className="text-xl font-bold text-[var(--ik-ink)]">Dettagli</h2>
+          <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Dettagli</h2>
           <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
             Nome visualizzato
-            <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={80} className="min-h-11 rounded-xl border-2 border-[var(--ik-border)] bg-[var(--ik-mist)] px-3 outline-none focus:border-[var(--ik-basil)]" />
+            <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={80} className="ik-input min-h-11 px-3 outline-none" />
           </label>
-          <button type="button" onClick={() => void saveProfile()} disabled={isLoading || csrfToken === null} className="min-h-11 w-full rounded-xl bg-[var(--ik-basil)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil-dark)] disabled:opacity-60 sm:w-fit">Salva profilo</button>
+          <button type="button" onClick={() => void saveProfile()} disabled={isLoading || csrfToken === null} className="min-h-11 w-full ik-button-primary px-5 py-2 disabled:opacity-60 sm:w-fit">Salva profilo</button>
         </div>
 
         <AiConsentSettings />
 
         <section className="mt-7 border-t border-[var(--ik-border)] pt-6" aria-labelledby="recipe-images-heading">
-          <h2 id="recipe-images-heading" className="text-xl font-bold text-[var(--ik-ink)]">Immagini delle ricette</h2>
+          <h2 id="recipe-images-heading" className="text-xl font-semibold text-[var(--ik-ink)]">Immagini delle ricette</h2>
           <RecipeImageGeneration />
         </section>
 
         <div className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6">
-          <h2 className="text-xl font-bold text-[var(--ik-ink)]">I tuoi dati</h2>
+          <h2 className="text-xl font-semibold text-[var(--ik-ink)]">I tuoi dati</h2>
           <p className="leading-relaxed text-[var(--ik-ink-muted)]">{hasHouse
-            ? 'Importa esplicitamente i dati ospite nella Casa attiva. La dispensa ospite viene unita senza duplicare le quantità e rimossa dal dispositivo solo dopo la conferma del server; gli altri dati ospite restano sul dispositivo.'
-            : 'Importa esplicitamente i dati ospite nel tuo account. I dati locali resteranno sul dispositivo e non verranno cancellati.'}</p>
+            ? 'Unisci i dati ospite alla Casa attiva. La dispensa ospite lascia il dispositivo solo dopo la conferma del server.'
+            : 'Unisci i dati ospite al tuo account. I dati locali restano sul dispositivo.'}</p>
           {guestPlanLoadFailed && <p role="status" className="rounded-xl border border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-3 font-semibold text-[var(--ik-warn-ink)]">Non è stato possibile verificare il Piano ospite su questo dispositivo.</p>}
           {guestPlanCount !== null && guestPlanCount > 0 && (
             <section aria-labelledby="guest-plan-import-title" className="grid gap-3 rounded-2xl border border-[var(--ik-border)] bg-[var(--ik-mist)] p-4">
               <div>
                 <h3 id="guest-plan-import-title" className="font-bold text-[var(--ik-ink)]">Piano ospite sul dispositivo</h3>
-                <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">{guestPlanCount} scelte locali. L'importazione è separata dal resto dei dati e non parte con il login. Le voci sorgente vengono rimosse solo dopo la conferma del server; conflitti e interruzioni conservano il Piano ospite.</p>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">{guestPlanCount} scelte locali. Restano qui finché il server non conferma.</p>
               </div>
               {!confirmPlanImport ? (
-                <button type="button" onClick={() => setConfirmPlanImport(true)} disabled={isImportingPlan || csrfToken === null || activeScope === 'guest'} className="min-h-11 w-full rounded-xl bg-[var(--ik-basil)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil-dark)] disabled:opacity-60 sm:w-fit">Importa Piano ospite</button>
+                <button type="button" onClick={() => setConfirmPlanImport(true)} disabled={isImportingPlan || csrfToken === null || activeScope === 'guest'} className="min-h-11 w-full ik-button-primary px-5 py-2 disabled:opacity-60 sm:w-fit">Importa Piano ospite</button>
               ) : (
                 <div className="flex flex-col gap-3 rounded-xl border border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <p className="basis-full font-semibold text-[var(--ik-warn-ink)]">Confermi l'importazione di {guestPlanCount} scelte del Piano ospite {hasHouse ? 'nella Casa attiva' : "nell'account"}? Le voci in conflitto resteranno sul dispositivo.</p>
-                  <button type="button" onClick={() => void handlePlanImport()} disabled={isImportingPlan || csrfToken === null || activeScope === 'guest'} className="min-h-11 w-full rounded-xl bg-[var(--ik-basil)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil-dark)] disabled:opacity-60 sm:w-fit">{isImportingPlan ? 'Importazione…' : 'Conferma importazione Piano'}</button>
-                  <button type="button" onClick={() => setConfirmPlanImport(false)} disabled={isImportingPlan} className="min-h-11 w-full rounded-xl border-2 border-[var(--ik-border)] px-4 py-2 font-bold text-[var(--ik-ink)] hover:border-[var(--ik-basil)] disabled:opacity-60 sm:w-fit">Annulla</button>
+                  <button type="button" onClick={() => void handlePlanImport()} disabled={isImportingPlan || csrfToken === null || activeScope === 'guest'} className="min-h-11 w-full ik-button-primary px-5 py-2 disabled:opacity-60 sm:w-fit">{isImportingPlan ? 'Importazione…' : 'Conferma importazione Piano'}</button>
+                  <button type="button" onClick={() => setConfirmPlanImport(false)} disabled={isImportingPlan} className="min-h-11 w-full ik-button-secondary px-5 py-2 disabled:opacity-60 sm:w-fit">Annulla</button>
                 </div>
               )}
               {activeScope === 'guest' && <p className="text-sm font-semibold text-[var(--ik-warn-ink)]">Attiva prima un account o una Casa come ambito di destinazione.</p>}
@@ -426,23 +425,23 @@ export default function ProfilePage() {
           )}
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {!confirmImport ? (
-              <button type="button" onClick={() => setConfirmImport(true)} disabled={isImporting || csrfToken === null} className="min-h-11 w-full rounded-xl bg-[var(--ik-basil)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil-dark)] disabled:opacity-60 sm:w-fit">Importa i dati locali</button>
+              <button type="button" onClick={() => setConfirmImport(true)} disabled={isImporting || csrfToken === null} className="min-h-11 w-full ik-button-primary px-5 py-2 disabled:opacity-60 sm:w-fit">Importa i dati locali</button>
             ) : (
               <div className="flex w-full flex-col gap-3 rounded-xl border border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <p className="basis-full font-semibold text-[var(--ik-warn-ink)]">{hasHouse
                   ? "Confermi l'unione dei dati ospite con la Casa attiva? La dispensa ospite viene rimossa solo dopo una fusione riuscita."
                   : "Confermi l'unione dei dati locali con quelli dell'account? I dati locali non verranno cancellati."}</p>
-                <button type="button" onClick={() => void handleImport()} disabled={isImporting || csrfToken === null} className="min-h-11 w-full rounded-xl bg-[var(--ik-basil)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil-dark)] disabled:opacity-60 sm:w-fit">{isImporting ? 'Sincronizzazione…' : 'Conferma importazione'}</button>
-                <button type="button" onClick={() => setConfirmImport(false)} disabled={isImporting} className="min-h-11 w-full rounded-xl border-2 border-[var(--ik-border)] px-4 py-2 font-bold text-[var(--ik-ink)] hover:border-[var(--ik-basil)] disabled:opacity-60 sm:w-fit">Annulla</button>
+                <button type="button" onClick={() => void handleImport()} disabled={isImporting || csrfToken === null} className="min-h-11 w-full ik-button-primary px-5 py-2 disabled:opacity-60 sm:w-fit">{isImporting ? 'Sincronizzazione…' : 'Conferma importazione'}</button>
+                <button type="button" onClick={() => setConfirmImport(false)} disabled={isImporting} className="min-h-11 w-full ik-button-secondary px-5 py-2 disabled:opacity-60 sm:w-fit">Annulla</button>
               </div>
             )}
-            <button type="button" onClick={() => void handleExport()} className="min-h-11 w-full rounded-xl border-2 border-[var(--ik-border)] px-4 py-2 font-bold text-[var(--ik-ink)] hover:border-[var(--ik-basil)] sm:w-fit">Esporta i miei dati</button>
+            <button type="button" onClick={() => void handleExport()} className="min-h-11 w-full ik-button-secondary px-5 py-2 sm:w-fit">Esporta i miei dati</button>
           </div>
         </div>
 
         <div className="mt-7 border-t border-[var(--ik-border)] pt-6">
-          <h2 className="text-xl font-bold text-[var(--ik-ink)]">Accesso con Google</h2>
-          <p className="leading-relaxed text-[var(--ik-ink-muted)]">Collega lo stesso indirizzo Google verificato per usare il pulsante di accesso rapido.</p>
+          <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Accesso con Google</h2>
+          <p className="leading-relaxed text-[var(--ik-ink-muted)]">Usa lo stesso indirizzo Google verificato.</p>
           <div className="max-w-sm">
             <GoogleSignInButton onCredential={(credential) => void handleGoogleLink(credential)} />
           </div>
@@ -450,14 +449,16 @@ export default function ProfilePage() {
         </div>
 
         <section className="mt-7 border-t border-[var(--ik-border)] pt-6" aria-labelledby="privacy-heading">
-          <h2 id="privacy-heading" className="text-xl font-bold text-[var(--ik-ink)]">Privacy e servizi esterni</h2>
-          <h3 className="mt-3 font-bold text-[var(--ik-ink)]">Bring!</h3>
-          <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Il collegamento richiede una conferma esplicita. Dopo la conferma, email e password vengono inviate a Bring! tramite il backend iKuck. La password non viene conservata; la sessione è cifrata sul server e resta personale, anche quando usi una Casa condivisa.</p>
+          <h2 id="privacy-heading" className="text-xl font-semibold text-[var(--ik-ink)]">Privacy e servizi esterni</h2>
+          <details className="mt-3">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-[var(--ik-ink)]"><h3>Bring!: cosa viene inviato</h3></summary>
+          <p className="mt-1 leading-relaxed text-[var(--ik-ink-muted)]">Il collegamento richiede una conferma esplicita. Dopo la conferma, email e password vengono inviate a Bring! tramite il backend iKuck. La password non viene conservata; la sessione è cifrata sul server e resta personale, anche quando usi una Casa condivisa.</p>
           <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Le azioni che richiedi inviano a Bring! i nomi degli articoli e le specifiche della lista collegata. La lista Bring! non è copiata nella lista iKuck e non è disponibile offline; gli ingredienti delle ricette non vengono trasferiti automaticamente.</p>
           <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Scollegare rimuove la sessione salvata da iKuck, ma non garantisce la revoca di sessioni o dati conservati da Bring!</p>
+          </details>
         </section>
 
-        <details className="mt-4 rounded-xl border border-[var(--ik-border)] bg-[var(--ik-mist)] px-4">
+        <details className="mt-4 rounded-[var(--ik-radius-control)] bg-[var(--ik-mist)] px-4">
           <summary className="min-h-11 cursor-pointer py-3 font-bold text-[var(--ik-ink)] focus-visible:rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">Diagnostica applicazione</summary>
           <dl className="grid gap-2 border-t border-[var(--ik-border)] py-3 text-sm text-[var(--ik-ink-muted)] sm:grid-cols-2">
             <div>
@@ -471,16 +472,16 @@ export default function ProfilePage() {
           </dl>
         </details>
 
-        <div className="mt-7 rounded-2xl border border-[var(--ik-tomato-soft)] bg-[var(--ik-surface)] p-4 sm:p-5">
-          <h2 className="text-xl font-bold text-[var(--ik-tomato)]">Zona delicata</h2>
-          <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Eliminare l’account rimuove i dati personali remoti e chiude la sessione. Se ci sono altri membri, i dati condivisi restano nella Casa. I dati ospite presenti sul dispositivo non vengono cancellati.</p>
+        <div className="mt-7 rounded-[var(--ik-radius-panel)] bg-[var(--ik-tomato-soft)] p-4 sm:p-5">
+          <h2 className="text-xl font-semibold text-[var(--ik-tomato)]">Zona delicata</h2>
+          <p className="mt-2 leading-relaxed text-[var(--ik-ink)]">Rimuove i dati personali remoti e chiude la sessione. I dati condivisi restano nella Casa, quelli ospite sul dispositivo.</p>
           {!confirmDelete ? (
-            <button type="button" onClick={() => setConfirmDelete(true)} className="mt-4 min-h-11 w-full rounded-xl border-2 border-[var(--ik-tomato)] px-4 py-2 font-bold text-[var(--ik-tomato)] hover:bg-[var(--ik-tomato-soft)] sm:w-fit">Elimina account</button>
+            <button type="button" onClick={() => setConfirmDelete(true)} className="mt-4 min-h-11 w-full rounded-full border border-[var(--ik-tomato)] px-5 py-2 font-semibold text-[var(--ik-tomato)] hover:bg-[var(--ik-surface)] sm:w-fit">Elimina account</button>
           ) : (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <p className="basis-full font-semibold text-[var(--ik-tomato)]">Confermi definitivamente?</p>
-              <button type="button" onClick={() => void handleDelete()} disabled={isDeleting} className="min-h-11 w-full rounded-xl bg-[var(--ik-tomato)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:opacity-90 disabled:opacity-60 sm:w-fit">{isDeleting ? 'Eliminazione…' : 'Conferma eliminazione account'}</button>
-              <button type="button" onClick={() => setConfirmDelete(false)} className="min-h-11 w-full rounded-xl border-2 border-[var(--ik-border)] px-4 py-2 font-bold text-[var(--ik-ink)] hover:border-[var(--ik-basil)] sm:w-fit">Annulla</button>
+              <button type="button" onClick={() => void handleDelete()} disabled={isDeleting} className="min-h-11 w-full rounded-full bg-[var(--ik-tomato)] px-5 py-2 font-semibold text-[var(--ik-porcelain)] hover:opacity-90 disabled:opacity-60 sm:w-fit">{isDeleting ? 'Eliminazione…' : 'Conferma eliminazione account'}</button>
+              <button type="button" onClick={() => setConfirmDelete(false)} className="min-h-11 w-full ik-button-secondary px-5 py-2 sm:w-fit">Annulla</button>
             </div>
           )}
         </div>

@@ -35,7 +35,7 @@ export function GenerateCandidatePreview({ recipe, ingredientReview, onSave, onD
           type="button"
           onClick={onSave}
           disabled={isSaving}
-          className="flex-1 min-h-11 rounded-xl bg-[var(--ik-basil-dark)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil)] disabled:opacity-50"
+          className="flex-1 min-h-11 ik-button-primary px-5 py-2 disabled:opacity-50"
         >
           Salva nel ricettario
         </button>
@@ -43,7 +43,7 @@ export function GenerateCandidatePreview({ recipe, ingredientReview, onSave, onD
           type="button"
           onClick={onDiscard}
           disabled={isSaving}
-          className="flex-1 min-h-11 rounded-xl border-2 border-[var(--ik-border)] bg-[var(--ik-surface)] px-4 py-2 font-bold text-[var(--ik-ink)] hover:bg-[var(--ik-mist)]"
+          className="flex-1 min-h-11 rounded-full border border-[var(--ik-border)] bg-[var(--ik-surface)] px-4 py-2 font-semibold text-[var(--ik-ink)] hover:bg-[var(--ik-mist)]"
         >
           Scarta
         </button>

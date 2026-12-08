@@ -33,7 +33,7 @@ describe('ActivityPanel', () => {
 
     expect(screen.getByRole('heading', { name: 'La tua attività' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'La tua attività' })).toBeVisible();
-    expect(screen.getByText('Non hai ancora segnato ricette come cucinate.')).toBeVisible();
+    expect(screen.getByText('Ancora nessuna ricetta cucinata.')).toBeVisible();
   });
 
   it('announces unsaved activity and offers a real persistence retry', async () => {

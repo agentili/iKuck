@@ -1,4 +1,3 @@
-import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../auth/authStore';
@@ -87,30 +86,27 @@ export default function ShoppingListPage() {
 
   return (
     <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-4xl px-4 pb-8 pt-5 sm:px-6 sm:pt-8 lg:px-8">
-      <header className="ik-page-intro mb-5 max-w-2xl">
-        <Link to="/" className="ik-back-link -ml-2 inline-flex min-h-11 items-center gap-2 rounded-[var(--ik-radius-control)] px-2 py-2 font-semibold underline underline-offset-2 hover:bg-[var(--ik-sage)]">
-          <ArrowLeft size={18} aria-hidden="true" /> {'Torna a Chef'}
-        </Link>
-        {(providerChecking || currentProviderError !== null || source === 'bring') && (
-          <h1 className="mt-2 text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-[var(--ik-ink)]">Spesa</h1>
-        )}
-      </header>
+      {(providerChecking || currentProviderError !== null || source === 'bring') && (
+        <header className="ik-page-intro mb-5 max-w-2xl">
+          <h1>Spesa</h1>
+        </header>
+      )}
       <div className="min-w-0">
         <div role="group" aria-label="Origine della lista" className="mb-5 min-w-0">
-          <div className="inline-flex min-w-0 rounded-[var(--ik-radius-control)] bg-[var(--ik-mist)] p-1">
+          <div className="ik-segmented">
             {(['ikuck', 'bring'] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={activeSource === option}
                 onClick={() => chooseSource(option)}
-                className={`min-h-10 min-w-0 rounded-[8px] px-4 text-sm font-semibold transition-colors ${activeSource === option
-                  ? 'bg-[var(--ik-sage)] text-[var(--ik-basil-dark)] shadow-sm'
+                className={`ik-segmented-option ${activeSource === option
+                  ? 'bg-[var(--ik-ink)] text-[var(--ik-porcelain)]'
                   : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}
               >{option === 'ikuck' ? 'iKuck' : 'Bring!'}</button>
             ))}
           </div>
-          <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">Liste separate: iKuck funziona anche offline, Bring! richiede Internet.</p>
+          <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">iKuck funziona offline. Bring! richiede Internet.</p>
         </div>
         {choiceMadeFor.current === sessionKey && currentProviderError === null && (
           <p role="status" aria-label="Origine selezionata" className="mb-4 text-sm font-semibold text-[var(--ik-basil-dark)]">
@@ -133,7 +129,7 @@ export default function ShoppingListPage() {
         ) : (
           <section className="max-w-2xl rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-4 text-[var(--ik-ink)] sm:p-5">
             <h2 className="text-xl font-bold">Lista Bring!</h2>
-            <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Per collegare Bring! accedi a un account iKuck verificato. La lista iKuck resta utilizzabile senza account e offline.</p>
+            <p className="mt-2 leading-relaxed text-[var(--ik-ink-muted)]">Serve un account iKuck verificato.</p>
             <Link to="/profile" className="ik-back-link mt-3 inline-flex min-h-11 items-center font-bold underline underline-offset-2">Accedi o verifica il tuo account</Link>
             <button type="button" onClick={() => chooseSource('ikuck')} className="ik-button-secondary mt-2 block min-h-11 w-full rounded-[var(--ik-radius-control)] border border-[var(--ik-border-strong)] bg-[var(--ik-surface)] px-4 py-2 text-left font-bold hover:bg-[var(--ik-sage)] sm:w-auto">
               Apri la lista locale offline

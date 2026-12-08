@@ -18,13 +18,7 @@ import PageSection from '../components/ui/PageSection';
 const ALL_RECIPES_LABEL = 'Tutte le ricette';
 const AI_RECIPES_LABEL = 'Ricette AI';
 const SAVED_RECIPES_LABEL = 'Ricette salvate';
-const PAGE_SECTION_CLASS = [
-  'bg-[var(--ik-surface)]',
-  'text-[var(--ik-ink)]',
-  '[&_h2]:text-[var(--ik-ink)]',
-  '[&_.ik-eyebrow]:text-[var(--ik-basil-dark)]',
-  '[&_p]:text-[var(--ik-ink-muted)]',
-].join(' ');
+const PAGE_SECTION_CLASS = 'ik-page-section--bare bg-transparent [&_h2]:font-display [&_h2]:text-[2rem] [&_h2]:font-normal [&_h2]:leading-[1.05]';
 const PAGE_INTERACTION_FOCUS_CLASS = [
   '[&_a:focus-visible]:outline',
   '[&_a:focus-visible]:outline-2',
@@ -35,10 +29,6 @@ const PAGE_INTERACTION_FOCUS_CLASS = [
   '[&_button:focus-visible]:outline-offset-2',
   '[&_button:focus-visible]:outline-[var(--ik-focus)]',
 ].join(' ');
-
-const scopeLabel = (scope: string): string => (
-  scope.startsWith('house:') ? 'Casa' : scope === 'guest' ? 'dati locali' : 'personale'
-);
 
 const errorMessage = (error: unknown): string => {
   if (error instanceof Error && error.message.includes('network')) {
@@ -253,17 +243,12 @@ export default function DiscoverPage() {
 
   return (
     <main id="main-content" className={`ik-page ik-discover-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 text-[var(--ik-ink)] sm:px-6 sm:pt-8 lg:px-8 ${PAGE_INTERACTION_FOCUS_CLASS}`}>
-      <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
-        <p className="ik-eyebrow text-sm font-bold">
-          Ambito: {scopeLabel(activeScope)}
-        </p>
-        <h1 className="mt-1 text-[clamp(2rem,4.8vw,3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ik-ink)]">Cerca ricette</h1>
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">
-          Cerca per titolo, ingrediente o filtra per categoria.
-        </p>
+      <header className="ik-page-intro mb-5 max-w-2xl sm:mb-6">
+        <h1>Cerca ricette</h1>
+        {activeScope.startsWith('house:') && <p className="mt-3 text-base text-[var(--ik-ink-muted)]">Condivise con la casa</p>}
       </header>
 
-      <section aria-label="Ricerca ricette" className="mb-5 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-5">
+      <section aria-label="Ricerca ricette" className="ik-search-region mb-4">
         <div className="flex min-w-0 gap-3">
           <div className="relative min-w-0 flex-1">
             <label htmlFor="recipe-search" className="sr-only">Cerca ricette</label>
@@ -275,7 +260,7 @@ export default function DiscoverPage() {
               placeholder="Cerca per titolo o ingrediente…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="ik-input block min-h-12 w-full border-2 py-2 pl-12 pr-4 text-[var(--ik-ink)] placeholder:text-[var(--ik-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] sm:text-base"
+              className="ik-input block min-h-12 w-full rounded-full py-2 pl-12 pr-4 text-[var(--ik-ink)] placeholder:text-[var(--ik-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] sm:text-base"
             />
           </div>
           {query && (
@@ -289,9 +274,6 @@ export default function DiscoverPage() {
             </button>
           )}
         </div>
-        <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">
-          Titolo e ingredienti vengono confrontati sul dispositivo. Le ricette AI richiedono un account verificato.
-        </p>
       </section>
 
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtri categoria">
@@ -305,7 +287,7 @@ export default function DiscoverPage() {
             className={`inline-flex min-h-11 items-center gap-1.5 rounded-[var(--ik-radius-pill)] border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] ${
               activeFilter === filter.id
                 ? 'ik-button-primary border-transparent'
-                : 'border-[var(--ik-border)] bg-[var(--ik-sage)] text-[var(--ik-ink)] hover:border-[var(--ik-border-strong)] hover:bg-[var(--ik-mist)]'
+                : 'border-transparent bg-[var(--ik-mist)] text-[var(--ik-ink)] hover:border-[var(--ik-border-strong)]'
             }`}
           >
             {filter.icon && <span aria-hidden="true">{filter.icon}</span>}
@@ -316,12 +298,12 @@ export default function DiscoverPage() {
 
       {/* Empty filter state */}
       {isEmptyFilter && (
-        <div className="mb-6 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] px-4 py-8 text-center" role="status">
+        <div className="ik-empty mb-6 px-4 py-8 text-center" role="status">
           <p className="mb-3 text-[var(--ik-ink-muted)]">Nessuna ricetta corrisponde al filtro selezionato.</p>
           <button
             type="button"
             onClick={() => applyFilter('all')}
-            className="ik-button-primary inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]"
+            className="ik-button-primary inline-flex min-h-11 items-center justify-center px-5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]"
           >
             Mostra tutte
           </button>
@@ -332,19 +314,17 @@ export default function DiscoverPage() {
       <div className="space-y-8">
         {/* Saved Recipes (Diary) */}
         <PageSection
-          eyebrow="Dal diario"
           title={SAVED_RECIPES_LABEL}
           titleId="library-recipes-title"
           className={PAGE_SECTION_CLASS}
-          description="Le ricette che hai salvato dal Diario, disponibili anche offline."
-          action={libraryLoading && <p role="status" className="text-sm font-semibold text-emerald-900">Carico le ricette salvate…</p>}
+          action={libraryLoading && <p role="status" className="text-sm font-semibold text-[var(--ik-ink-muted)]">Carico le ricette salvate…</p>}
         >
           {libraryError !== null && <ErrorBanner message={libraryError} />}
           {!libraryLoading && libraryError === null && filteredLibrary.length === 0 && (
             <EmptyState text={activeFilter !== 'all' ? "Nessuna ricetta salvata nel diario corrisponde al filtro." : "Nessuna ricetta salvata nel diario."} />
           )}
           {!libraryLoading && libraryError === null && filteredLibrary.length > 0 && (
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredLibrary.map((recipe) => (
                 <RecipeCard
                   key={recipe.id}
@@ -367,25 +347,24 @@ export default function DiscoverPage() {
 
         {/* AI Recipes */}
         <PageSection
-          eyebrow="Generate con l'AI"
           title={AI_RECIPES_LABEL}
           titleId="ai-recipes-title"
           className={PAGE_SECTION_CLASS}
-          action={savedLoading && <p role="status" className="text-sm font-semibold text-emerald-900">Carico le ricette AI…</p>}
+          action={savedLoading && <p role="status" className="text-sm font-semibold text-[var(--ik-ink-muted)]">Carico le ricette AI…</p>}
         >
           {savedError !== null && <ErrorBanner message={savedError} />}
           {!verified && (
-            <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-5 sm:p-6">
+            <div className="rounded-[var(--ik-radius-panel)] bg-[var(--ik-sage)] p-5">
               <div className="flex items-start gap-3">
                 <Lock className="mt-1 h-[18px] w-[18px] shrink-0 text-[var(--ik-ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-xl font-bold text-gray-950">Ricette AI riservate agli account verificati</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-gray-700">
-                    Le ricette AI richiedono un account verificato: accedi per vedere e gestire le tue ricette salvate.
+                  <h3 className="text-base font-semibold text-[var(--ik-ink)]">Ricette AI riservate agli account verificati</h3>
+                  <p className="mt-0.5 text-sm text-[var(--ik-ink-muted)]">
+                    Accedi per vederle qui.
                   </p>
                   <Link
                     to="/profile"
-                    className="mt-3 inline-flex min-h-11 items-center rounded-xl border-2 border-emerald-700 px-4 py-2 font-bold text-emerald-900 hover:bg-emerald-50"
+                    className="ik-button-primary mt-3 inline-flex min-h-11 items-center px-5 py-2"
                   >
                     Accedi al tuo account
                   </Link>
@@ -397,7 +376,7 @@ export default function DiscoverPage() {
             <EmptyState text={activeFilter !== 'all' ? "Nessuna ricetta AI salvata corrisponde al filtro." : "Nessuna ricetta AI salvata ancora."} />
           )}
           {verified && !savedLoading && savedError === null && filteredSaved.length > 0 && (
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredSaved.map((recipe) => (
                 <RecipeCard
                   key={recipe.id}
@@ -416,11 +395,9 @@ export default function DiscoverPage() {
 
         {/* Catalog Recipes */}
         <PageSection
-          eyebrow="Catalogo"
           title={ALL_RECIPES_LABEL}
           titleId="suggested-recipes-title"
           className={PAGE_SECTION_CLASS}
-          description="Ricette offline, sempre disponibili."
         >
           {isEmptySearch && (
             <div className="space-y-3">
@@ -428,7 +405,7 @@ export default function DiscoverPage() {
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="ik-button-secondary inline-flex min-h-11 items-center justify-center rounded-xl border-2 px-4 py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]"
+                className="ik-button-secondary inline-flex min-h-11 items-center justify-center px-5 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]"
               >
                 Pulisci la ricerca
               </button>
@@ -438,7 +415,7 @@ export default function DiscoverPage() {
             <EmptyState text={activeFilter !== 'all' ? "Nessuna ricetta del catalogo corrisponde al filtro." : "Nessuna ricetta trovata."} />
           )}
           {!isEmptySearch && filteredSuggested.length > 0 && (
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredSuggested.map((recipe) => (
                 <RecipeCard
                   key={recipe.id}

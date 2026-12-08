@@ -92,7 +92,7 @@ describe('ShoppingListPage', () => {
     render(<MemoryRouter><ShoppingListPage /></MemoryRouter>);
 
     expect(screen.getByRole('heading', { name: 'Lista della spesa' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Torna a Chef' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('link', { name: 'Torna a Chef' })).not.toBeInTheDocument();
     expect(screen.getByText('La lista è vuota')).toBeVisible();
   });
 
@@ -100,12 +100,12 @@ describe('ShoppingListPage', () => {
     useShoppingListStore.setState({ hasHydrated: true, items: [] });
     render(<MemoryRouter><ShoppingListPage /></MemoryRouter>);
 
-    expect(screen.getByRole('link', { name: 'Torna a Chef' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('link', { name: 'Torna a Chef' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Lista della spesa' })).toBeVisible();
     const local = screen.getByRole('group', { name: 'Origine della lista' }).querySelector('button[aria-pressed="true"]');
     expect(local).toHaveTextContent('iKuck');
-    expect(local).toHaveClass('bg-[var(--ik-sage)]');
+    expect(local).toHaveClass('bg-[var(--ik-ink)]');
     expect(bringApiMocks.status).not.toHaveBeenCalled();
   });
 
@@ -155,7 +155,7 @@ describe('ShoppingListPage', () => {
     expect(screen.getByRole('heading', { name: 'Spesa', level: 1 })).toBeVisible();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Bring!' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Bring!' })).toHaveClass('bg-[var(--ik-sage)]');
+    expect(screen.getByRole('button', { name: 'Bring!' })).toHaveClass('bg-[var(--ik-ink)]');
     expect(screen.queryByLabelText('Cosa ti serve?')).not.toBeInTheDocument();
     expect(bringApiMocks.lists).toHaveBeenCalledWith('connection-1', expect.any(AbortSignal));
   });
@@ -168,7 +168,7 @@ describe('ShoppingListPage', () => {
     expect(screen.getByRole('heading', { name: 'Lista della spesa' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Bring!' }));
 
-    expect(screen.getByText(/Per collegare Bring! accedi a un account iKuck verificato\./)).toBeVisible();
+    expect(screen.getByText(/Serve un account iKuck verificato\./)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Accedi o verifica il tuo account' })).toHaveAttribute('href', '/profile');
     expect(screen.queryByRole('heading', { name: 'Lista della spesa' })).not.toBeInTheDocument();
     expect(bringApiMocks.status).not.toHaveBeenCalled();
@@ -186,7 +186,7 @@ describe('ShoppingListPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Bring!' }));
 
-    expect(screen.getByText(/Per collegare Bring! accedi a un account iKuck verificato\./)).toBeVisible();
+    expect(screen.getByText(/Serve un account iKuck verificato\./)).toBeVisible();
     expect(bringApiMocks.status).not.toHaveBeenCalled();
   });
 
@@ -203,7 +203,7 @@ describe('ShoppingListPage', () => {
     await user.click(screen.getByRole('button', { name: 'Bring!' }));
     expect(screen.getByRole('heading', { name: 'Spesa', level: 1 })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Lista Bring!', level: 2 })).toBeVisible();
-    expect(screen.getByText(/La lista iKuck resta utilizzabile senza account e offline/)).toBeVisible();
+    expect(screen.getByText(/Serve un account iKuck verificato/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Accedi o verifica il tuo account' })).toHaveAttribute('href', '/profile');
     expect(bringApiMocks.status).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Apri la lista locale offline' }));

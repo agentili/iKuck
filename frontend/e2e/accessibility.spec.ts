@@ -237,7 +237,7 @@ test('keeps focus indicators visible for links, controls and summaries', async (
     page.getByRole('link', { name: kitchenNavigationLabel, exact: true }),
     page.getByLabel('Cosa ti serve?'),
     page.getByRole('button', { name: 'Aggiungi alla lista' }),
-    page.getByText('Aggiungi dettagli (facoltativi)'),
+    page.getByText('Quantità e note'),
   ];
 
   for (const locator of focusableSelectors) {
@@ -405,7 +405,7 @@ test('keeps common mobile actions comfortably tappable', async ({ page }) => {
   expect(removeIngredientBox!.height).toBeGreaterThanOrEqual(44);
 
   await page.goto('/shopping-list');
-  const detailsBox = await page.getByText('Aggiungi dettagli (facoltativi)').boundingBox();
+  const detailsBox = await page.getByText('Quantità e note').boundingBox();
   expect(detailsBox).not.toBeNull();
   expect(detailsBox!.height).toBeGreaterThanOrEqual(44);
 

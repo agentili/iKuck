@@ -3,77 +3,77 @@ version: alpha
 name: iKuck cucina domestica
 description: "Un sistema locale-first per decidere cosa cucinare con ciò che è già in casa."
 colors:
-  primary: "#183028" # Compatibility alias for ink.
-  ink: "#183028"
-  porcelain: "#FAFBF7"
-  basil: "#247A4A"
-  basilDark: "#165C35"
-  sage: "#E1ECE4"
-  mist: "#F1F3ED"
+  primary: "#18211C" # Compatibility alias for ink.
+  ink: "#18211C"
+  porcelain: "#F4F1EA"
+  basil: "#2A7A4E"
+  basilDark: "#1D5C39"
+  sage: "#E2ECE3"
+  mist: "#EBE7DE"
   tomato: "#B9382A"
   yolk: "#F2BE3E"
-  inkMuted: "#52665B"
-  darkPage: "#101613"
-  darkSurface: "#171E1A"
-  darkInk: "#E8EFE9"
-  darkInkMuted: "#9FB0A7"
-  darkBasil: "#45B877"
-  darkBasilDark: "#3AA16A"
-  darkSage: "#1C2823"
-  darkMist: "#1A211D"
+  inkMuted: "#59625C"
+  darkPage: "#0E1210"
+  darkSurface: "#161B18"
+  darkInk: "#ECEFEA"
+  darkInkMuted: "#A0AAA3"
+  darkBasil: "#5CC68A"
+  darkBasilDark: "#49AE76"
+  darkSage: "#1B2720"
+  darkMist: "#131815"
   darkYolkSoft: "#3A2F0E"
   tomatoSoft: "#FDE9E5"
   darkTomato: "#FF8A7A"
   darkTomatoSoft: "#3A1512"
-  onYolk: "#183028"
+  onYolk: "#18211C"
   recipeCategory: "#FCD34D"
   darkRecipeCategory: "#725000"
   darkWarnInk: "#F2CA7A"
 typography:
   h1:
-    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 700
-    lineHeight: 1.04
-    letterSpacing: "-0.03em"
+    fontFamily: "Instrument Serif, Georgia, serif"
+    fontSize: "clamp(2.5rem, 9vw, 3.5rem)"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "-0.015em"
   h2:
-    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
     fontSize: "1.5rem"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.12
     letterSpacing: "-0.02em"
   body-md:
-    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 450
     lineHeight: 1.55
   # SOUS-CHEF chat typography
   chat-title:
-    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 700
+    fontFamily: "Instrument Serif, Georgia, serif"
+    fontSize: "clamp(2.75rem, 11vw, 4.25rem)"
+    fontWeight: 400
     lineHeight: 1.2
   chat-body:
-    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 450
     lineHeight: 1.55
   chat-bubble:
-    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.5
   chat-quick-reply:
-    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 500
     lineHeight: 1.4
 rounded:
-  control: "12px"
-  panel: "20px"
+  control: "14px"
+  panel: "22px"
   feature: "28px"
   bubble: "20px"
-  pill: "100px"
+  pill: "999px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -82,16 +82,16 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.basil}"
+    backgroundColor: "{colors.ink}"
     textColor: "{colors.porcelain}"
-    rounded: "{rounded.control}"
-    padding: "12px 16px"
+    rounded: "{rounded.pill}"
+    padding: "12px 20px"
     height: "48px"
   button-primary-hover:
     backgroundColor: "{colors.basilDark}"
     textColor: "{colors.porcelain}"
-    rounded: "{rounded.control}"
-    padding: "12px 16px"
+    rounded: "{rounded.pill}"
+    padding: "12px 20px"
     height: "48px"
   action-panel:
     backgroundColor: "{colors.primary}"
@@ -130,16 +130,16 @@ components:
     rounded: "{rounded.panel}"
     padding: "16px"
   button-primary-dark:
-    backgroundColor: "{colors.darkBasil}"
+    backgroundColor: "{colors.darkInk}"
     textColor: "{colors.darkPage}"
-    rounded: "{rounded.control}"
-    padding: "12px 16px"
+    rounded: "{rounded.pill}"
+    padding: "12px 20px"
     height: "48px"
   button-primary-dark-hover:
-    backgroundColor: "{colors.darkBasilDark}"
+    backgroundColor: "{colors.darkBasil}"
     textColor: "{colors.darkPage}"
-    rounded: "{rounded.control}"
-    padding: "12px 16px"
+    rounded: "{rounded.pill}"
+    padding: "12px 20px"
     height: "48px"
   action-panel-dark:
     backgroundColor: "{colors.darkInk}"
@@ -230,13 +230,13 @@ components:
 
 iKuck is a local-first domestic kitchen tool. Chef is the recipe-first landing surface; the separate Dispensa page provides ingredient entry and inventory. Recipe results are **Compare** surfaces, while Profile and private AI recipes are **Configure** surfaces.
 
-The visual language is practical and warm rather than restaurant-luxury or generic SaaS: deep green ink, paper-like porcelain, basil for actions, sage for ready-to-cook state, yolk for a single missing purchase, and tomato only for destructive or blocking states.
+The visual language is editorial and warm, like a well-kept kitchen notebook: near-black green ink, warm paper porcelain, large serif page titles, flat tonal panels and pill controls. Basil is a sparse accent, sage marks ready-to-cook state, yolk a single missing purchase, and tomato only destructive or blocking states. Copy is short: one precise line beats a paragraph.
 
 # Colors
 
 - **Ink:** structural text, high-emphasis surfaces, and the recipe detail hero. `primary` is a compatibility alias for this ink token.
 - **Porcelain:** page background and readable surface text against dark ink.
-- **Basil:** the one high-emphasis action color; use for actions that create progress.
+- **Basil:** sparse accent (wordmark dot, links, ready marks). Primary actions are ink pills so the accent stays meaningful.
 - **Sage:** availability and completed/ready state; never use it as a warning.
 - **Yolk:** attention without alarm, specifically the one-purchase recipe path. The keyboard focus ring uses the accessible Yolk-derived `#A87900` in light mode (`--ik-focus`) and `#F5C451` in dark mode.
 - **Tomato:** destructive, failed, or irreversible action only.
@@ -250,23 +250,25 @@ Use the current semantic light and dark values above for surfaces and signals. D
 
 # Typography
 
-Use Bricolage Grotesque Variable throughout. Headlines are compact, weighty, and left-aligned on product surfaces; body copy explains the next action in one or two sentences. Do not introduce a default system sans, a second display family, or decorative all-caps blocks beyond small scanning labels.
+Two families only. Instrument Serif (400) is reserved for display: page `h1` titles, the Chef daily recipe title, the wordmark and a few large section titles (`ik-display-xl/lg/md`). Instrument Sans Variable is used for everything else: body, labels, buttons and `h2`/`h3` (600). Sentence case everywhere; no uppercase eyebrows. Page intros are one short line or nothing.
 
 # Layout
 
-Use a fluid single-column mobile flow with 16px side gutters and 44px minimum hit targets. Keep primary actions above the fixed five-item navigation: Dispensa, Spesa, Chef, Piano and Ricette. Chef is central; Diario is accessed from Ricette, and Profilo and Casa from the account control. Use the same bottom navigation on desktop, not a sidebar. Respect device safe areas. Optional pantry ideas, filters, lots, and staples use closed disclosures. Result groups separate ready recipes from recipes needing one purchase rather than mixing equal cards in an undifferentiated grid.
+Use a fluid single-column mobile flow with 16px side gutters and 44px minimum hit targets. Keep primary actions above the five-item navigation: Dispensa, Spesa, Chef, Piano and Ricette. On mobile it is a floating pill tab bar with an ink pill on the active item; from 1024px it becomes a quiet left rail (`--ik-rail-width`). Chef is central; Diario is accessed from Ricette, and Profilo and Casa from the account control (avatar initial) and the house chip in the header. Respect device safe areas. Optional pantry ideas, filters, lots, and staples use closed disclosures. Result groups separate ready recipes from recipes needing one purchase rather than mixing equal cards in an undifferentiated grid.
 
 # Elevation & Depth
 
-Use one restrained shadow for floating surfaces. Prefer border, spacing, and tonal background changes for hierarchy. No glassmorphism, gradient panels, or decorative icon tiles.
+No shadows at rest; only floating surfaces (tab bar, menus, dialogs) may use one restrained shadow. Use spacing and tonal background changes (surface, mist, sage) for hierarchy instead of borders. No glassmorphism, gradient panels, or decorative icon tiles.
 
 # Shapes
 
-Controls use 12px radii, regular panels use 20px radii, and major action or feature surfaces use 28px radii. Pills are reserved for compact state counts and metadata, not whole sections.
+Inputs use 14px radii, panels 22px and feature surfaces 28px. Buttons, filters, segmented choices and search fields are pills.
 
 # Components
 
-- `button-primary` is the only standard filled action. It must have a visible focus ring and a 48px minimum height.
+- `button-primary` (ink pill) is the only standard filled action; `button-secondary` is a ghost pill. Both need a visible focus ring and a 44px minimum height.
+- Row actions in lists may be icon-only (`ik-icon-button`) when they carry an `aria-label` and a `title`.
+- Long disclosures (privacy details, house sharing rules) live in closed `<details>` so the screen stays short without hiding information.
 - `action-panel` contains the recipe-search decision and uses ink with a yolk action.
 - `ready-recipe` identifies recipes that can be started now.
 - `one-purchase-recipe` identifies a recipe with one direct path to the shopping list.

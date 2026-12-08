@@ -43,7 +43,7 @@ export const DayIndicator = memo(({ onDayChange }: DayIndicatorProps) => {
             padding: '10px 18px',
             fontSize: '14px',
             fontWeight: 600,
-            fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif',
+            fontFamily: 'var(--ik-font-sans)',
             border: 'none',
             cursor: 'pointer',
           }}
