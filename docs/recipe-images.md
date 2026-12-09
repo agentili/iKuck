@@ -2,6 +2,18 @@
 
 Images are asynchronous and optional. Recipes remain usable while images are pending or providers are unavailable. PostgreSQL stores normalized WebP binaries separately from sync documents. Existing local catalog artwork is retained.
 
+## Bundled catalog artwork
+
+Every recipe in `shared/src/recipeCatalog.ts` ships a bundled image in `frontend/public/recipe-images/<recipe-id>.webp`. These images were generated once with AI on 2026-12-08, reviewed by the maintainer, and committed as static files. The app never calls an image service for them; the service worker precaches them, so they work offline. The UI labels them **Immagine generata con AI** and the alt text states that they are illustrative.
+
+- Registry: `frontend/src/domain/recipeImages.ts` (Italian alt text, size, origin, generation date) and the shared id list `shared/src/recipeImages.ts`. The image API excludes those ids from catalog generation and backfill, so bundled artwork is never replaced by paid generation.
+- Format: WebP 960×720 (4:3), at most 100 KB each, about 1.7 MB in total.
+- Guards: `frontend/recipe-images.assets.test.ts` fails if a catalog recipe has no image, a file is missing, oversized or the wrong size, or an orphaned file remains. `frontend/src/domain/recipeImages.contract.test.ts` keeps the frontend registry and the shared id list identical.
+- Art direction for new recipes: realistic editorial food photograph, 4:3 landscape, three-quarter overhead angle, one home-cooked portion in a matte off-white ceramic dish on a warm light oak table, soft natural window light from the left, a few fresh herbs, no people, hands, text or logos (`RECIPE_IMAGE_STYLE`). Describe the dish from the recipe's real ingredients.
+- Adding a recipe: generate an image in this style, review it, convert it to WebP 960×720, add the file, the registry entry and the shared id in the same change. The asset guard fails until all three exist.
+
+The runtime pipeline below now only matters for private recipes and any future catalog recipe without bundled artwork.
+
 ## Configuration
 
 Set `RECIPE_IMAGES_ENABLED=true`, `RECIPE_IMAGE_MODEL`, and `RECIPE_IMAGE_VISION_MODEL`. Wikimedia Commons search does not require an API key. Set the appropriate `OPENAI_API_KEY` or `GEMINI_API_KEY`. Set the same `RECIPE_IMAGE_PROVIDER` on the API and worker; if unset, each process falls back to its own `RECIPE_PROVIDER`. Models must support image generation and multimodal evaluation respectively. No AI-provider fallback occurs. `RECIPE_IMAGE_DAILY_LIMIT` defaults to 5 and applies to each user and separately to the catalog principal. Keys remain server-side.
@@ -35,9 +47,9 @@ Users must confirm `recipe-images-v2` before any private image lookup or generat
 
 ## User controls
 
-Only the signed-in user’s Profile page offers **Genera tutte le immagini**. The Recipes collection page has no bulk image button. A single request queues missing catalog images and the current user's saved/generated recipes still accessible in their personal scope or a house they belong to. It does not import guest data or generate images for another author's private recipes. Ready images and pending/processing jobs are preserved. A repeated explicit request can retry failed jobs; it never resets a running or quota-limited job.
+Only the signed-in user’s Profile page offers **Genera tutte le immagini**. The Recipes collection page has no bulk image button. A single request queues missing catalog images (none while every catalog recipe has bundled artwork) and the current user's saved/generated recipes still accessible in their personal scope or a house they belong to. It does not import guest data or generate images for another author's private recipes. Ready images and pending/processing jobs are preserved. A repeated explicit request can retry failed jobs; it never resets a running or quota-limited job.
 
-Recipe detail pages and modals offer **Genera immagine** when the image is missing. Public catalog images require a verified session and CSRF but no private-data consent. Personal images require provider-specific image consent; the UI displays the recipients and asks for explicit confirmation when it is missing. Save a proposed recipe before requesting its image. The UI polls queued image metadata and reports disabled service, quota, consent, or request failures.
+Recipe detail pages and modals offer **Genera immagine** when the image is missing; catalog recipes with bundled artwork never show it. Public catalog images require a verified session and CSRF but no private-data consent. Personal images require provider-specific image consent; the UI displays the recipients and asks for explicit confirmation when it is missing. Save a proposed recipe before requesting its image. The UI polls queued image metadata and reports disabled service, quota, consent, or request failures.
 
 `POST /v1/recipe-images/generate` queues a collection; `POST /v1/recipe-images/:recipeId/generate?kind=catalog|private` queues one recipe. The existing `/retry` path remains an alias for private retry. Both enforce same-origin, CSRF and verified-session checks. A missing association is returned as `state: missing` rather than indefinitely appearing pending.
 
@@ -55,6 +67,6 @@ PostgreSQL backups include image binaries, jobs and quotas. Monitor `recipe_imag
 
 ## Verification
 
-CI runs the offline browser suite with disabled image API fixtures by default. `npm run test:e2e -- e2e/recipe-images.spec.ts` uses enabled runtime API fixtures to verify version negotiation, legacy compatibility, image delivery, attribution and offline caching. These tests need no frontend build flag. Provider tests use mocked HTTP; they do not incur API costs. Disposable PostgreSQL tests cover consent, concurrent workers, reservations, stored assets, quota and access isolation. CI creates a separate database for the 0019 → 0020 upgrade case. To run it locally, set `INTEGRATION_RECIPE_IMAGE_UPGRADE_DATABASE_URL` to a separate, empty, disposable database; the upgrade case is skipped otherwise. `sh deploy/image-cutover.test.sh` tests the rollout decisions with fake Docker, not real Compose or cross-host discovery. Real-provider smoke tests require operator-supplied credentials and are not implied by a green mocked suite.
+CI runs the offline browser suite with disabled image API fixtures by default. `npm run test:e2e -- e2e/recipe-images.spec.ts` verifies that catalog recipes use bundled artwork offline without image API calls and that bulk generation stays in Profile. Remote version negotiation, legacy compatibility, attribution and caching are covered by `src/ai/recipeImages.test.tsx` and `src/components/suggestions/RecipeImage.test.tsx`. These tests need no frontend build flag. Provider tests use mocked HTTP; they do not incur API costs. Disposable PostgreSQL tests cover consent, concurrent workers, reservations, stored assets, quota and access isolation. CI creates a separate database for the 0019 → 0020 upgrade case. To run it locally, set `INTEGRATION_RECIPE_IMAGE_UPGRADE_DATABASE_URL` to a separate, empty, disposable database; the upgrade case is skipped otherwise. `sh deploy/image-cutover.test.sh` tests the rollout decisions with fake Docker, not real Compose or cross-host discovery. Real-provider smoke tests require operator-supplied credentials and are not implied by a green mocked suite.
 
 Catalog and private jobs that reach the daily generation cap resume automatically on the next database day; failed dispatches still require an explicit retry. The backfill `--max` is an enqueue bound, while `RECIPE_IMAGE_DAILY_LIMIT` is the paid generation bound. Database sessions should use UTC, matching the default PostgreSQL container.

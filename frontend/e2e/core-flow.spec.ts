@@ -164,7 +164,7 @@ test('verified local recipe imagery is labelled and remains available offline wi
   await openPantryInventory(page);
   await page.getByRole('link', { name: 'Vai alle ricette' }).click();
   await page.getByRole('button', { name: 'Trova ricette' }).click();
-  const photoAlt = /foto illustrativa, non una riproduzione esatta/i;
+  const photoAlt = /immagine generata con AI, illustrativa/i;
   const localPhoto = page.getByRole('img', { name: photoAlt });
   await expect(localPhoto).toBeVisible();
   expect(await localPhoto.getAttribute('src')).toBe('/recipe-images/uova-al-pomodoro.webp');

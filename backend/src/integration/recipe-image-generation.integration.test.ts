@@ -135,13 +135,12 @@ const url = process.env.INTEGRATION_DATABASE_URL;
     expect((await db.execute(sql`SELECT id FROM recipe_image_jobs WHERE sync_item_id=${id}::uuid`)).length).toBe(1);
   });
 
-  it('queues only authoritative catalog recipes and keeps existing local artwork', async () => {
+  it('queues only authoritative catalog recipes and never replaces bundled artwork', async () => {
     expect((await single('invented-recipe', 'catalog')).statusCode).toBe(404);
     expect((await single('uova-al-pomodoro', 'catalog')).json().queued).toBe(0);
-    expect((await single('pollo-al-limone', 'catalog')).json().queued).toBe(1);
-    const [job] = await db.execute(sql`SELECT recipe,user_id FROM recipe_image_jobs WHERE catalog_id='pollo-al-limone'`);
-    expect(job.recipe).toMatchObject({ title: 'Pollo al limone', ingredients: catalogImageRecipes.find(recipe => recipe.id === 'pollo-al-limone')!.ingredients });
-    expect(job.user_id).toBeNull();
+    expect((await single('pollo-al-limone', 'catalog')).json().queued).toBe(0);
+    expect(catalogImageRecipes).toEqual([]);
+    expect((await db.execute(sql`SELECT id FROM recipe_image_jobs WHERE catalog_id IS NOT NULL`)).length).toBe(0);
   });
 
   it('queues the full catalog and only accessible authored recipes, excluding deleted records', async () => {

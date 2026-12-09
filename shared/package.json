@@ -37,6 +37,10 @@
     "./recipeCatalog": {
       "types": "./src/recipeCatalog.ts",
       "default": "./src/recipeCatalog.ts"
+    },
+    "./recipeImages": {
+      "types": "./src/recipeImages.ts",
+      "default": "./src/recipeImages.ts"
     }
   }
 }
