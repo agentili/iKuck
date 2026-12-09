@@ -67,7 +67,7 @@ export default function ActivityPanel({ events, preferences, onRemoveEvent, onRe
           </button>
         ) : undefined
       }
-      className="ik-page-section--bare sm:space-y-5"
+      className="sm:space-y-5"
     >
       <div className="mt-6 grid gap-6">
         <section aria-labelledby="cooking-history-title">

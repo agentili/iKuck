@@ -38,8 +38,8 @@ function ThemePreferenceControl() {
       <h2 id="color-theme-title" className="text-xl font-semibold text-[var(--ik-ink)]">Tema</h2>
       <fieldset role="radiogroup" aria-labelledby="color-theme-title" className="ik-segmented mt-3 inline-flex flex-wrap border-0">
         {options.map(({ value, label }) => (
-          <label key={value} className="ik-segmented-option ik-theme-option cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ik-focus)]">
-            <input type="radio" name="color-theme" value={value} checked={preference === value} onChange={() => choosePreference(value)} className="sr-only" />
+          <label key={value} className="ik-segmented-option ik-theme-option relative cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ik-focus)]">
+            <input type="radio" name="color-theme" value={value} checked={preference === value} onChange={() => choosePreference(value)} className="absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-[inherit] opacity-0" />
             <span>{label}</span>
           </label>
         ))}

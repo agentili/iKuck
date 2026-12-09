@@ -58,9 +58,9 @@ export const BottomNav = memo(() => {
                   : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'
               }`}
             >
-              <span className="ik-bottom-nav-icon" aria-hidden="true">
+              <div className="ik-bottom-nav-icon" aria-hidden="true">
                 <Icon className="h-[20px] w-[20px] shrink-0" strokeWidth={isCurrent ? 2.25 : 1.75} />
-              </span>
+              </div>
               <span aria-hidden="true" className="ik-bottom-nav-label">
                 <span className="hidden min-[361px]:inline">{label}</span><span className="min-[361px]:hidden">{short}</span>
               </span>

@@ -481,7 +481,7 @@ export default function PantryPage() {
 
       <details className="ik-disclosure ik-disclosure--ideas mt-7 rounded-[var(--ik-radius-panel)] border border-emerald-100 bg-emerald-50/50 p-4 sm:p-5">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 flex-wrap">
-          <span className="font-semibold text-[var(--ik-ink)]">Idee da aggiungere</span>
+          <span className="whitespace-nowrap font-semibold text-[var(--ik-ink)]">Idee da aggiungere</span>
         </summary>
         <div className="border-t border-emerald-100 pt-4">
           <IngredientSuggestions

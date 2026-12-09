@@ -441,7 +441,7 @@ test('guest keeps local list and cannot connect Bring', async ({ page }) => {
   await expect(page.getByText('Pasta', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Bring!' }).click();
-  await expect(page.getByText(/Per collegare Bring! accedi a un account iKuck verificato\./)).toBeVisible();
+  await expect(page.getByText(/Serve un account iKuck verificato\./)).toBeVisible();
   expect(backend.bringRequests).toEqual([]);
   await expect(page.getByRole('link', { name: 'Accedi o verifica il tuo account' })).toHaveAttribute('href', '/profile');
 
