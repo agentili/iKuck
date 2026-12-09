@@ -1589,8 +1589,9 @@ body {
 }
 
 @media (max-width: 639px) {
+  /* Extra room lets the last card scroll clear of fixed overlays (update prompt, nav). */
   .ik-page {
-    padding-bottom: 2rem;
+    padding-bottom: 4rem;
   }
 }
 
@@ -2143,9 +2144,10 @@ html[data-theme='dark'] .ik-button-primary {
   }
 }
 
-/* Keep focused or scrolled-to controls clear of the fixed mobile bottom nav. */
+/* Keep focused or scrolled-to controls clear of the fixed header and mobile bottom nav. */
 @media (max-width: 1023px) {
   html {
+    scroll-padding-top: calc(96px + env(safe-area-inset-top));
     scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }

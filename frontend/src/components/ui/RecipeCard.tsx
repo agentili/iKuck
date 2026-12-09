@@ -103,7 +103,7 @@ export default function RecipeCard({
               className="ik-button-primary min-h-11 px-4 py-2 text-sm"
             >
               Apri ricetta
-              <ArrowRight size={16} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" className="hidden min-[361px]:inline" />
             </Link>
           )}
           {onToggle && (
