@@ -9,6 +9,13 @@ interface RecipeImageProps {
   variant?: 'card' | 'detail';
 }
 
+// A stable tone per recipe, so fallback illustrations do not all look alike.
+const toneFor = (recipeId: string): number => {
+  let hash = 0;
+  for (let index = 0; index < recipeId.length; index += 1) hash = (hash * 31 + recipeId.charCodeAt(index)) >>> 0;
+  return hash % 4;
+};
+
 export default function RecipeImage({ recipeId, recipeTitle, variant = 'card' }: RecipeImageProps) {
   const remote = useRecipeImage(recipeId);
   const local = RECIPE_IMAGES[recipeId];
@@ -30,7 +37,7 @@ export default function RecipeImage({ recipeId, recipeTitle, variant = 'card' }:
           onError={() => setFailed(true)}
         />
       ) : (
-        <div className="ik-recipe-image-fallback" role="img" aria-label={`Illustrazione per ${recipeTitle}`}>
+        <div className="ik-recipe-image-fallback" data-tone={toneFor(recipeId)} role="img" aria-label={`Illustrazione per ${recipeTitle}`}>
           <svg viewBox="0 0 720 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <rect width="720" height="288" className="ik-recipe-illustration-background" />
             <path d="M0 226c95-42 171-32 264 1 84 30 164 27 245-3 79-29 143-29 211-2v66H0z" className="ik-recipe-illustration-ground" />
@@ -53,7 +60,7 @@ export default function RecipeImage({ recipeId, recipeTitle, variant = 'card' }:
             <a href={remote.metadata.sourceUrl} rel="noopener noreferrer" target="_blank">Wikimedia Commons</a> · <a href={remote.metadata.license} rel="noopener noreferrer" target="_blank">CC0 1.0</a> · Orientamento corretto e ridimensionata se necessario; convertita in WebP, solo il primo fotogramma se animata
           </> : remote.metadata?.source === 'pexels' ? <a href={remote.metadata.sourceUrl} rel="noopener noreferrer" target="_blank">Pexels</a> : remote.metadata?.source === 'ai' ? 'AI' : local ? 'Unsplash' : 'Fonte non disponibile'}
         </figcaption>
-      ) : <figcaption>Illustrazione della ricetta</figcaption>}
+      ) : <figcaption className="sr-only">Illustrazione della ricetta</figcaption>}
       {remote.metadata?.state === 'processing' || remote.metadata?.state === 'pending' ? <p role="status">Immagine in preparazione…</p> : null}
       {remote.metadata?.state === 'consent_required' && <p>Conferma il consenso AI aggiornato per creare l’immagine.</p>}
       {remote.metadata?.state === 'quota_exceeded' && <p>Quota immagini raggiunta. La preparazione riprenderà automaticamente domani.</p>}

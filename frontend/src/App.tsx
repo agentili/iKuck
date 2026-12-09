@@ -251,7 +251,7 @@ function AppContent() {
             </p>
             <button
               type="button"
-              className="mt-4 min-h-11 rounded-xl bg-[var(--ik-basil-dark)] px-4 py-2 font-bold text-white hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-basil-dark)]"
+              className="mt-4 min-h-11 ik-button-primary px-5 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-basil-dark)]"
               onClick={() => {
                 if (housePurgeMarkerUnavailable) window.location.reload();
                 else setScopeRetryCount((count) => count + 1);

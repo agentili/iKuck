@@ -20,7 +20,7 @@ const routeCases: Array<{
     path: '/activity',
     heading: 'La tua attività',
     name: 'activity',
-    emptyStateText: 'Non hai ancora segnato ricette come cucinate.',
+    emptyStateText: 'Ancora nessuna ricetta cucinata.',
     surface: (page) => page.getByRole('region', { name: 'La tua attività' }),
   },
 ];

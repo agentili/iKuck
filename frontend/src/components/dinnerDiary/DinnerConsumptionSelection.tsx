@@ -106,12 +106,12 @@ export default function DinnerConsumptionSelection({
   };
 
   return (
-    <section aria-label="Ingredienti utilizzati dalla dispensa" className="ik-surface--quiet mt-4 rounded-2xl border border-[var(--ik-border)] p-4">
-      <h3 className="text-lg font-bold text-[var(--ik-ink)]">Ingredienti davvero utilizzati</h3>
+    <section aria-label="Ingredienti utilizzati dalla dispensa" className="ik-surface--quiet mt-4 rounded-[var(--ik-radius-panel)] p-4">
+      <h3 className="text-lg font-semibold text-[var(--ik-ink)]">Ingredienti davvero utilizzati</h3>
       <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
         {mode === 'recipe'
-          ? 'La ricetta propone ingredienti e quantità per porzione. Verifica cosa avete usato: gli ingredienti facoltativi partono deselezionati.'
-          : 'Scegli gli ingredienti della dispensa e indica la quantità per porzione. Il testo della cena non viene interpretato automaticamente.'}
+          ? 'Quantità per porzione. I facoltativi partono deselezionati.'
+          : 'Scegli dalla dispensa e indica la quantità per porzione.'}
       </p>
 
       <label className="mt-3 flex min-h-11 items-start gap-3 text-sm font-semibold text-[var(--ik-ink)]">

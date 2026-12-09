@@ -114,7 +114,7 @@ export default function AppInstallPrompt({ onDismiss }: AppInstallPromptProps = 
             type="button"
             onClick={handleInstall}
             disabled={installing}
-            className="min-h-11 rounded-xl bg-[var(--ik-basil-dark)] px-3 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil)] disabled:cursor-wait disabled:opacity-60"
+            className="min-h-11 ik-button-primary px-4 py-2 disabled:cursor-wait disabled:opacity-60"
           >
             {installing ? 'Sto installando…' : (
             <>
@@ -127,7 +127,7 @@ export default function AppInstallPrompt({ onDismiss }: AppInstallPromptProps = 
         <button
           type="button"
           onClick={markDismissed}
-          className="min-h-11 rounded-xl border-2 border-[var(--ik-border)] px-3 py-2 font-bold text-[var(--ik-ink)] hover:border-[var(--ik-border-strong)] disabled:opacity-60"
+          className="min-h-11 rounded-full border border-[var(--ik-border)] px-3 py-2 font-semibold text-[var(--ik-ink)] hover:border-[var(--ik-border-strong)] disabled:opacity-60"
         >
           {ios ? 'Ok, l’ho fatto' : 'Più tardi'}
         </button>

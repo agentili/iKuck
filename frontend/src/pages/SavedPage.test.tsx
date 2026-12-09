@@ -97,13 +97,13 @@ describe('SavedPage', () => {
     const allFilter = within(filters).getByRole('button', { name: 'Tutte' });
 
     expect(main).toHaveClass('ik-saved-page', 'text-[var(--ik-ink)]');
-    expect(searchRegion).toHaveClass('bg-[var(--ik-surface)]');
+    expect(searchRegion).toHaveClass('ik-search-region');
     expect(search).toHaveClass('ik-input', 'focus-visible:outline-[var(--ik-focus)]');
     expect(allFilter).toHaveClass('min-h-11', 'ik-button-primary', 'focus-visible:outline-[var(--ik-focus)]');
     expect(screen.getByRole('region', { name: 'Le tue ricette salvate' }))
-      .toHaveClass('border-[var(--ik-border)]', 'pt-5');
+      .toHaveClass('border-[var(--ik-border)]', 'pt-6');
     expect(screen.getByRole('region', { name: 'Le tue ricette AI' }))
-      .toHaveClass('border-[var(--ik-border)]', 'pt-5');
+      .toHaveClass('border-[var(--ik-border)]', 'pt-6');
     expect(await screen.findByText('Nessuna ricetta salvata nel diario.')).toBeInTheDocument();
   });
 
@@ -113,7 +113,7 @@ describe('SavedPage', () => {
     renderSavedRoute();
 
     expect(await screen.findByRole('heading', { name: 'Pasta al pesto' })).toBeInTheDocument();
-    expect(screen.getByText('Ambito: dati locali')).toBeInTheDocument();
+    expect(screen.queryByText('Condivise con la casa')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Ricette AI riservate agli account verificati' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Accedi al tuo account' })).toHaveAttribute('href', '/profile');
     expect(screen.getByRole('link', { name: 'Apri Pasta al pesto' })).toHaveAttribute(
@@ -146,7 +146,7 @@ describe('SavedPage', () => {
       .toEqual(['Risotto alle erbe', 'Pasta al pesto']);
     expect(within(aiRegion).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent))
       .toEqual(['Verdure speziate', 'Crema di ceci']);
-    expect(screen.getByText('Ambito: personale')).toBeInTheDocument();
+    expect(screen.queryByText('Condivise con la casa')).not.toBeInTheDocument();
     expect(readSavedRecipes).toHaveBeenCalledWith('account:user-1');
     expect(fetchAiRecipes).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('link', { name: 'Apri Risotto alle erbe' })).toHaveAttribute(

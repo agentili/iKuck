@@ -31,17 +31,17 @@ export default function PageSection({
       role="region"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabel ? undefined : titleId}
-      className={`space-y-4 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] p-4 sm:p-5 mb-6${className ? ` ${className}` : ''}`}
+      className={`ik-page-section space-y-4 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] p-4 sm:p-5 mb-6${className ? ` ${className}` : ''}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="ik-eyebrow text-sm font-bold">
+            <p className="ik-eyebrow">
               {eyebrow}
             </p>
           )}
           {title && (
-            <TitleElement id={titleId} className="mt-1 text-2xl font-bold text-[var(--ik-ink)]">
+            <TitleElement id={titleId} className="mt-1 text-xl font-semibold text-[var(--ik-ink)] sm:text-2xl">
               {title}
             </TitleElement>
           )}

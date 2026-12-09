@@ -80,7 +80,7 @@ for (const theme of ['light', 'dark'] as const) {
     const entry = page.getByRole('form', { name: 'Aggiungi un prodotto' });
     await expect(entry).toBeVisible();
     await entry.getByLabel('Cosa ti serve?').fill('Caffè macinato extra lungo per colazione');
-    await entry.getByText('Aggiungi dettagli (facoltativi)').click();
+    await entry.getByText('Quantità e note').click();
     await entry.getByLabel('Quantità da acquistare').fill('2');
     await entry.getByLabel('Unità di misura della spesa').selectOption('pack');
     await entry.getByLabel('Nota (facoltativa)').fill('Senza caffeina');

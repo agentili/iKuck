@@ -1127,7 +1127,7 @@ describe('HomePage recipe search', () => {
     const readyRecipes = screen.getByRole('region', { name: 'Pronte da cucinare' });
     const onePurchaseRecipes = screen.getByRole('region', { name: 'Con un solo acquisto' });
     expect(within(readyRecipes).getByRole('article', { name: 'Pasta tonno e pomodoro' })).toHaveAttribute('data-availability', 'ready');
-    expect(within(readyRecipes).getByText('Hai tutti gli ingredienti necessari; controlla le quantità indicate nella ricetta.')).toBeVisible();
+    expect(within(readyRecipes).getByText('Hai già tutto. Controlla le quantità.')).toBeVisible();
     expect(within(onePurchaseRecipes).getByRole('article', { name: 'Carbonara semplice' })).toHaveAttribute('data-availability', 'one-missing');
   });
 

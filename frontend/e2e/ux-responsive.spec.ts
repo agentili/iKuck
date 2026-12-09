@@ -149,8 +149,7 @@ test('Cucina viva responsive geometry and visual evidence at required widths', a
 
       const readableContent: Array<[Locator, string]> = [
         [page.getByRole('heading', { name: kitchenHeading, exact: true }), 'page title'],
-        [page.getByText('Aggiungi quello che hai, poi scegli cosa cucinare. La ricerca parte solo quando la avvii.', { exact: true }), 'intro description'],
-        [page.getByText('Banco ingredienti', { exact: true }), 'pantry label'],
+        [page.getByText('Dimmi cosa hai, ti dico cosa cucinare.', { exact: true }), 'intro description'],
         [page.getByRole('button', { name: 'Aggiungi ingredienti', exact: true }).first(), 'add ingredients CTA'],
         [page.getByRole('link', { name: 'Apri tutta la dispensa', exact: true }), 'pantry link'],
         [page.getByRole('button', { name: 'Trova ricette', exact: true }), 'recipe search CTA'],
@@ -217,8 +216,7 @@ test('Cucina viva remains readable in dark mode with reduced motion at 320×700/
   expect(navigationBox).not.toBeNull();
   const criticalContent = [
     [page.getByRole('heading', { name: kitchenHeading, exact: true }), 'dark page title'],
-    [page.getByText('Aggiungi quello che hai, poi scegli cosa cucinare. La ricerca parte solo quando la avvii.', { exact: true }), 'dark intro description'],
-    [page.getByText('Banco ingredienti', { exact: true }), 'dark pantry label'],
+    [page.getByText('Dimmi cosa hai, ti dico cosa cucinare.', { exact: true }), 'dark intro description'],
     [page.getByRole('button', { name: 'Aggiungi ingredienti', exact: true }).first(), 'dark add ingredients CTA'],
     [page.getByRole('button', { name: 'Trova ricette', exact: true }), 'dark recipe search CTA'],
   ] as const;

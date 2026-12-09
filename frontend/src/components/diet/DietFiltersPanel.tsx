@@ -44,7 +44,7 @@ export default function DietFiltersPanel({ profile, onChange, onReset }: DietFil
       </summary>
 
       <div className="mt-5 flex justify-end">
-        <button type="button" onClick={onReset} className="min-h-10 rounded-xl border-2 border-emerald-800 bg-white px-3 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100">
+        <button type="button" onClick={onReset} className="min-h-10 rounded-full border border-emerald-800 bg-white px-3 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-100">
           Ripristina filtri
         </button>
       </div>
@@ -57,7 +57,7 @@ export default function DietFiltersPanel({ profile, onChange, onReset }: DietFil
             value={profile.diet}
             aria-describedby="diet-filters-help"
             onChange={(event) => onChange({ ...profile, diet: event.target.value as DietProfilePayload['diet'] })}
-            className="min-h-11 rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 font-semibold outline-none focus:border-emerald-700"
+            className="min-h-11 rounded-[var(--ik-radius-control)] border border-emerald-200 bg-white px-3 py-2 font-semibold outline-none focus:border-emerald-700"
           >
             {DIET_TYPES.map((diet) => <option key={diet} value={diet}>{DIET_LABELS[diet]}</option>)}
           </select>
@@ -73,7 +73,7 @@ export default function DietFiltersPanel({ profile, onChange, onReset }: DietFil
             value={profile.nutrition.maxCaloriesPerServing ?? ''}
             aria-describedby="diet-filters-help"
             onChange={(event) => updateNutrition('maxCaloriesPerServing', event.target.value)}
-            className="min-h-11 rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 font-semibold outline-none focus:border-emerald-700"
+            className="min-h-11 rounded-[var(--ik-radius-control)] border border-emerald-200 bg-white px-3 py-2 font-semibold outline-none focus:border-emerald-700"
           />
         </label>
         <label htmlFor="min-protein" className="grid gap-1.5 text-sm font-bold text-gray-800">
@@ -87,7 +87,7 @@ export default function DietFiltersPanel({ profile, onChange, onReset }: DietFil
             value={profile.nutrition.minProteinGramsPerServing ?? ''}
             aria-describedby="diet-filters-help"
             onChange={(event) => updateNutrition('minProteinGramsPerServing', event.target.value)}
-            className="min-h-11 rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 font-semibold outline-none focus:border-emerald-700"
+            className="min-h-11 rounded-[var(--ik-radius-control)] border border-emerald-200 bg-white px-3 py-2 font-semibold outline-none focus:border-emerald-700"
           />
         </label>
       </div>

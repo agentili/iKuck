@@ -46,7 +46,7 @@ export default function AppUpdatePrompt({
           type="button"
           onClick={onLater}
           disabled={isUpdating}
-          className="min-h-10 rounded-xl border-2 border-gray-300 px-3 py-2 font-bold text-gray-800 hover:border-gray-900 disabled:opacity-60"
+          className="min-h-10 rounded-full border border-gray-300 px-3 py-2 font-semibold text-gray-800 hover:border-gray-900 disabled:opacity-60"
         >
           Più tardi
         </button>

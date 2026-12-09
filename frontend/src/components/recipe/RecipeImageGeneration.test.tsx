@@ -96,7 +96,7 @@ describe('RecipeImageGeneration', () => {
     useAuthStore.setState({ user: null, csrfToken: null });
     render(<RecipeImageGeneration />);
     expect(screen.getByRole('button')).toBeDisabled();
-    expect(screen.getByText(/Accedi con un account verificato/)).toBeInTheDocument();
+    expect(screen.getByText(/Serve un account verificato/)).toBeInTheDocument();
   });
 
   it('uses the runtime service even when the old build flag was disabled', async () => {

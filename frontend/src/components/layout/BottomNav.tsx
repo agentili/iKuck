@@ -38,12 +38,11 @@ export const BottomNav = memo(() => {
 
   return (
     <nav
-      className="ik-navigation-surface fixed bottom-0 left-0 right-0 z-40 border-t px-[4px] pt-0 sm:px-4"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      className="ik-navigation-surface ik-bottom-nav fixed bottom-0 left-0 right-0 z-40"
       role="navigation"
       aria-label="Navigazione principale"
     >
-      <div className="mx-auto flex w-full max-w-xl">
+      <div className="ik-bottom-nav-list">
         {navItems.map(({ path, label, short, icon: Icon }) => {
           const isCurrent = isCurrentDestination(location.pathname, path);
           return (
@@ -52,14 +51,17 @@ export const BottomNav = memo(() => {
               to={path}
               aria-label={label}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-[2px] rounded-xl px-[2px] py-0 transition-colors ${
+              data-chef={path === '/' ? 'true' : undefined}
+              className={`ik-bottom-nav-item ${
                 isCurrent
-                  ? 'bg-[var(--ik-sage)] text-[var(--ik-basil-dark)]'
-                  : 'text-[var(--ik-ink-muted)] hover:bg-[var(--ik-sage)] hover:text-[var(--ik-basil-dark)]'
+                  ? 'text-[var(--ik-ink)]'
+                  : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'
               }`}
             >
-              <Icon className="h-[20px] w-[20px] shrink-0 stroke-2" aria-hidden="true" />
-              <span aria-hidden="true" className="ik-bottom-nav-label w-full whitespace-nowrap text-center text-[0.6875rem] font-semibold leading-none">
+              <span className="ik-bottom-nav-icon" aria-hidden="true">
+                <Icon className="h-[20px] w-[20px] shrink-0" strokeWidth={isCurrent ? 2.25 : 1.75} />
+              </span>
+              <span aria-hidden="true" className="ik-bottom-nav-label">
                 <span className="hidden min-[361px]:inline">{label}</span><span className="min-[361px]:hidden">{short}</span>
               </span>
             </Link>

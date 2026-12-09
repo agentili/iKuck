@@ -273,7 +273,7 @@ test('keeps recipe search unobscured after adding pantry ingredients on mobile',
 test('suggested ingredients can be added without typing', async ({ page }) => {
   await resetPantry(page);
 
-  await page.getByText('Idee per ampliare la dispensa', { exact: true }).click();
+  await page.getByText('Idee da aggiungere', { exact: true }).click();
   const suggestions = page.getByRole('region', { name: 'Potresti aggiungere' });
   await expect(suggestions.getByRole('button', { name: 'Aggiungi Cipolla' })).toBeVisible();
   await suggestions.getByRole('button', { name: 'Aggiungi Cipolla' }).click();
@@ -312,7 +312,7 @@ test('local suggestions refresh after pantry and diet changes', async ({ page })
 
   await openPantry(page);
   expect(await pantry.innerText()).toBe(pantryAfterUpdate);
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Dieta').selectOption('vegan');
 
@@ -337,7 +337,7 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
   await expect(page.getByText('Pasta tonno e pomodoro')).toBeVisible();
 
   await openPantry(page);
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Dieta').selectOption('vegetarian');
   await openHomeRecipes(page);
@@ -345,7 +345,7 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
   await expect(page.getByText('Pasta tonno e pomodoro')).toHaveCount(0);
 
   await openPantry(page);
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Dieta').selectOption('omnivore');
   await openHomeRecipes(page);
@@ -353,7 +353,7 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
   await expect(page.getByText('Pasta tonno e pomodoro')).toBeVisible();
 
   await openPantry(page);
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Escludi pesce').check();
   await openHomeRecipes(page);
@@ -361,7 +361,7 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
   await expect(page.getByText('Pasta tonno e pomodoro')).toHaveCount(0);
 
   await openPantry(page);
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Escludi pesce').uncheck();
   await openHomeRecipes(page);
@@ -380,7 +380,7 @@ test('nutrition filters persist and keep the narrow layout without overflow', as
 
   await page.getByLabel('Ingredienti presenti').fill('pasta, tonno, passata');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Calorie massime per porzione').fill('400');
   await page.getByLabel('Escludi pesce').check();
@@ -393,7 +393,7 @@ test('nutrition filters persist and keep the narrow layout without overflow', as
 
   await openPantry(page);
   await page.reload();
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await expect(page.getByLabel('Calorie massime per porzione')).toHaveValue('400');
   await expect(page.getByLabel('Escludi pesce')).toBeChecked();
@@ -408,7 +408,7 @@ test('shopping list accepts manual and recipe-derived items offline', async ({ p
   await page.goto('/shopping-list');
   await expect(page.getByRole('heading', { name: 'Lista della spesa' })).toBeVisible();
   await page.getByLabel('Cosa ti serve?').fill('latte');
-  await page.getByText('Aggiungi dettagli (facoltativi)').click();
+  await page.getByText('Quantità e note').click();
   await page.getByLabel('Quantità da acquistare').fill('1');
   await page.getByLabel('Unità di misura della spesa').selectOption('l');
   await page.getByRole('button', { name: 'Aggiungi alla lista' }).click();
@@ -618,7 +618,7 @@ test('Profile consent authorizes and revokes private recipes without leaking the
   await resetPantry(page);
   await page.getByLabel('Ingredienti presenti').fill('ceci, pomodoro');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Dettagli lotti', { exact: true }).click();
   await page.getByRole('button', { name: 'Aggiungi lotto' }).first().click();
   await page.getByLabel('Quantità del lotto').fill('500');
@@ -670,7 +670,7 @@ test('Profile consent authorizes and revokes private recipes without leaking the
   });
 
   await openPantry(page);
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Dettagli lotti', { exact: true }).click();
   expect(await page.getByRole('list', { name: 'La tua dispensa' }).innerText()).toBe(pantryBefore);
   expect(await page.getByRole('list', { name: 'Lotti di Ceci' }).innerText()).toBe(lotsBefore);

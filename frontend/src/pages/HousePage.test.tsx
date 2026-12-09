@@ -48,7 +48,7 @@ describe('HousePage', () => {
     expect(screen.getByText(/i dati funzionali già salvati nel tuo account verranno trasferiti alla Casa/i)).toBeInTheDocument();
     expect(screen.getByText(/i dati ospite presenti solo su questo dispositivo non vengono importati automaticamente/i)).toBeInTheDocument();
     expect(screen.getByText(/identità, il consenso AI e le anteprime non salvate restano personali/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Crea casa' })).toHaveClass('ik-button-primary', 'text-[var(--ik-porcelain)]');
+    expect(screen.getByRole('button', { name: 'Crea casa' })).toHaveClass('ik-button-primary');
   });
 
   it('explains house-shared data and keeps AI consent personal for members', () => {
@@ -87,7 +87,7 @@ describe('HousePage', () => {
 
     expect(screen.getByRole('heading', { name: 'Casa' })).toBeInTheDocument();
     expect(screen.getByText('Il tuo ruolo: Amministratore')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Aggiungi persona' })).toHaveClass('ik-button-primary', 'text-[var(--ik-porcelain)]');
+    expect(screen.getByRole('button', { name: 'Aggiungi persona' })).toHaveClass('ik-button-primary');
     const email = screen.getByLabelText('Email della persona');
     fireEvent.change(email, { target: { value: ' MEMBER@EXAMPLE.COM ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aggiungi persona' }));

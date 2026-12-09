@@ -76,7 +76,7 @@ export default function LocalRecipeCard({ suggestion, missingIngredientInShoppin
             </button>
           )
         )}
-        <Link to={detailHref} aria-label={`Apri ${suggestion.recipe.title}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border-2 border-[var(--ik-border-strong)] px-4 py-2 font-bold text-[var(--ik-ink)] hover:border-[var(--ik-ink)] hover:bg-[var(--ik-ink)] hover:text-[var(--ik-porcelain)]">
+        <Link to={detailHref} aria-label={`Apri ${suggestion.recipe.title}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[var(--ik-border-strong)] px-4 py-2 font-semibold text-[var(--ik-ink)] hover:border-[var(--ik-ink)] hover:bg-[var(--ik-ink)] hover:text-[var(--ik-porcelain)]">
           Apri ricetta
         </Link>
       </div>

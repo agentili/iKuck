@@ -24,7 +24,7 @@ import RecipeCard from '../components/ui/RecipeCard';
 import AiRecipePanel from '../components/ai/AiRecipePanel';
 import { hydrateDietProfileStore, useDietProfileStore } from '../store/dietProfileStore';
 
-const PAGE_SECTION_CLASS = 'bg-[var(--ik-surface)] [&_h2]:text-[2rem] [&_h2]:leading-[1.12] [&_h2]:tracking-[-0.02em]';
+const PAGE_SECTION_CLASS = 'ik-page-section--bare bg-transparent [&_h2]:font-display [&_h2]:text-[2rem] [&_h2]:font-normal [&_h2]:leading-[1.05]';
 const PAGE_INTERACTION_FOCUS_CLASS = [
   '[&_a:focus-visible]:outline',
   '[&_a:focus-visible]:outline-2',
@@ -261,10 +261,8 @@ export default function RecipesPage() {
   return (
     <main id="main-content" className={`ik-page ik-recipes-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 text-[var(--ik-ink)] sm:px-6 sm:pt-8 lg:px-8 ${PAGE_INTERACTION_FOCUS_CLASS}`}>
       <header className="ik-page-intro mb-5 max-w-2xl sm:mb-6">
-        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-[var(--ik-ink)]">Ricette</h1>
-        <p className="mt-1.5 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">
-          Le tue ricette salvate, quelle generate con l’AI e il catalogo della casa{scopeLabel(activeScope) !== null && ` · ${scopeLabel(activeScope)}`}.
-        </p>
+        <h1>Ricette</h1>
+        {scopeLabel(activeScope) !== null && <p className="mt-3 text-base text-[var(--ik-ink-muted)]">{scopeLabel(activeScope)}</p>}
       </header>
 
       <div className="mb-6">
@@ -282,19 +280,19 @@ export default function RecipesPage() {
         ) : (
           <aside
             aria-labelledby="recipes-ai-access-title"
-            className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[var(--ik-radius-panel)] bg-[var(--ik-mist)] p-5"
+            className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[var(--ik-radius-panel)] bg-[var(--ik-sage)] p-5"
           >
             <div className="min-w-0 max-w-xl">
-              <h2 id="recipes-ai-access-title" className="text-base font-bold text-[var(--ik-ink)]">
+              <h2 id="recipes-ai-access-title" className="text-base font-semibold text-[var(--ik-ink)]">
                 Crea una ricetta con l’AI
               </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
-                Scrivi il nome di un piatto e l’AI prepara ingredienti e procedimento. Serve un account verificato.
+              <p className="mt-0.5 text-sm text-[var(--ik-ink-muted)]">
+                Serve un account verificato.
               </p>
             </div>
             <Link
               to="/profile"
-              className="ik-button-secondary inline-flex min-h-11 max-w-full items-center border-2 bg-[var(--ik-surface)] px-4 py-2 font-semibold hover:bg-[var(--ik-sage)]"
+              className="ik-button-primary inline-flex min-h-11 max-w-full items-center px-5 py-2"
             >
               Accedi al tuo account
             </Link>
@@ -302,9 +300,9 @@ export default function RecipesPage() {
         )}
       </div>
 
-      <div className="ik-kitchen-layout ik-kitchen-layout--two-columns mt-4">
+      <div className="ik-kitchen-layout mt-4">
         <div className="ik-kitchen-column min-w-0">
-        <section aria-label="Ricerca tra le ricette" className="mb-6">
+        <section aria-label="Ricerca tra le ricette" className="max-w-xl">
           <div className="min-w-0 flex-1">
             <label htmlFor="recipe-search" className="sr-only">Cerca ricette</label>
             <input
@@ -314,7 +312,7 @@ export default function RecipesPage() {
               placeholder="Cerca per titolo o ingrediente…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="ik-input block min-h-12 w-full border-2 px-4 py-2 text-[var(--ik-ink)] placeholder:text-[var(--ik-ink-muted)] focus:border-[var(--ik-basil)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] sm:text-base"
+              className="ik-input block min-h-12 w-full rounded-full px-5 py-2 text-[var(--ik-ink)] placeholder:text-[var(--ik-ink-muted)] focus:border-[var(--ik-basil)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] sm:text-base"
             />
           </div>
         </section>
@@ -325,7 +323,6 @@ export default function RecipesPage() {
           title="La tua raccolta"
           titleId="recipe-collection-title"
           className={PAGE_SECTION_CLASS}
-          description="Tutte le ricette salvate, generate con l’AI e del catalogo in un’unica raccolta."
         >
           {libraryLoading && <p role="status">Carico le tue ricette salvate…</p>}
           {savedLoading && <p role="status">Carico le tue ricette AI…</p>}
@@ -337,7 +334,7 @@ export default function RecipesPage() {
               action={{ label: 'Trova ricette', href: '/', ariaLabel: 'Trova ricette' }}
             />
           )}
-          <div className="grid gap-4 grid-cols-1 lg:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredLibrary.map((recipe) => (
                 <RecipeCard
                   key={`library:${recipe.id}`}

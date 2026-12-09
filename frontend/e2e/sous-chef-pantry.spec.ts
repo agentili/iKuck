@@ -43,7 +43,7 @@ test('pantry entry and keyboard inventory fit at 320px and 390px with enlarged t
   expect(wideAdd).not.toBeNull();
   expect(wideInput!.x + wideInput!.width).toBeLessThanOrEqual(390);
   expect(wideAdd!.x + wideAdd!.width).toBeLessThanOrEqual(390);
-  const optionalLines = await page.getByText('Facoltativo', { exact: true }).evaluate((element) => {
+  const optionalLines = await page.getByText('Idee da aggiungere', { exact: true }).evaluate((element) => {
     const range = document.createRange();
     range.selectNodeContents(element);
     return range.getClientRects().length;
@@ -87,7 +87,7 @@ test('guest pantry entry, inventory and lot survive offline reload', async ({ pa
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await page.getByText('Inventario', { exact: true }).click();
   await expect(page.getByRole('list', { name: 'La tua dispensa' }).getByText('Pasta', { exact: true })).toBeVisible();
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Dettagli lotti', { exact: true }).click();
   await page.getByRole('button', { name: 'Aggiungi lotto' }).click();
   await page.getByLabel('Quantità del lotto').fill('320');
@@ -109,7 +109,7 @@ test('guest pantry entry, inventory and lot survive offline reload', async ({ pa
   await page.reload();
   await page.getByText('Inventario', { exact: true }).click();
   await expect(page.getByRole('list', { name: 'La tua dispensa' }).getByText('Pasta', { exact: true })).toBeVisible();
-  await page.getByText('Personalizza la dispensa', { exact: true }).click();
+  await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Dettagli lotti', { exact: true }).click();
   await expect(page.getByText(/Totale: 320 g/)).toBeVisible();
   await context.setOffline(false);
