@@ -65,7 +65,7 @@ describe('Chef landing page', () => {
     renderChef();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Oggi lo chef propone' })).toBeVisible();
-    expect(screen.getByText(/una ricetta adatta alla tua dispensa/)).toBeVisible();
+    expect(screen.queryByText(/una ricetta adatta alla tua dispensa/)).not.toBeInTheDocument();
     expect(screen.getByText('Proposta locale')).toBeVisible();
     expect(screen.queryByRole('group', { name: 'Prosegui in cucina' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();

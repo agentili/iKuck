@@ -288,7 +288,7 @@ export default function AiRecipePanel({ ingredients, dietProfile, user, csrfToke
 
   if (!verified) {
     return (
-      <section aria-label="Ricette AI private" className="ik-ai-panel rounded-3xl border-2 border-emerald-200 bg-emerald-50/70 p-5 sm:p-6">
+      <section aria-label="Ricette AI private" className="ik-ai-panel rounded-[var(--ik-radius-panel)] border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6">
         <div className="flex items-start gap-3">
           <span data-ai-emblem className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-700 text-white">
             <LockKeyhole size={19} aria-hidden="true" />
@@ -420,7 +420,7 @@ export default function AiRecipePanel({ ingredients, dietProfile, user, csrfToke
 
   return (
     <>
-    <section aria-label="Ricette AI private" className="ik-ai-panel rounded-3xl border-2 border-emerald-200 bg-emerald-50/70 p-5 sm:p-6">
+    <section aria-label="Ricette AI private" className="ik-ai-panel rounded-[var(--ik-radius-panel)] border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <span data-ai-emblem className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-700 text-white">
@@ -494,7 +494,7 @@ export default function AiRecipePanel({ ingredients, dietProfile, user, csrfToke
                   <Save size={17} aria-hidden="true" />
                   {savingDraftId === recipe.id ? 'Salvo…' : 'Salva ricetta'}
                 </button>
-                <button type="button" onClick={() => discardDraft(recipe.id)} disabled={savingDraftId !== null} className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-emerald-200 bg-white px-4 py-2 font-bold text-emerald-900 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="button" onClick={() => discardDraft(recipe.id)} disabled={savingDraftId !== null} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 font-semibold text-emerald-900 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60">
                   <X size={17} aria-hidden="true" />
                   Scarta
                 </button>

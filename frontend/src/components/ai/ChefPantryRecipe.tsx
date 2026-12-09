@@ -13,7 +13,8 @@ import { getActiveDataScope, subscribeActiveDataScope } from '../../sync/scopeCo
 import { isScopeWritable, subscribeScopeAvailability } from '../../sync/scopeWriteFence';
 import { GenerateCandidatePreview } from './GenerateCandidatePreview';
 
-const actionClass = 'ik-button-secondary min-h-11 max-w-full whitespace-normal px-4 py-2 font-bold disabled:opacity-50';
+const actionClass = 'ik-button-secondary min-h-11 max-w-full whitespace-normal px-5 py-2 font-semibold disabled:opacity-50';
+const primaryActionClass = 'ik-button-primary min-h-11 max-w-full whitespace-normal px-5 py-2 font-semibold disabled:opacity-50';
 const subscribeOnline = (listener: () => void) => {
   window.addEventListener('online', listener);
   window.addEventListener('offline', listener);
@@ -27,9 +28,9 @@ export default function ChefPantryRecipe() {
   const scope = useSyncExternalStore(subscribeActiveDataScope, getActiveDataScope);
   const writable = useSyncExternalStore(subscribeScopeAvailability, () => isScopeWritable(scope));
   const owner = createAiRecipeCollectionOwner(user?.id ?? null, Boolean(user?.emailVerifiedAt.trim()), csrfToken, scope);
-  return <section aria-labelledby="chef-pantry-title" className="mx-4 mb-6 mt-4 min-w-0 rounded-[var(--ik-radius-panel)] bg-[var(--ik-mist)] p-5">
-    <h2 id="chef-pantry-title" className="text-base font-bold">Una ricetta dalla dispensa</h2>
-    {owner === null ? <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">Per generare con l’AI, <Link to="/profile" className="font-semibold text-[var(--ik-basil-dark)] underline">accedi con un account verificato</Link>.</p>
+  return <section aria-labelledby="chef-pantry-title" className="ik-chef-ai mx-4 mb-6 mt-4 min-w-0 rounded-[var(--ik-radius-panel)] p-5 sm:p-7">
+    <h2 id="chef-pantry-title" className="ik-display-md">Inventa con quello che hai</h2>
+    {owner === null ? <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">Per usare l’AI, <Link to="/profile" className="font-semibold text-[var(--ik-basil-dark)] underline">accedi con un account verificato</Link>.</p>
       : !writable || scope === 'guest' ? <p className="mt-2 text-sm">La dispensa non è ancora pronta.</p>
       : <ChefPantryAction key={JSON.stringify([owner.userId, owner.scope, owner.sessionTokenIdentity])} owner={owner} />}
   </section>;
@@ -87,10 +88,10 @@ function ChefPantryAction({ owner }: { owner: AiRecipeCollectionOwner }) {
 
   return <div className="mt-2 grid min-w-0 justify-items-start gap-3">
     {unavailable && <p role="status" className="text-sm">{unavailable}</p>}
-    {!confirm && !result && <button className={actionClass} type="button" disabled={Boolean(unavailable) || busy !== null} onClick={() => { setConfirm(true); setStatus(''); setNeedsConsent(false); }}>{busy === 'generate' ? 'Generazione in corso…' : 'Genera dalla dispensa'}</button>}
+    {!confirm && !result && <button className={primaryActionClass} type="button" disabled={Boolean(unavailable) || busy !== null} onClick={() => { setConfirm(true); setStatus(''); setNeedsConsent(false); }}>{busy === 'generate' ? 'Generazione in corso…' : 'Genera dalla dispensa'}</button>}
     {confirm && <div className="grid min-w-0 gap-3">
-      <p className="text-sm">Al servizio AI configurato invieremo gli ingredienti della dispensa, il profilo alimentare e titoli, ingredienti e dosi delle ricette del catalogo e del ricettario attivo, comprese quelle del Diario e della Casa quando disponibili.</p>
-      <div className="flex flex-wrap gap-2"><button className={actionClass} type="button" disabled={Boolean(unavailable)} onClick={() => void generate()}>Conferma e genera</button><button className={actionClass} type="button" onClick={() => setConfirm(false)}>Annulla</button></div>
+      <p className="text-sm text-[var(--ik-ink-muted)]">Invieremo al servizio AI dispensa, profilo alimentare e ricette (catalogo, ricettario, Diario e Casa).</p>
+      <div className="flex flex-wrap gap-2"><button className={primaryActionClass} type="button" disabled={Boolean(unavailable)} onClick={() => void generate()}>Conferma e genera</button><button className={actionClass} type="button" onClick={() => setConfirm(false)}>Annulla</button></div>
     </div>}
     {status && <p role="status" className="text-sm">{status}{needsConsent && <> <Link className="underline" to="/profile#ai-consent-settings">Apri il Profilo</Link></>}</p>}
     {result && <div className="w-full min-w-0 break-words">

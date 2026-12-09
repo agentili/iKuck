@@ -16,7 +16,7 @@ export default function PantryMergeNotice({ summary, guestMergeFailed = false, o
           <p className="font-bold">La dispensa della Casa resta selezionata.</p>
           <p className="mt-1 text-sm">Non siamo riusciti a completare l’unione dei dati locali. La copia locale è stata conservata su questo dispositivo; non cancellare i dati del sito e riprova più tardi.</p>
         </div>
-        <button type="button" onClick={onDismiss} aria-label="Chiudi avviso fusione dispensa" className="min-h-10 rounded-xl border-2 border-amber-700 px-3 py-1.5 text-sm font-bold text-amber-950 hover:bg-amber-100">Chiudi</button>
+        <button type="button" onClick={onDismiss} aria-label="Chiudi avviso fusione dispensa" className="min-h-10 rounded-full border border-amber-700 px-3 py-1.5 text-sm font-semibold text-amber-950 hover:bg-amber-100">Chiudi</button>
       </aside>
     );
   }
@@ -33,7 +33,7 @@ export default function PantryMergeNotice({ summary, guestMergeFailed = false, o
           {summary.importedStaples > 0 && <li>{pluralize(summary.importedStaples, 'ingrediente di base aggiunto', 'ingredienti di base aggiunti')}</li>}
         </ul>
       </div>
-      <button type="button" onClick={onDismiss} aria-label="Chiudi riepilogo fusione dispensa" className="min-h-10 rounded-xl border-2 border-emerald-700 px-3 py-1.5 text-sm font-bold text-emerald-900 hover:bg-emerald-100">Chiudi</button>
+      <button type="button" onClick={onDismiss} aria-label="Chiudi riepilogo fusione dispensa" className="min-h-10 rounded-full border border-emerald-700 px-3 py-1.5 text-sm font-semibold text-emerald-900 hover:bg-emerald-100">Chiudi</button>
     </aside>
   );
 }

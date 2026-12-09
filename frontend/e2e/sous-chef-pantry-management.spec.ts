@@ -22,7 +22,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     await page.getByLabel('Ingredienti presenti').fill('pasta');
     await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
-    await page.getByText('Personalizza la dispensa', { exact: true }).click();
+    await page.getByText('Preferenze e scadenze', { exact: true }).click();
     await page.getByText('Dettagli lotti', { exact: true }).click();
     await page.getByRole('button', { name: 'Aggiungi lotto' }).click();
 

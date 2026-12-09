@@ -45,7 +45,7 @@ describe('ShoppingListPanel', () => {
     renderPanel([], { onAdd });
 
     await user.type(screen.getByLabelText('Cosa ti serve?'), 'Pasta');
-    await user.click(screen.getByText('Aggiungi dettagli (facoltativi)'));
+    await user.click(screen.getByText('Quantità e note'));
     await user.type(screen.getByLabelText('Quantità da acquistare'), '500');
     await user.selectOptions(screen.getByLabelText('Unità di misura della spesa'), 'g');
     await user.click(screen.getByRole('button', { name: 'Aggiungi alla lista' }));
@@ -66,7 +66,7 @@ describe('ShoppingListPanel', () => {
     renderPanel([], { onAdd });
 
     await user.type(screen.getByLabelText('Cosa ti serve?'), 'Pasta');
-    await user.click(screen.getByText('Aggiungi dettagli (facoltativi)'));
+    await user.click(screen.getByText('Quantità e note'));
     await user.type(screen.getByLabelText('Quantità da acquistare'), '500');
     await user.click(screen.getByRole('button', { name: 'Aggiungi alla lista' }));
 
@@ -104,8 +104,8 @@ describe('ShoppingListPanel', () => {
         onClearPurchased={vi.fn().mockReturnValue(0)}
       />,
     );
-    expect(screen.getByText(/Dalla ricetta: Pasta tonno e pomodoro/)).toBeVisible();
-    expect(screen.getByText(/Nota: q\.b\./)).toBeVisible();
+    expect(screen.getByText(/Per Pasta tonno e pomodoro/)).toBeVisible();
+    expect(screen.getByText(/^q\.b\.$/)).toBeVisible();
   });
 
   it('restores a removed item from the undo toast', async () => {
@@ -283,7 +283,6 @@ describe('ShoppingListPanel', () => {
 
     const pending = screen.getByRole('region', { name: /Da acquistare/ });
     expect(within(pending).getByText('Tutto acquistato')).toBeVisible();
-    expect(within(pending).getByText(/Puoi aggiungere/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Aggiungi alla lista' })).toBeVisible();
   });
 
@@ -534,7 +533,6 @@ describe('ShoppingListPanel', () => {
 
       expect(screen.getByText('La lista è vuota')).toBeInTheDocument();
       expect(document.querySelector('.lucide-shopping-cart')).toBeInTheDocument();
-      expect(screen.getByText('Aggiungi il primo prodotto dalla barra sopra.')).toBeInTheDocument();
     });
   });
 
@@ -551,24 +549,23 @@ describe('ShoppingListPanel', () => {
   });
 
   describe('ShoppingListPanel — chiarezza tasti azione e stati acquistati', () => {
-    it('espone l\'etichetta visibile "Modifica" sul tasto azione di ogni riga', async () => {
+    it('espone il tasto "Modifica" con nome accessibile e suggerimento su ogni riga', async () => {
       const user = userEvent.setup();
       renderPanel([item(), item({ id: 'shopping-tomato', label: 'Pomodori' })]);
 
-      expect(screen.getAllByText('Modifica')).toHaveLength(2);
+      expect(screen.getAllByTitle('Modifica')).toHaveLength(2);
 
       const modificaPasta = screen.getByRole('button', { name: 'Modifica Pasta' });
-      await expect(modificaPasta).toHaveTextContent('Modifica');
 
       await user.click(modificaPasta);
       expect(screen.getByLabelText('Nome')).toBeInTheDocument();
     });
 
-    it('espone l\'etichetta visibile "Rimuovi" sul tasto azione di ogni riga', () => {
+    it('espone il tasto "Rimuovi" con nome accessibile e suggerimento su ogni riga', () => {
       renderPanel([item(), item({ id: 'shopping-tomato', label: 'Pomodori' })]);
 
-      expect(screen.getAllByText('Rimuovi')).toHaveLength(2);
-      expect(screen.getByRole('button', { name: 'Rimuovi Pomodori' })).toHaveTextContent('Rimuovi');
+      expect(screen.getAllByTitle('Rimuovi')).toHaveLength(2);
+      expect(screen.getByRole('button', { name: 'Rimuovi Pomodori' })).toHaveAttribute('title', 'Rimuovi');
     });
 
     it('marca le righe acquistate con lo stato "purchased" e le altre con "pending"', () => {

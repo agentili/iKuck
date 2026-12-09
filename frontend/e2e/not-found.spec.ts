@@ -16,7 +16,7 @@ test('pagina 404 per percorso inesistente mostra messaggio e link alla home', as
 
   await expect(page.getByRole('heading', { name: 'Pagina non trovata' })).toBeVisible();
   await expect(
-    page.getByText('L’indirizzo richiesto non corrisponde a una pagina disponibile.')
+    page.getByText('Questo indirizzo non esiste.')
   ).toBeVisible();
 
   const link = page.getByRole('link', { name: 'Torna alla home' });

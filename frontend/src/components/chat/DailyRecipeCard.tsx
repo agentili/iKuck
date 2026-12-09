@@ -52,7 +52,7 @@ export function DailyRecipeCard() {
   return (
     <section
       aria-label="Ricetta del giorno"
-      className={`chef-chat-recipe-card mx-4 my-2 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] ${recipe !== null && visibleState !== null && !visibleState.error ? 'ik-daily-card' : 'p-5'}`}
+      className={`chef-chat-recipe-card mx-4 my-2 rounded-[var(--ik-radius-panel)] bg-[var(--ik-surface)] ${recipe !== null && visibleState !== null && !visibleState.error ? 'ik-daily-card' : 'p-5'}`}
     >
       {visibleState === null ? (
         <p className="text-sm text-[var(--ik-ink-muted)]" role="status" aria-live="polite">Caricamento ricetta del giorno…</p>
@@ -66,9 +66,9 @@ export function DailyRecipeCard() {
         <>
           <RecipeImage recipeId={recipe.id} recipeTitle={recipe.title} />
           <details key={`${scope}:${date}:${recipe.id}`}>
-            <summary className="block cursor-pointer px-5 pb-5 pt-4 text-[var(--ik-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ik-focus)]">
-              <h2 className="text-2xl font-bold leading-tight tracking-[-0.02em]">{recipe.title}</h2>
-              <p className="ik-num mt-1 text-sm text-[var(--ik-ink-muted)]">{meta.map((part, index) => <span key={part}>{index > 0 && ' · '}<span>{part}</span></span>)}</p>
+            <summary className="block cursor-pointer px-5 pb-5 pt-5 text-[var(--ik-ink)] sm:px-7 sm:pt-6 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ik-focus)]">
+              <h2 className="ik-display-lg">{recipe.title}</h2>
+              <p className="ik-num mt-2 text-sm text-[var(--ik-ink-muted)]">{meta.map((part, index) => <span key={part}>{index > 0 && ' · '}<span>{part}</span></span>)}</p>
               {missingIds.length > 0 ? (
                 <p className="mt-3 flex items-baseline gap-2 text-sm text-[var(--ik-ink)]">
                   <span className="ik-mark ik-mark--missing" aria-hidden="true" />
@@ -80,15 +80,15 @@ export function DailyRecipeCard() {
                   <span>Hai tutto in dispensa</span>
                 </p>
               )}
-              <span className="ik-daily-toggle mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--ik-basil-dark)]">
+              <span className="ik-daily-toggle mt-5">
                 Ingredienti e procedimento
                 <ChevronDown className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               </span>
             </summary>
-            <div className="space-y-5 border-t border-[var(--ik-border)] px-5 pb-6 pt-5 text-[0.9375rem] leading-relaxed text-[var(--ik-ink)]">
+            <div className="space-y-6 border-t border-[var(--ik-border)] px-5 pb-7 pt-5 text-[0.9375rem] sm:px-7 leading-relaxed text-[var(--ik-ink)]">
               <p className="text-[var(--ik-ink-muted)]">{recipe.description}</p>
               <div>
-                <h3 className="mb-2 text-base font-bold">Ingredienti</h3>
+                <h3 className="ik-section-label mb-3">Ingredienti</h3>
                 <ul className="space-y-1.5">
                   {recipe.ingredients.map((ingredient) => (
                     <li key={ingredient.ingredientId} className="flex items-baseline gap-2.5">
@@ -102,7 +102,7 @@ export function DailyRecipeCard() {
                 </ul>
               </div>
               <div>
-                <h3 className="mb-2 text-base font-bold">Procedimento</h3>
+                <h3 className="ik-section-label mb-3">Procedimento</h3>
                 <ol className="list-decimal space-y-2.5 pl-5 marker:text-[var(--ik-ink-muted)]">
                   {recipe.steps.map((step, index) => <li key={index} className="pl-1">{step}</li>)}
                 </ol>

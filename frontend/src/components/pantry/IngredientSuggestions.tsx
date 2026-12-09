@@ -22,7 +22,7 @@ export default function IngredientSuggestions({ ingredients, onAdd, onDismiss, o
         <button
           type="button"
           onClick={onRefresh}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-emerald-900 hover:border-emerald-500 hover:bg-emerald-100"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-900 hover:border-emerald-500 hover:bg-emerald-100"
         >
           <RefreshCw size={16} aria-hidden="true" />
           Cambia tutti i suggerimenti

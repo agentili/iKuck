@@ -56,34 +56,34 @@ export default function ActivityPanel({ events, preferences, onRemoveEvent, onRe
       </div>
     )}
     <PageSection
-      eyebrow="Attività"
       title="La tua attività"
       titleId="activity-title"
-      description="Tieni traccia delle ricette provate e delle tue preferenze."
+      titleLevel="h1"
+      description="Cosa hai cucinato e cosa ti è piaciuto."
       action={
         events.length > 0 ? (
-          <button type="button" onClick={clearActivity} className="min-h-11 rounded-xl border-2 border-[var(--ik-tomato)] bg-[var(--ik-surface)] px-3 py-2 text-sm font-bold text-[var(--ik-tomato)] hover:bg-[var(--ik-tomato-soft)]">
+          <button type="button" onClick={clearActivity} className="min-h-11 rounded-full border border-[var(--ik-tomato)] px-4 py-2 text-sm font-semibold text-[var(--ik-tomato)] hover:bg-[var(--ik-tomato-soft)]">
             Svuota attività
           </button>
         ) : undefined
       }
-      className="border-[var(--ik-border)] bg-[var(--ik-surface)] sm:space-y-5"
+      className="sm:space-y-5"
     >
       <div className="mt-6 grid gap-6">
         <section aria-labelledby="cooking-history-title">
-          <h2 id="cooking-history-title" className="text-xl font-bold text-[var(--ik-ink)]">Ricette cucinate</h2>
+          <h2 id="cooking-history-title" className="text-xl font-semibold text-[var(--ik-ink)]">Ricette cucinate</h2>
           {events.length === 0 ? (
-            <EmptyState text="Non hai ancora segnato ricette come cucinate." />
+            <EmptyState text="Ancora nessuna ricetta cucinata." />
           ) : (
             <ul className="mt-3 grid gap-3">
               {events.map((event) => (
-                <li key={event.id} className="flex items-start gap-3 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-4">
+                <li key={event.id} className="ik-list-row flex items-start gap-3 p-4">
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-[var(--ik-ink)]">{event.recipeTitle}</p>
+                    <p className="font-semibold text-[var(--ik-ink)]">{event.recipeTitle}</p>
                     <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">{formatDate(event.cookedAt)} · {event.servings} {event.servings === 1 ? 'porzione' : 'porzioni'}</p>
                     {event.note !== null && <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">Nota: {event.note}</p>}
                   </div>
-                  <button type="button" aria-label={`Rimuovi evento ${event.recipeTitle}`} onClick={() => removeEvent(event.id)} className="grid min-h-11 min-w-11 place-items-center rounded-xl text-[var(--ik-ink-muted)] hover:bg-[var(--ik-tomato-soft)] hover:text-[var(--ik-tomato)]">
+                  <button type="button" aria-label={`Rimuovi evento ${event.recipeTitle}`} onClick={() => removeEvent(event.id)} className="ik-icon-button ik-icon-button--danger">
                     <Trash2 size={18} aria-hidden="true" />
                   </button>
                 </li>
@@ -94,13 +94,13 @@ export default function ActivityPanel({ events, preferences, onRemoveEvent, onRe
 
         {preferences.length > 0 && (
           <section aria-labelledby="recipe-preferences-title">
-            <h2 id="recipe-preferences-title" className="text-xl font-bold text-[var(--ik-ink)]">Preferiti e valutazioni</h2>
+            <h2 id="recipe-preferences-title" className="text-xl font-semibold text-[var(--ik-ink)]">Preferiti e valutazioni</h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
               {preferences.map((preference) => {
                 const title = getRecipeById(preference.recipeId)?.title ?? preference.recipeId;
                 return (
-                  <li key={preference.recipeId} className="rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-4">
-                    <p className="font-bold text-[var(--ik-ink)]">{title}</p>
+                  <li key={preference.recipeId} className="ik-list-row p-4">
+                    <p className="font-semibold text-[var(--ik-ink)]">{title}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-sm font-semibold text-[var(--ik-ink-muted)]">
                       {preference.favorite && <span className="inline-flex items-center gap-1"><Heart size={16} fill="currentColor" aria-hidden="true" /> Preferita</span>}
                       {preference.rating !== null && <span className="inline-flex items-center gap-1"><Star size={16} fill="currentColor" aria-hidden="true" /> {preference.rating}/5</span>}

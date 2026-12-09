@@ -48,48 +48,53 @@ export const SimplifiedHeader = memo(({ scopeUnverified = false }: SimplifiedHea
 
   const scopeLabel = scopeUnverified ? 'Ambito da verificare' : house === null ? 'Personale' : `Casa · ${house.name}`;
 
+  const initial = (user?.email.trim().charAt(0) ?? '').toUpperCase();
+
   return (
-    <header className="ik-app-header sous-chef-header fixed top-0 left-0 right-0 z-40 border-b border-[var(--ik-border)]" role="banner">
-      <div className="sous-chef-header-inner mx-auto flex items-center justify-between gap-3 px-4 py-3">
-        {/* Left: Logo */}
-        <div className="sous-chef-header-leading flex items-center gap-3">
-          <Link to="/" aria-label="iKuck" className="shrink-0 text-xl font-bold tracking-[-0.02em] text-[var(--ik-basil-dark)]">
+    <header className="ik-app-header sous-chef-header fixed top-0 left-0 right-0 z-40" role="banner">
+      <div className="sous-chef-header-inner mx-auto flex items-center justify-between gap-3 px-4">
+        <div className="sous-chef-header-leading flex min-w-0 items-center gap-3">
+          <Link to="/" aria-label="iKuck" className="ik-wordmark shrink-0">
             iKuck
           </Link>
+          {house !== null && !scopeUnverified && (
+            <Link to="/house" className="ik-scope-chip" aria-label={`Casa ${house.name}`}>
+              <Home className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <span className="truncate">{house.name}</span>
+            </Link>
+          )}
         </div>
 
-        {scopeUnverified && <span role="status" className="text-sm font-semibold text-[var(--ik-ink-muted)]">Ambito da verificare</span>}
+        {scopeUnverified && <span role="status" className="ik-scope-chip ik-scope-chip--warn">Ambito da verificare</span>}
 
         <div className="flex-1" aria-hidden="true" />
 
-        {/* Right: Profile */}
         <div className="sous-chef-header-actions flex items-center gap-2">
-          {/* Profile Menu */}
           <div className="relative" ref={profileRef}>
             <button
               type="button"
               ref={profileButtonRef}
               onClick={() => setIsProfileOpen(!isProfileOpen)}
-              className="sous-chef-header-icon-button grid min-h-10 min-w-10 place-items-center rounded-xl text-[var(--ik-ink)] hover:bg-[var(--ik-sage)] transition-colors"
+              className="sous-chef-header-icon-button ik-avatar-button"
               aria-label="Profilo"
               aria-expanded={isProfileOpen}
               aria-haspopup="true"
             >
-              <UserRound className="w-5 h-5" aria-hidden="true" />
+              {initial === '' ? <UserRound className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" /> : <span aria-hidden="true">{initial}</span>}
             </button>
 
             {isProfileOpen && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-[var(--ik-porcelain)] border border-[var(--ik-border)] rounded-2xl shadow-[var(--ik-shadow-surface)] py-2 z-50 animate-slide-down">
-                <div className="px-4 py-3 border-b border-[var(--ik-border)]">
-                  <p className="font-bold text-[var(--ik-ink)] truncate">{user?.email.split('@')[0] ?? 'Ospite'}</p>
-                  <p className="text-xs text-[var(--ik-ink-muted)] truncate">{user?.email ?? 'Dati locali'}</p>
-                  <p className="text-xs text-[var(--ik-ink-muted)] mt-1">{accountStatus} · {scopeLabel}</p>
+              <div className="ik-menu absolute right-0 top-full z-50 mt-2 w-64 border border-[var(--ik-border)] bg-[var(--ik-surface)] p-2 animate-slide-down">
+                <div className="px-3 pb-3 pt-2">
+                  <p className="truncate text-base font-semibold text-[var(--ik-ink)]">{user?.email.split('@')[0] ?? 'Ospite'}</p>
+                  <p className="truncate text-sm text-[var(--ik-ink-muted)]">{user?.email ?? 'Dati locali'}</p>
+                  <p className="mt-1 text-xs text-[var(--ik-ink-muted)]">{accountStatus} · {scopeLabel}</p>
                 </div>
-                
-                <nav className="py-2">
+
+                <nav className="border-t border-[var(--ik-border)] pt-2">
                   <Link
                     to="/profile"
-                    className="flex min-h-11 items-center gap-3 px-4 py-2 text-sm font-medium transition-colors text-[var(--ik-ink)] hover:bg-[var(--ik-sage)]"
+                    className="ik-menu-item"
                     onClick={() => setIsProfileOpen(false)}
                   >
                     <UserRound className="h-[18px] w-[18px] text-[var(--ik-ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
@@ -97,7 +102,7 @@ export const SimplifiedHeader = memo(({ scopeUnverified = false }: SimplifiedHea
                   </Link>
                   <Link
                     to="/house"
-                    className="flex min-h-11 items-center gap-3 px-4 py-2 text-sm font-medium transition-colors text-[var(--ik-ink)] hover:bg-[var(--ik-sage)]"
+                    className="ik-menu-item"
                     onClick={() => setIsProfileOpen(false)}
                   >
                     <Home className="h-[18px] w-[18px] text-[var(--ik-ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
@@ -107,7 +112,7 @@ export const SimplifiedHeader = memo(({ scopeUnverified = false }: SimplifiedHea
                     <button
                       type="button"
                       onClick={() => { useAuthStore.getState().logout(); setIsProfileOpen(false); }}
-                      className="flex min-h-11 items-center gap-3 w-full px-4 py-2 text-sm font-medium transition-colors text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)] text-left"
+                      className="ik-menu-item w-full text-left text-[var(--ik-tomato)]"
                     >
                       <LogOut className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
                       Esci

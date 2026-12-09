@@ -83,17 +83,16 @@ export default function HousePage() {
     return (
       <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-3xl px-4 py-5 pb-24 text-[var(--ik-ink)] sm:px-6 sm:py-8 lg:px-8">
         <PageSection
-          eyebrow="La tua casa"
           title="La mia casa"
           titleId="house-title"
           titleLevel="h1"
-          description="Accedi o crea un account verificato per creare o gestire una casa condivisa."
-          className="border-[var(--ik-sage)] shadow-sm sm:space-y-5"
+          description="Dispensa, spesa e piano condivisi in famiglia. Serve un account verificato."
+          className="ik-page-section--bare sm:space-y-5"
         >
-          <p className="mt-5 rounded-[var(--ik-radius-control)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-3 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
-            I dati ospite restano su questo dispositivo e non vengono importati automaticamente in una Casa. Dopo l’accesso puoi scegliere se importarli dal Profilo.
+          <p className="mt-3 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
+            I dati ospite restano su questo dispositivo e non vengono importati automaticamente.
           </p>
-          <Link to="/profile" className="ik-button-primary mt-5 inline-flex min-h-11 items-center rounded-[var(--ik-radius-control)] px-4 py-2 font-bold text-[var(--ik-porcelain)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">Accedi o crea un account</Link>
+          <Link to="/profile" className="ik-button-primary mt-5 inline-flex min-h-11 items-center px-5 py-2">Accedi o crea un account</Link>
         </PageSection>
       </main>
     );
@@ -103,47 +102,50 @@ export default function HousePage() {
 
   return (
     <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-3xl px-4 py-5 pb-24 text-[var(--ik-ink)] sm:px-6 sm:py-8 lg:px-8">
-      <div className="mb-5"><Link to="/profile" className="inline-flex min-h-11 items-center rounded-[var(--ik-radius-control)] px-2 font-semibold text-[var(--ik-ink-muted)] underline underline-offset-2 hover:bg-[var(--ik-mist)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">← Torna al profilo</Link></div>
+      <div className="mb-5"><Link to="/profile" className="ik-back-link -ml-2 inline-flex min-h-11 items-center gap-1.5 px-3 text-sm hover:bg-[var(--ik-mist)]">← Torna al profilo</Link></div>
       <PageSection
-        eyebrow="Condivisione familiare"
         title={houseState?.house?.name ?? 'La mia casa'}
         titleId="house-title"
         titleLevel="h1"
-        className="border-[var(--ik-sage)] shadow-sm sm:space-y-5"
+        className="ik-page-section--bare sm:space-y-5"
       >
         {message !== null && <p role="status" className="mt-5 rounded-xl border border-[var(--ik-border-strong)] bg-[var(--ik-sage)] p-3 font-semibold text-[var(--ik-ink)]">{message}</p>}
         {error !== null && <ErrorBanner message={error} />}
 
         {houseState === null ? (
           <form className="mt-7 grid gap-3" onSubmit={handleCreate}>
-            <h2 className="text-xl font-bold text-[var(--ik-ink)]">Crea una casa</h2>
-            <p className="text-[var(--ik-ink-muted)]">La Casa condividerà dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario. Usa un unico profilo alimentare e allergeni. I dati funzionali già salvati nel tuo account verranno trasferiti alla Casa quando la crei o ne entri a far parte, senza copie personali divergenti. I dati ospite presenti solo su questo dispositivo non vengono importati automaticamente: puoi scegliere l’importazione dal Profilo. L’identità, il consenso AI e le anteprime non salvate restano personali.</p>
+            <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Crea una casa</h2>
+            <p className="text-[var(--ik-ink-muted)]">Dispensa, spesa, piano e ricette condivisi con chi aggiungi.</p>
+            <details className="ik-house-details">
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[var(--ik-ink)]">Cosa viene condiviso</summary>
+              <p className="pb-2 text-sm leading-relaxed text-[var(--ik-ink-muted)]">La Casa condividerà dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario. Usa un unico profilo alimentare e allergeni. I dati funzionali già salvati nel tuo account verranno trasferiti alla Casa quando la crei o ne entri a far parte, senza copie personali divergenti. I dati ospite presenti solo su questo dispositivo non vengono importati automaticamente: puoi scegliere l’importazione dal Profilo. L’identità, il consenso AI e le anteprime non salvate restano personali.</p>
+            </details>
             <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
               Nome della casa
-              <input value={houseName} onChange={(event) => setHouseName(event.target.value)} maxLength={80} required className="ik-input min-h-11 border-2 bg-[var(--ik-surface)] px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]" />
+              <input value={houseName} onChange={(event) => setHouseName(event.target.value)} maxLength={80} required className="ik-input min-h-11 px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]" />
             </label>
-            <button type="submit" disabled={isLoading || csrfToken === null} className="ik-button-primary min-h-11 w-fit rounded-[var(--ik-radius-control)] px-4 py-2 font-bold text-[var(--ik-porcelain)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Crea casa</button>
+            <button type="submit" disabled={isLoading || csrfToken === null} className="ik-button-primary min-h-11 w-fit px-5 py-2 disabled:cursor-wait disabled:opacity-60">Crea casa</button>
           </form>
         ) : (
           <>
             <div className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-xl font-bold text-[var(--ik-ink)]">Membri</h2>
+                <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Membri</h2>
                 <span className="text-sm font-semibold text-[var(--ik-ink-muted)]">Il tuo ruolo: {roleLabel(isAdmin ? 'admin' : 'member')}</span>
               </div>
               <ul className="grid gap-3" aria-label="Membri della casa">
                 {houseState.members.map((member) => (
-                  <li key={member.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--ik-border)] bg-[var(--ik-mist)] p-3">
+                  <li key={member.userId} className="flex flex-wrap items-center justify-between gap-3 ik-list-row p-3">
                     <div>
                       <p className="font-bold text-[var(--ik-ink)]">{member.displayName ?? member.email}</p>
                       {member.displayName !== null && <p className="text-sm text-[var(--ik-ink-muted)]">{member.email}</p>}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[var(--ik-border)] px-2.5 py-1 text-xs font-bold text-[var(--ik-ink)]">{roleLabel(member.role)}</span>
+                      <span className="rounded-full bg-[var(--ik-mist)] px-2.5 py-1 text-xs font-semibold text-[var(--ik-ink)]">{roleLabel(member.role)}</span>
                       {isAdmin && member.userId !== user.id && (
                         <>
-                          <button type="button" onClick={() => void run(() => changeRole(member.userId, member.role === 'admin' ? 'member' : 'admin', csrfToken ?? ''), 'Ruolo aggiornato.')} className="min-h-10 rounded-lg border-2 border-[var(--ik-border)] bg-[var(--ik-surface)] px-3 text-sm font-bold text-[var(--ik-ink)] hover:bg-[var(--ik-mist)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">{member.role === 'admin' ? 'Declassa' : 'Promuovi'}</button>
-                          <button type="button" onClick={() => { if (window.confirm('Rimuovere questa persona dalla casa?')) void run(() => removeMember(member.userId, csrfToken ?? ''), 'Persona rimossa.'); }} className="min-h-10 rounded-lg border-2 border-[var(--ik-tomato)] px-3 text-sm font-bold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">Rimuovi</button>
+                          <button type="button" onClick={() => void run(() => changeRole(member.userId, member.role === 'admin' ? 'member' : 'admin', csrfToken ?? ''), 'Ruolo aggiornato.')} className="ik-button-secondary min-h-10 px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">{member.role === 'admin' ? 'Declassa' : 'Promuovi'}</button>
+                          <button type="button" onClick={() => { if (window.confirm('Rimuovere questa persona dalla casa?')) void run(() => removeMember(member.userId, csrfToken ?? ''), 'Persona rimossa.'); }} className="min-h-10 rounded-full border border-[var(--ik-tomato)] px-4 text-sm font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">Rimuovi</button>
                         </>
                       )}
                     </div>
@@ -154,24 +156,27 @@ export default function HousePage() {
 
             {isAdmin && (
               <form className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6" onSubmit={handleAddMember}>
-                <h2 className="text-xl font-bold text-[var(--ik-ink)]">Aggiungi persona</h2>
-                <p className="text-[var(--ik-ink-muted)]">Inserisci l’email di un account già registrato. La persona verrà informata esternamente.</p>
+                <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Aggiungi persona</h2>
+                <p className="text-sm text-[var(--ik-ink-muted)]">Serve l’email di un account già registrato.</p>
                 <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
                   Email della persona
-                  <input type="email" value={memberEmail} onChange={(event) => setMemberEmail(event.target.value)} required className="ik-input min-h-11 border-2 bg-[var(--ik-surface)] px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]" />
+                  <input type="email" value={memberEmail} onChange={(event) => setMemberEmail(event.target.value)} required className="ik-input min-h-11 px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]" />
                 </label>
-                <button type="submit" disabled={isLoading || csrfToken === null} className="ik-button-primary min-h-11 w-fit rounded-[var(--ik-radius-control)] px-4 py-2 font-bold text-[var(--ik-porcelain)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Aggiungi persona</button>
+                <button type="submit" disabled={isLoading || csrfToken === null} className="ik-button-primary min-h-11 w-fit px-5 py-2 disabled:cursor-wait disabled:opacity-60">Aggiungi persona</button>
               </form>
             )}
 
             <div className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6">
-              <h2 className="text-xl font-bold text-[var(--ik-ink)]">Dati della casa</h2>
-              <p className="text-[var(--ik-ink-muted)]">Dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario appartengono alla Casa. Un unico profilo alimentare e allergeni vale per tutti i membri, che possono creare, modificare ed eliminare questi contenuti, anche quelli di altre persone. L’identità e il consenso AI restano personali; le anteprime non salvate non vengono condivise.</p>
-              <button type="button" disabled={isLoading || csrfToken === null} onClick={() => void run(() => importPersonalData(csrfToken ?? ''), 'Importazione dati funzionali completata.')} className="min-h-11 w-fit rounded-[var(--ik-radius-control)] border-2 border-[var(--ik-yolk)] bg-[var(--ik-yolk-soft)] px-4 py-2 font-bold text-[var(--ik-warn-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Riprova importazione dati funzionali</button>
+              <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Dati della casa</h2>
+              <details className="ik-house-details">
+                <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[var(--ik-ink)]">Cosa viene condiviso</summary>
+                <p className="pb-2 text-sm leading-relaxed text-[var(--ik-ink-muted)]">Dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario appartengono alla Casa. Un unico profilo alimentare e allergeni vale per tutti i membri, che possono creare, modificare ed eliminare questi contenuti, anche quelli di altre persone. L’identità e il consenso AI restano personali; le anteprime non salvate non vengono condivise.</p>
+              </details>
+              <button type="button" disabled={isLoading || csrfToken === null} onClick={() => void run(() => importPersonalData(csrfToken ?? ''), 'Importazione dati funzionali completata.')} className="ik-button-secondary min-h-11 w-fit px-5 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Riprova importazione dati funzionali</button>
             </div>
 
             <div className="mt-7 border-t border-[var(--ik-border)] pt-6">
-              <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm('Lasciare la casa?')) void run(() => leave(csrfToken ?? ''), 'Hai lasciato la casa.'); }} className="min-h-11 rounded-[var(--ik-radius-control)] border-2 border-[var(--ik-tomato)] px-4 py-2 font-bold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Lascia la casa</button>
+              <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm('Lasciare la casa?')) void run(() => leave(csrfToken ?? ''), 'Hai lasciato la casa.'); }} className="min-h-11 rounded-full border border-[var(--ik-tomato)] px-5 py-2 font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Lascia la casa</button>
             </div>
           </>
         )}

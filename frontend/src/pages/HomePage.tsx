@@ -493,10 +493,9 @@ export default function HomePage() {
 
   return (
     <main id="main-content" className="ik-page ik-kitchen-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pt-8 lg:px-8">
-      <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
-        <p className="ik-eyebrow text-sm font-bold text-[var(--ik-basil-dark)]">Cucina · {activeScope.startsWith('house:') ? 'Casa' : activeScope === 'guest' ? 'dati locali' : 'personale'}</p>
-        <h1 className="mt-1 text-[1.8rem] font-bold leading-[1.04] text-[var(--ik-ink)] sm:text-[2.4rem]">Cucina viva</h1>
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">Aggiungi quello che hai, poi scegli cosa cucinare. La ricerca parte solo quando la avvii.</p>
+      <header className="ik-page-intro mb-5 max-w-2xl sm:mb-6">
+        <h1>Cucina viva</h1>
+        <p className="mt-3 max-w-xl text-base text-[var(--ik-ink-muted)]">Dimmi cosa hai, ti dico cosa cucinare.</p>
       </header>
 
       {persistenceIssue !== undefined && (
@@ -516,36 +515,35 @@ export default function HomePage() {
             {!pantryConflict && !malformedPantryBackup && <> {' '}Puoi riprovare quando vuoi.</>}
           </p>
           {hasRecoverablePantryConflict ? (
-            <Link to="/pantry" className="inline-flex min-h-10 items-center rounded-xl border-2 border-[var(--ik-basil)] px-3 py-1.5 font-bold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)]">Scegli una copia della dispensa</Link>
+            <Link to="/pantry" className="inline-flex min-h-10 items-center rounded-full border border-[var(--ik-basil)] px-3 py-1.5 font-semibold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)]">Scegli una copia della dispensa</Link>
           ) : !pantryConflict && !malformedPantryBackup ? (
-            <button type="button" onClick={() => void retryPersistence(persistenceIssue.domain)} className="min-h-10 rounded-xl border-2 border-[var(--ik-basil)] px-3 py-1.5 font-bold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)]">Riprova</button>
+            <button type="button" onClick={() => void retryPersistence(persistenceIssue.domain)} className="min-h-10 rounded-full border border-[var(--ik-basil)] px-3 py-1.5 font-semibold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)]">Riprova</button>
           ) : null}
         </div>
       )}
 
       <div className="ik-kitchen-layout mt-4">
-        <section aria-labelledby="pantry-summary-title" className="ik-pantry-workbench ik-surface space-y-4 rounded-3xl border-2 p-4 sm:p-5">
+        <section aria-labelledby="pantry-summary-title" className="ik-pantry-workbench ik-surface space-y-4 rounded-[var(--ik-radius-panel)] p-5">
           <div>
-            <p className="text-sm font-bold text-[var(--ik-basil-dark)]">Banco ingredienti</p>
-            <h2 id="pantry-summary-title" className="mt-1 text-2xl font-bold text-[var(--ik-ink)]">{hasPantryItems ? 'Quello che hai' : 'Partiamo da cosa hai'}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
-              {hasPantryItems
-                ? `${pantryItems.length} ${pantryItems.length === 1 ? 'ingrediente' : 'ingredienti'} · ambito ${activeScope.startsWith('house:') ? 'Casa' : activeScope === 'guest' ? 'locale' : 'personale'}`
-                : 'Aggiungi ingredienti qui: la dispensa si aggiorna senza cambiare pagina.'}
-            </p>
+            <h2 id="pantry-summary-title" className="text-2xl font-semibold text-[var(--ik-ink)]">{hasPantryItems ? 'Quello che hai' : 'Partiamo da cosa hai'}</h2>
+            {hasPantryItems && (
+              <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">
+                {`${pantryItems.length} ${pantryItems.length === 1 ? 'ingrediente' : 'ingredienti'}${activeScope.startsWith('house:') ? ' · Casa' : ''}`}
+              </p>
+            )}
           </div>
           {pantryItems.length > 0 ? (
             <ul aria-label="Ingredienti disponibili" className="ik-home-pantry-items flex flex-wrap gap-2">
               {pantryItems.map((item) => <IngredientChip key={item.id} item={item} onRemove={removeIngredient} />)}
             </ul>
           ) : (
-            <p role="status" className="rounded-2xl border border-dashed border-[var(--ik-sage)] bg-[var(--ik-mist)] px-4 py-3 text-sm font-medium text-[var(--ik-basil-dark)]">Nessun ingrediente ancora aggiunto.</p>
+            <p role="status" className="ik-empty px-4 py-3 text-sm text-[var(--ik-ink-muted)]">Nessun ingrediente ancora aggiunto.</p>
           )}
           <button
             ref={addDialogTriggerRef}
             type="button"
             onClick={openQuickAdd}
-            className="ik-button-primary inline-flex min-h-12 w-full items-center justify-center rounded-xl px-4 py-3 text-base font-bold sm:w-auto"
+            className="ik-button-primary inline-flex min-h-12 w-full items-center justify-center px-6 py-3 text-base sm:w-auto"
           >Aggiungi ingredienti</button>
           {user !== null && user.emailVerifiedAt.trim().length > 0 && csrfToken !== null && (
             <button
@@ -553,20 +551,19 @@ export default function HomePage() {
               type="button"
               onClick={generateFromPantry}
               disabled={isGenerating || pantryItems.length === 0}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl px-4 py-3 text-base font-bold sm:w-auto border-2 border-[var(--ik-border)] bg-[var(--ik-surface)] text-[var(--ik-ink)] hover:bg-[var(--ik-mist)] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="ik-button-secondary inline-flex min-h-12 w-full items-center justify-center px-6 py-3 text-base sm:w-auto disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isGenerating ? 'Generazione in corso…' : 'Genera ricetta da dispensa'}
             </button>
           )}
           {noneAvailable !== null && (
-            <div role="status" className="w-full rounded-xl border border-[var(--ik-border)] bg-[var(--ik-mist)] px-4 py-3 text-sm text-[var(--ik-ink-muted)]">
+            <div role="status" className="w-full rounded-[var(--ik-radius-control)] bg-[var(--ik-mist)] px-4 py-3 text-sm text-[var(--ik-ink-muted)]">
               {noneAvailable.message}
               {noneAvailable.ingredientReview !== undefined && <IngredientReviewSummary review={noneAvailable.ingredientReview} />}
             </div>
           )}
-          <Link to="/pantry" className="inline-flex min-h-11 items-center rounded-xl px-3 py-2 font-bold text-[var(--ik-basil-dark)] underline decoration-[var(--ik-border-strong)] underline-offset-4 hover:bg-[var(--ik-mist)]">Apri tutta la dispensa</Link>
+          <Link to="/pantry" className="-ml-3 inline-flex min-h-11 items-center rounded-full px-3 py-2 font-semibold text-[var(--ik-ink)] underline decoration-[var(--ik-border-strong)] underline-offset-4 hover:bg-[var(--ik-mist)]">Apri tutta la dispensa</Link>
           <SuggestionControls allowOneMissing={allowOneMissing} disabled={!hasPantryItems} onAllowOneMissingChange={setAllowOneMissing} onSearch={() => search()} />
-          {!hasPantryItems && <p className="text-sm text-[var(--ik-ink-muted)]">La ricerca è manuale e locale: nessuna chiamata parte aprendo la Home.</p>}
         </section>
 
         <section aria-label="Risultati delle ricette" className="ik-kitchen-results min-w-0">
@@ -574,11 +571,10 @@ export default function HomePage() {
             {hasSearched && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 id="results-title" ref={resultsTitleRef} tabIndex={-1} className="text-3xl font-bold text-[var(--ik-ink)]">Ricette per te</h2>
-                  <p className="mt-1 text-[var(--ik-ink-muted)]">Scelte usando quello che hai indicato nella dispensa.</p>
+                  <h2 id="results-title" ref={resultsTitleRef} tabIndex={-1} className="ik-display-md text-[var(--ik-ink)]">Ricette per te</h2>
                 </div>
                 {suggestions.length > 0 && (
-                  <button type="button" onClick={refreshSuggestions} className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[var(--ik-border)] bg-[var(--ik-surface)] px-4 py-2 font-semibold text-[var(--ik-ink)] hover:border-[var(--ik-basil-dark)]">
+                  <button type="button" onClick={refreshSuggestions} className="ik-button-secondary inline-flex min-h-11 items-center gap-2 px-5 py-2">
                     <RefreshCw size={17} aria-hidden="true" />
                     Altre idee
                   </button>
@@ -588,11 +584,10 @@ export default function HomePage() {
             {suggestions.length > 0 && (
               <div className="space-y-7">
                 {readySuggestions.length > 0 && (
-                  <section aria-labelledby="ready-recipes-title" className="ik-results-group ik-results-group--ready rounded-3xl border-2 border-[var(--ik-sage)] bg-[var(--ik-mist)] p-4 sm:p-5">
+                  <section aria-labelledby="ready-recipes-title" className="ik-results-group ik-results-group--ready rounded-[var(--ik-radius-panel)] bg-[var(--ik-sage)] p-4 sm:p-5">
                     <div className="mb-4 max-w-2xl">
-                      <p className="text-sm font-bold text-[var(--ik-basil-dark)]">Senza spesa</p>
-                      <h3 id="ready-recipes-title" className="mt-1 text-2xl font-bold text-[var(--ik-ink)]">Pronte da cucinare</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)] sm:text-base">Hai tutti gli ingredienti necessari; controlla le quantità indicate nella ricetta.</p>
+                      <h3 id="ready-recipes-title" className="text-xl font-semibold text-[var(--ik-ink)]">Pronte da cucinare</h3>
+                      <p className="mt-0.5 text-sm text-[var(--ik-ink-muted)]">Hai già tutto. Controlla le quantità.</p>
                     </div>
                     <div className="grid gap-4 lg:grid-cols-2">
                       {readySuggestions.map((suggestion) => <LocalRecipeCard key={suggestion.recipe.id} suggestion={suggestion} />)}
@@ -600,11 +595,10 @@ export default function HomePage() {
                   </section>
                 )}
                 {onePurchaseSuggestions.length > 0 && (
-                  <section aria-labelledby="one-purchase-recipes-title" className="ik-results-group ik-results-group--one-purchase rounded-3xl border-2 border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-4 sm:p-5">
+                  <section aria-labelledby="one-purchase-recipes-title" className="ik-results-group ik-results-group--one-purchase rounded-[var(--ik-radius-panel)] bg-[var(--ik-yolk-soft)] p-4 sm:p-5">
                     <div className="mb-4 max-w-2xl">
-                      <p className="text-sm font-bold text-[var(--ik-warn-ink)]">Un piccolo acquisto</p>
-                      <h3 id="one-purchase-recipes-title" className="mt-1 text-2xl font-bold text-[var(--ik-ink)]">Con un solo acquisto</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)] sm:text-base">Manca un solo ingrediente: aggiungilo alla lista e la ricetta è pronta.</p>
+                      <h3 id="one-purchase-recipes-title" className="text-xl font-semibold text-[var(--ik-ink)]">Con un solo acquisto</h3>
+                      <p className="mt-0.5 text-sm text-[var(--ik-ink-muted)]">Manca un ingrediente: mettilo in lista.</p>
                     </div>
                     <div className="grid gap-3 xl:grid-cols-2">
                       {onePurchaseSuggestions.map((suggestion) => (
@@ -621,14 +615,14 @@ export default function HomePage() {
               </div>
             )}
             {hasSearched && suggestions.length === 0 && (
-              <div className="rounded-[var(--ik-radius-feature)] border-2 border-[var(--ik-border)] bg-[var(--ik-surface)] p-6">
-                <h3 className="text-xl font-bold text-[var(--ik-ink)]">Nessuna ricetta pronta con questi ingredienti</h3>
+              <div className="ik-empty rounded-[var(--ik-radius-panel)] p-6">
+                <h3 className="text-xl font-semibold text-[var(--ik-ink)]">Nessuna ricetta pronta con questi ingredienti</h3>
                 {!allowOneMissing ? (
-                  <button type="button" onClick={tryExtended} className="mt-4 min-h-11 rounded-xl bg-[var(--ik-basil-dark)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil)]">Prova con 1 ingrediente in più</button>
+                  <button type="button" onClick={tryExtended} className="ik-button-primary mt-4 min-h-11 px-5 py-2">Prova con 1 ingrediente in più</button>
                 ) : (
                   <div className="mt-3">
-                    <p className="text-[var(--ik-ink-muted)]">Puoi aggiungere altri ingredienti nella sezione Dispensa.</p>
-                    <Link to="/pantry" className="mt-3 inline-flex min-h-11 items-center rounded-xl border-2 border-[var(--ik-border)] px-4 py-2 font-bold text-[var(--ik-ink)] hover:border-[var(--ik-basil-dark)]">Gestisci la dispensa</Link>
+                    <p className="text-[var(--ik-ink-muted)]">Aggiungi altri ingredienti in Dispensa.</p>
+                    <Link to="/pantry" className="ik-button-secondary mt-3 inline-flex min-h-11 items-center px-5 py-2">Gestisci la dispensa</Link>
                   </div>
                 )}
               </div>

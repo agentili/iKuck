@@ -332,7 +332,7 @@ export default function PantryPage() {
     </>
   ) : (
     <>
-      <EmptyState text="La tua dispensa è ancora vuota. Inserisci un ingrediente per iniziare." />
+      <EmptyState text="Ancora nessun ingrediente." />
       <span
         aria-disabled="true"
         className="ik-button-primary pointer-events-none inline-flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-1 px-4 py-1 text-center text-base font-bold leading-tight opacity-45 sm:w-auto sm:flex-row sm:gap-2 sm:py-3"
@@ -347,10 +347,8 @@ export default function PantryPage() {
     <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pt-8 lg:px-8">
       <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
 
-        <h1 className="text-[1.5rem] font-bold leading-tight text-[var(--ik-ink)] sm:text-[1.8rem]">La tua dispensa</h1>
-        <p className="mt-2 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">
-          {'Aggiungi quello che hai in casa. Puoi consultare l’inventario quando vuoi.'}
-        </p>
+        <h1>La tua dispensa</h1>
+        <p className="mt-3 text-base text-[var(--ik-ink-muted)]">Quello che hai in casa.</p>
       </header>
 
       {persistenceIssue !== undefined && (
@@ -401,13 +399,13 @@ export default function PantryPage() {
                   type="button"
                   onClick={() => void handlePantryConflictRecovery()}
                   disabled={!selectedConflictCopyId}
-                  className="min-h-11 rounded-xl border-2 px-4 py-2 font-bold disabled:cursor-not-allowed disabled:opacity-50 border-[var(--ik-tomato)] bg-[var(--ik-surface)] text-[var(--ik-ink)] enabled:hover:bg-[var(--ik-sage)]"
+                  className="min-h-11 rounded-full border px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-50 border-[var(--ik-tomato)] bg-[var(--ik-surface)] text-[var(--ik-ink)] enabled:hover:bg-[var(--ik-sage)]"
                 >
                   Usa questa copia
                 </button>
               </div>
             ) : !pantryConflict ? (
-              <button type="button" onClick={() => void retryPersistence(persistenceIssue.domain)} className="min-h-11 rounded-xl border-2 border-[var(--ik-tomato)] bg-[var(--ik-surface)] px-3 py-1.5 font-bold text-[var(--ik-ink)] hover:bg-[var(--ik-sage)]">Riprova</button>
+              <button type="button" onClick={() => void retryPersistence(persistenceIssue.domain)} className="min-h-11 rounded-full border border-[var(--ik-tomato)] bg-[var(--ik-surface)] px-3 py-1.5 font-semibold text-[var(--ik-ink)] hover:bg-[var(--ik-sage)]">Riprova</button>
             ) : null}
           </div>
         </div>
@@ -416,16 +414,12 @@ export default function PantryPage() {
       <PageSection
         title="Aggiungi ingredienti"
         titleId="pantry-items-title"
-        description="Scrivi un ingrediente o più nomi separati da virgole."
         className="max-w-3xl bg-[var(--ik-sage)] sm:space-y-5"
       >
         <div className="min-w-0">
           <div className="ik-kitchen-column min-w-0">
             <IngredientInput onAdd={handleAdd} />
           </div>
-          {pantryItems.length === 0 && (
-            <p className="mt-3 text-sm text-[var(--ik-ink-muted)]">La tua dispensa è ancora vuota. Inserisci un ingrediente per iniziare.</p>
-          )}
         </div>
       </PageSection>
 
@@ -434,7 +428,7 @@ export default function PantryPage() {
       {house !== null && <CandidatesInbox houseId={house.id} hideWhenEmpty />}
 
       {!pantryConflict && archivedConflicts.length > 0 && (
-        <details className="ik-disclosure mt-4 rounded-3xl border-2 border-amber-200 bg-amber-50/60 p-4 sm:p-5">
+        <details className="ik-disclosure mt-4 rounded-[var(--ik-radius-panel)] border border-amber-200 bg-amber-50/60 p-4 sm:p-5">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
             <span className="font-bold text-gray-950">Copie archiviate della dispensa</span>
             <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-amber-950">
@@ -474,7 +468,7 @@ export default function PantryPage() {
                   type="button"
                   onClick={() => void handleArchivedPantryRecovery(entry.id)}
                   disabled={selectedArchivedCopy?.scope !== activeScope || selectedArchivedCopy.archiveId !== entry.id}
-                  className="min-h-11 rounded-xl border-2 border-amber-800 bg-white px-4 py-2 font-bold text-amber-950 enabled:hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:w-fit"
+                  className="min-h-11 rounded-full border border-amber-800 bg-white px-4 py-2 font-semibold text-amber-950 enabled:hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:w-fit"
                 >
                   Ripristina copia archiviata
                 </button>
@@ -485,10 +479,9 @@ export default function PantryPage() {
         </details>
       )}
 
-      <details className="ik-disclosure ik-disclosure--ideas mt-7 rounded-3xl border-2 border-emerald-100 bg-emerald-50/50 p-4 sm:p-5">
+      <details className="ik-disclosure ik-disclosure--ideas mt-7 rounded-[var(--ik-radius-panel)] border border-emerald-100 bg-emerald-50/50 p-4 sm:p-5">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 flex-wrap">
-          <span className="font-bold text-gray-950">Idee per ampliare la dispensa</span>
-          <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-emerald-900 whitespace-nowrap">Facoltativo</span>
+          <span className="whitespace-nowrap font-semibold text-[var(--ik-ink)]">Idee da aggiungere</span>
         </summary>
         <div className="border-t border-emerald-100 pt-4">
           <IngredientSuggestions
@@ -501,13 +494,11 @@ export default function PantryPage() {
         </div>
       </details>
 
-      <details className="ik-disclosure mt-4 rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-5">
+      <details className="ik-disclosure mt-4 rounded-[var(--ik-radius-panel)] border border-gray-200 bg-white p-4 sm:p-5">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
-          <span className="font-bold text-gray-950">Personalizza la dispensa</span>
-          <span className="text-sm font-medium text-gray-600">Filtri, lotti e ingredienti di base</span>
+          <span className="font-semibold text-[var(--ik-ink)]">Preferenze e scadenze</span>
         </summary>
         <div className="mt-4 space-y-5 border-t border-gray-200 pt-4">
-          <p className="max-w-2xl text-sm leading-relaxed text-gray-600">Imposta solo ciò che serve alla tua cucina: queste opzioni affinano le proposte senza rallentare la ricerca.</p>
           <DietFiltersPanel profile={dietProfile} onChange={setDietProfile} onReset={resetDietProfile} />
           {pantryItems.length > 0 && (
             <PantryLotsPanel ingredients={pantryItems} lots={pantryLots} onAddLot={addPantryLot} onRemoveLot={removePantryLot} onRestoreLot={restorePantryLot} onUpdateLot={updatePantryLot} />

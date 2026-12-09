@@ -70,16 +70,16 @@ function GenerationControl({ recipeId, disabled = false }: Props) {
   };
 
   return (
-    <div className="my-3 grid gap-3 rounded-xl bg-[var(--ik-mist)] p-3 text-[var(--ik-ink)]">
-      {recipeId === undefined && <p className="text-sm">Crea le immagini mancanti del catalogo e delle tue ricette salvate online, anche nella Casa. Le immagini già pronte vengono conservate.</p>}
+    <div className="my-3 grid gap-3 rounded-[var(--ik-radius-control)] bg-[var(--ik-mist)] p-4 text-[var(--ik-ink)]">
+      {recipeId === undefined && <p className="text-sm">Crea le immagini che mancano. Quelle già pronte restano.</p>}
       <button type="button" disabled={!verified || busy || disabled} onClick={() => void generate()}
-        className="ik-button-secondary min-h-12 px-4 py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:opacity-60">
+        className="ik-button-secondary min-h-12 px-5 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:opacity-60">
         {busy ? 'Avvio in corso…' : recipeId === undefined ? 'Genera tutte le immagini' : 'Genera immagine'}
       </button>
-      {!verified && <p className="text-sm">Accedi con un account verificato per creare le immagini.</p>}
+      {!verified && <p className="text-sm text-[var(--ik-ink-muted)]">Serve un account verificato.</p>}
       {consent !== null && <div className="grid gap-3">
         <p className="text-sm">Per creare le immagini, il titolo del piatto viene inviato a Wikimedia Commons; titolo, ingredienti e foto candidate vengono inviati a {consent.selectedImageProvider === 'gemini' ? 'Google Gemini' : 'OpenAI'} per cercare, valutare o generare immagini illustrative. Puoi concedere o revocare questo consenso nel Profilo.</p>
-        <a href="/profile#ai-consent-settings" className="inline-flex min-h-11 w-fit items-center rounded-xl px-2 py-2 font-bold text-[var(--ik-basil-dark)] underline underline-offset-2">Gestisci il consenso immagini nel Profilo</a>
+        <a href="/profile#ai-consent-settings" className="inline-flex min-h-11 w-fit items-center rounded-full px-2 py-2 font-semibold text-[var(--ik-ink)] underline underline-offset-2">Gestisci il consenso immagini nel Profilo</a>
       </div>}
       {message !== null && <p role="status" className="text-sm">{message}</p>}
       {error !== null && <p role="alert" className="text-sm text-[var(--ik-tomato)]">{error}</p>}

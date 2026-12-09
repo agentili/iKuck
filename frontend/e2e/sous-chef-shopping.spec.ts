@@ -118,7 +118,7 @@ for (const { width, theme } of [
     await page.keyboard.press('Enter');
     await expect.poll(async () => (await storedShopping(page)).find((item) => item.id === saved?.id)).toEqual(saved);
     await page.getByRole('button', { name: 'Bring!', exact: true }).click();
-    await expect(page.getByText(/Per collegare Bring! accedi a un account iKuck verificato/)).toBeVisible();
+    await expect(page.getByText(/Serve un account iKuck verificato/)).toBeVisible();
     await expect(page.getByLabel('Email Bring!')).toHaveCount(0);
     await expectReachable(page, 'main [aria-label="Origine della lista"] button[aria-pressed="false"]');
     await page.getByRole('button', { name: 'iKuck', exact: true }).click();

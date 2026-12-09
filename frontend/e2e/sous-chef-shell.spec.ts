@@ -593,7 +593,12 @@ test.describe('T02 · shell cinque voci', () => {
         ]);
         expect(searchBounds).not.toBeNull();
         expect(navigationBounds).not.toBeNull();
-        expect(searchBounds!.y + searchBounds!.height).toBeLessThanOrEqual(navigationBounds!.y - 8);
+        if (viewport.width >= 1024) {
+          // From 1024px the navigation is a left rail: content must sit to its right.
+          expect(searchBounds!.x).toBeGreaterThanOrEqual(navigationBounds!.x + navigationBounds!.width + 8);
+        } else {
+          expect(searchBounds!.y + searchBounds!.height).toBeLessThanOrEqual(navigationBounds!.y - 8);
+        }
         const overflow = await horizontalOverflow(page);
         expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1);
       }

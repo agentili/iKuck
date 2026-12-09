@@ -320,6 +320,15 @@ async function loadSharedPlan(input: {
   return view;
 }
 
+// Compact day marker for the plan rows: "9" + "mer".
+const planDayParts = (date: string): { day: string; weekday: string } => {
+  const [year, month, day] = date.split('-').map(Number);
+  const weekday = new Intl.DateTimeFormat('it-IT', { weekday: 'short', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(year, month - 1, day)))
+    .replace('.', '');
+  return { day: String(day), weekday };
+};
+
 export default function PlanPage() {
   const [searchParams] = useSearchParams();
   const week = parsePlanWeek(searchParams.get('week'));
@@ -771,9 +780,9 @@ export default function PlanPage() {
 
   if (week !== null && user === null) return (
     <main id="main-content" className="ik-page mx-auto max-w-3xl p-5">
-      <h1 className="text-[1.5rem] font-bold tracking-tight text-[var(--ik-ink)]">Piano settimanale</h1>
-      <p className="mt-3">Accedi per creare o completare il piano della settimana dal {formatCivilDateLong(week)}.</p>
-      <Link className="inline-flex min-h-11 items-center font-bold underline" to={`/profile?returnTo=${encodeURIComponent(`/plan?week=${week}`)}`}>Accedi e apri il piano</Link>
+      <h1>Piano settimanale</h1>
+      <p className="mt-3 text-[var(--ik-ink-muted)]">Accedi per pianificare la settimana dal {formatCivilDateLong(week)}.</p>
+      <Link className="ik-button-primary mt-5 min-h-11 px-5" to={`/profile?returnTo=${encodeURIComponent(`/plan?week=${week}`)}`}>Accedi e apri il piano</Link>
 
     </main>
   );
@@ -781,12 +790,12 @@ export default function PlanPage() {
   return (
     <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-3xl px-4 pb-8 pt-5 text-[var(--ik-ink)] sm:px-6 sm:pt-8 lg:px-8">
       <header className="ik-page-intro mb-5 max-w-2xl sm:mb-7">
-        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-[var(--ik-ink)]">Piano settimanale</h1>
-        <p className="mt-1.5 max-w-xl text-base leading-relaxed text-[var(--ik-ink-muted)]">{week ? `Organizza la settimana dal ${formatCivilDateLong(week)}.` : 'Organizza i prossimi sette giorni e cambia le ricette quando vuoi.'}</p>
+        <h1>Piano settimanale</h1>
+        {week && <p className="mt-3 text-base text-[var(--ik-ink-muted)]">Dal {formatCivilDateLong(week)}</p>}
         {searchParams.has('week') && week === null && <p role="status">Settimana non valida: sono mostrati i prossimi sette giorni.</p>}
-        <nav aria-label="Periodo del piano" className="mt-4 inline-flex rounded-[var(--ik-radius-control)] bg-[var(--ik-mist)] p-1">
-          <Link to="/plan" aria-current={week === null ? 'page' : undefined} className={`inline-flex min-h-10 items-center rounded-[8px] px-3.5 text-sm font-semibold transition-colors ${week === null ? 'bg-[var(--ik-surface)] text-[var(--ik-ink)] shadow-sm' : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}>Prossimi sette giorni</Link>
-          <Link to={`/plan?week=${getNextWeekMonday(new Date(), APP_TIME_ZONE)}`} aria-current={week !== null ? 'page' : undefined} className={`inline-flex min-h-10 items-center rounded-[8px] px-3.5 text-sm font-semibold transition-colors ${week !== null ? 'bg-[var(--ik-surface)] text-[var(--ik-ink)] shadow-sm' : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}>Prossima settimana</Link>
+        <nav aria-label="Periodo del piano" className="ik-segmented mt-5">
+          <Link to="/plan" aria-current={week === null ? 'page' : undefined} className={`ik-segmented-option inline-flex items-center ${week === null ? 'bg-[var(--ik-ink)] text-[var(--ik-porcelain)]' : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}>Prossimi sette giorni</Link>
+          <Link to={`/plan?week=${getNextWeekMonday(new Date(), APP_TIME_ZONE)}`} aria-current={week !== null ? 'page' : undefined} className={`ik-segmented-option inline-flex items-center ${week !== null ? 'bg-[var(--ik-ink)] text-[var(--ik-porcelain)]' : 'text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}>Prossima settimana</Link>
         </nav>
       </header>
 
@@ -798,22 +807,24 @@ export default function PlanPage() {
       {currentView.status === 'blocked' && <p role="status" className="rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] px-4 py-4 text-[var(--ik-ink-muted)]">Il piano condiviso non è disponibile.</p>}
 
       {currentView.status === 'ready' && (
-        <ol aria-label={week ? "Pasti della settimana" : "Pasti da domani"} className="grid gap-3">
+        <ol aria-label={week ? "Pasti della settimana" : "Pasti da domani"} className="grid gap-2">
           {rows.map(({ date, label, state, pending }) => {
             const recipe = state?.recipeId === null || state === null ? undefined : libraryRecipes.find((candidate) => candidate.id === state.recipeId);
             const rowPending = pending || currentView.mode === 'offline' && state !== null && currentView.overlays[date] !== undefined;
             return (
-              <li key={date} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-3 sm:gap-x-4 sm:gap-y-1.5 sm:p-4" data-date={date}>
-                <div className="col-span-2 flex flex-wrap items-center justify-between gap-2">
-                  <time dateTime={date} className="text-sm font-semibold capitalize text-[var(--ik-ink-muted)]">{label}</time>
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <li key={date} className="ik-plan-row" data-date={date}>
+                <div className="ik-plan-day" aria-hidden="true">
+                  <span className="ik-plan-day-num">{planDayParts(date).day}</span>
+                  <span className="ik-plan-day-name">{planDayParts(date).weekday}</span>
+                </div>
+                <div className="min-w-0">
+                  <time dateTime={date} className="sr-only">{label}</time>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold empty:hidden">
                     {state?.kind === 'manual' && <span className="rounded-full bg-[var(--ik-sage)] px-2.5 py-1 text-[var(--ik-basil-dark)]">Scelta manuale</span>}
                     {state?.kind === 'deleted' && <span className="rounded-full bg-[var(--ik-yolk-soft)] px-2.5 py-1 text-[var(--ik-warn-ink)]">Pasto rimosso</span>}
                     {rowPending && <span className="rounded-full bg-[var(--ik-yolk-soft)] px-2.5 py-1 text-[var(--ik-warn-ink)]">In attesa di conferma · non condivisa</span>}
                   </div>
-                </div>
-                <div className="min-w-0">
-                  <div className="flex min-w-0 items-start gap-2.5">
+                  <div className="flex min-w-0 items-start gap-2">
                     {state?.kind === 'automatic' && (
                       <span
                         role="img"
@@ -825,17 +836,17 @@ export default function PlanPage() {
                       </span>
                     )}
                     <div className="min-w-0 break-words">
-                      {recipe !== undefined ? <p className="text-lg font-bold leading-snug text-[var(--ik-ink)]">{recipe.title}</p>
+                      {recipe !== undefined ? <p className="text-[1.0625rem] font-semibold leading-snug text-[var(--ik-ink)]">{recipe.title}</p>
                         : state?.kind === 'deleted' ? <p className="font-semibold text-[var(--ik-ink)]">Pasto rimosso</p>
                           : state !== null ? <p className="font-semibold text-[var(--ik-ink)]">Ricetta non più disponibile nel catalogo</p>
-                            : <p className="text-[var(--ik-ink-muted)]">Nessuna ricetta compatibile al momento</p>}
+                            : <p className="text-[var(--ik-ink-muted)]">Nessuna ricetta adatta</p>}
                     </div>
                   </div>
                 </div>
                 {currentView.canEdit && (
                   <button
                     type="button"
-                    className="inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-xl text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)] disabled:opacity-60"
+                    className="ik-icon-button justify-self-end disabled:opacity-60"
                     aria-label={`Cambia ricetta per ${label}`}
                     title={busyDate === date ? 'Salvataggio…' : 'Cambia ricetta'}
                     aria-busy={busyDate === date}
@@ -854,17 +865,17 @@ export default function PlanPage() {
                 )}
 
                 {currentView.status === 'ready' && missingIngredients.length > 0 && (
-                  <section aria-label="Ingredienti mancanti per il piano" className="mt-5 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-5">
+                  <section aria-label="Ingredienti mancanti per il piano" className="mt-8 rounded-[var(--ik-radius-panel)] bg-[var(--ik-surface)] p-4 sm:p-6">
                     <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <h2 className="text-xl font-bold text-[var(--ik-ink)]">Ingredienti mancanti per il piano</h2>
+                        <h2 className="ik-display-md">Da comprare</h2>
                         <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">{missingIngredients.length} ingredienti non presenti in dispensa</p>
                       </div>
                       <button
                         type="button"
                         onClick={addMissingToShoppingList}
                         disabled={missingIngredients.length === 0 || !pantryHasHydrated || !shoppingHasHydrated}
-                        className="ik-button-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 font-bold disabled:opacity-60"
+                        className="ik-button-primary inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2 disabled:opacity-60"
                       >
                         <Plus size={18} aria-hidden="true" /> Aggiungi alla lista
                       </button>
@@ -874,7 +885,7 @@ export default function PlanPage() {
                         <li key={`${ingredient.ingredientId}-${index}`} className="flex min-h-12 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-2.5">
                           <span className={`ik-mark${ingredient.alreadyListed ? '' : ' ik-mark--missing'}`} aria-hidden="true" />
                           <p className="font-semibold text-[var(--ik-ink)]">{ingredient.label}</p>
-                          <p className="text-sm text-[var(--ik-ink-muted)]">Per: {ingredient.recipeTitle}</p>
+                          <p className="text-sm text-[var(--ik-ink-muted)]">Per {ingredient.recipeTitle}</p>
                           {ingredient.alreadyListed && <p className="ml-auto text-sm font-semibold text-[var(--ik-basil-dark)]">Già nella lista</p>}
                         </li>
                       ))}
@@ -891,7 +902,7 @@ export default function PlanPage() {
             return (
               <div key={conflict.id} className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--ik-radius-control)] border border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-3 text-sm text-[var(--ik-ink)]">
                 <p>{recipe?.title ?? 'Una scelta precedente'} non è stata condivisa; resta conservata su questo dispositivo.</p>
-                {recipe !== undefined && currentView.canEdit && <button type="button" disabled={!scopeWritable} className="min-h-11 rounded-xl border-2 border-[var(--ik-basil)] bg-[var(--ik-surface)] px-3 py-2 font-bold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)] disabled:opacity-60" onClick={() => void retryConflict(conflict.id)}>Riproporre la scelta</button>}
+                {recipe !== undefined && currentView.canEdit && <button type="button" disabled={!scopeWritable} className="min-h-11 rounded-full border border-[var(--ik-basil)] bg-[var(--ik-surface)] px-3 py-2 font-semibold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)] disabled:opacity-60" onClick={() => void retryConflict(conflict.id)}>Riproporre la scelta</button>}
               </div>
             );
           })}
@@ -925,7 +936,7 @@ export default function PlanPage() {
                     <button
                       type="button"
                       disabled={!scopeWritable}
-                      className="min-h-11 min-w-28 rounded-xl border-2 border-[var(--ik-basil)] px-3 py-2 font-bold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)] disabled:opacity-60"
+                      className="min-h-11 min-w-28 rounded-full border border-[var(--ik-basil)] px-3 py-2 font-semibold text-[var(--ik-basil-dark)] hover:bg-[var(--ik-sage)] disabled:opacity-60"
                       onClick={() => void resolveRecoveryConflict(conflict.id, recipeId, conflict.originalCommand, conflict.sourceRevision, conflict.targetRevisionAtStaging)}
                     >
                       Risolvi

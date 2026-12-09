@@ -132,7 +132,7 @@ function ShoppingItemEditor({ item, onUpdate, onSaved, onCancel }: { item: Shopp
       <div className="grid min-w-0 gap-2 sm:col-span-2 sm:flex sm:flex-wrap">
         <button
           type="submit"
-          className="min-h-11 rounded-[var(--ik-radius-control)] bg-[var(--ik-basil)] px-4 py-2 text-sm font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil-dark)]"
+          className="min-h-11 ik-button-primary px-5 py-2 text-sm"
         >
           Salva dettagli
         </button>
@@ -165,57 +165,55 @@ function ShoppingListItemRow({
 }) {
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const recipe = item.sourceRecipeId === null ? undefined : getRecipeById(item.sourceRecipeId);
-  const quantity = item.quantity === null ? 'Quantità non indicata' : `${item.quantity} ${unitLabel(item.unit)}`;
+  const quantity = item.quantity === null ? null : `${item.quantity} ${unitLabel(item.unit)}`;
 
   return (
-    <li className="min-w-0 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-3 sm:p-4" data-state={item.purchased ? 'purchased' : 'pending'}>
-    <div className="grid min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto]">
+    <li className="ik-list-row min-w-0" data-state={item.purchased ? 'purchased' : 'pending'}>
+    <div className="grid min-w-0 grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3">
       <button
         ref={(node) => registerToggle(item.id, node)}
         type="button"
         aria-pressed={item.purchased}
         aria-label={item.purchased ? `Segna ${item.label} come da acquistare` : `Segna ${item.label} come acquistato`}
         onClick={() => onTogglePurchased(item)}
-        className={`grid min-h-11 min-w-11 place-items-center rounded-[var(--ik-radius-control)] text-[var(--ik-basil-dark)] hover:bg-[var(--ik-mist)] ${
-          item.purchased ? 'border-2 border-[var(--ik-basil)] bg-[var(--ik-basil)] text-[var(--ik-porcelain)]' : 'border-2 border-[var(--ik-border)] bg-[var(--ik-surface)]'
+        className={`grid min-h-11 min-w-11 place-items-center rounded-full transition-colors ${
+          item.purchased ? 'bg-[var(--ik-basil)] text-[var(--ik-porcelain)]' : 'text-[var(--ik-border-strong)] hover:text-[var(--ik-basil)]'
         }`}
       >
-        {item.purchased ? <Check size={20} aria-hidden="true" /> : <Circle size={20} aria-hidden="true" />}
+        {item.purchased ? <Check size={20} strokeWidth={2.5} aria-hidden="true" /> : <Circle size={26} strokeWidth={1.5} aria-hidden="true" />}
       </button>
       <div className="min-w-0 self-center">
-        <p className={`font-bold text-[var(--ik-ink)] ${item.purchased ? 'line-through decoration-2 text-[var(--ik-ink-muted)]' : ''}`}>
+        <p className={`font-semibold text-[var(--ik-ink)] ${item.purchased ? 'line-through decoration-1 text-[var(--ik-ink-muted)]' : ''}`}>
           {item.label}
         </p>
-        <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">{quantity}</p>
-        {item.note !== null && <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">Nota: {item.note}</p>}
+        {quantity !== null && <p className="ik-num text-sm text-[var(--ik-ink-muted)]">{quantity}</p>}
+        {item.note !== null && <p className="text-sm text-[var(--ik-ink-muted)]">{item.note}</p>}
         {recipe !== undefined && (
-          <p className="mt-1 text-sm font-semibold text-[var(--ik-basil-dark)]">Dalla ricetta: {recipe.title}</p>
+          <p className="text-sm text-[var(--ik-basil-dark)]">Per {recipe.title}</p>
         )}
       </div>
-      <div className="col-span-2 grid min-w-0 grid-cols-2 gap-2 sm:col-span-1 sm:flex sm:flex-wrap sm:justify-end">
+      <div className="flex min-w-0 gap-1">
         <button
           ref={editButtonRef}
           type="button"
           aria-label={`Modifica ${item.label}`}
           onClick={() => onEdit(item.id)}
-          className="flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-[var(--ik-radius-control)] border border-[var(--ik-border)] bg-[var(--ik-surface)] px-2 py-2 text-sm font-semibold text-[var(--ik-ink)] hover:bg-[var(--ik-mist)] sm:px-3"
+          className="ik-icon-button"
           title="Modifica"
           >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
           </svg>
-          <span>Modifica</span>
         </button>
         <button
           type="button"
           aria-label={`Rimuovi ${item.label}`}
           onClick={() => onRemove(item.id)}
-          className="flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-[var(--ik-radius-control)] border border-[var(--ik-border)] bg-[var(--ik-surface)] px-2 py-2 text-sm font-semibold text-[var(--ik-ink)] hover:bg-[var(--ik-tomato-soft)] hover:text-[var(--ik-tomato)] sm:px-3"
+          className="ik-icon-button ik-icon-button--danger"
           title="Rimuovi"
           >
           <Trash2 size={18} aria-hidden="true" />
-          <span>Rimuovi</span>
         </button>
       </div>
     </div>
@@ -358,16 +356,15 @@ export default function ShoppingListPanel({
     <section aria-labelledby="shopping-list-title" className="min-w-0">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 id="shopping-list-title" className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-[var(--ik-ink)]">Lista della spesa</h1>
-          <p className="mt-1 text-[var(--ik-ink-muted)]">Aggiungi quello che manca. La lista resta disponibile anche offline.</p>
+          <h1 id="shopping-list-title">Lista della spesa</h1>
         </div>
-        <span className="ik-num inline-flex items-center gap-1.5 rounded-full bg-[var(--ik-mist)] px-3 py-1 text-xs font-semibold text-[var(--ik-ink-muted)]">
+        <span className="ik-num mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--ik-surface)] px-3 py-1.5 text-sm font-semibold text-[var(--ik-ink)]">
           {pendingCountText(pendingItems.length)}
         </span>
       </header>
 
-      <form aria-label="Aggiungi un prodotto" className="mt-5 grid min-w-0 gap-3 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border-strong)] bg-[var(--ik-sage)] p-4 sm:p-5" onSubmit={submit}>
-        <label htmlFor="shopping-item-label" className="text-sm font-semibold text-[var(--ik-ink)]">
+      <form aria-label="Aggiungi un prodotto" className="mt-6 grid min-w-0 gap-3 rounded-[var(--ik-radius-panel)] bg-[var(--ik-surface)] p-3 sm:p-4" onSubmit={submit}>
+        <label htmlFor="shopping-item-label" className="sr-only">
           Cosa ti serve?
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -382,9 +379,9 @@ export default function ShoppingListPanel({
             <Plus size={18} aria-hidden="true" /> Aggiungi
           </button>
         </div>
-        <details className="min-w-0 rounded-[var(--ik-radius-control)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-3">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[var(--ik-ink)]">
-            Aggiungi dettagli (facoltativi)
+        <details className="min-w-0 px-1">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]">
+            Quantità e note
           </summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
@@ -436,21 +433,19 @@ export default function ShoppingListPanel({
       </form>
 
       {items.length === 0 ? (
-        <div className="mt-6 rounded-[var(--ik-radius-panel)] border border-dashed border-[var(--ik-border-strong)] p-5 text-[var(--ik-ink-muted)]">
-          <ShoppingCart className="mb-3 h-[18px] w-[18px] text-[var(--ik-ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
-          <p className="font-bold text-[var(--ik-ink)]">La lista è vuota</p>
-          <p className="mt-2 text-sm text-[var(--ik-ink-muted)]">Aggiungi il primo prodotto dalla barra sopra.</p>
+        <div className="ik-empty mt-6">
+          <ShoppingCart className="h-6 w-6 text-[var(--ik-ink-muted)]" strokeWidth={1.5} aria-hidden="true" />
+          <p className="ik-display-md mt-3">La lista è vuota</p>
         </div>
       ) : (
         <div className="mt-6 grid min-w-0 gap-6">
           <section aria-labelledby="shopping-pending-title" className="min-w-0">
-            <h2 id="shopping-pending-title" className="text-xl font-bold text-[var(--ik-ink)]">
+            <h2 id="shopping-pending-title" className="text-lg font-semibold text-[var(--ik-ink)]">
               Da acquistare <span className="font-semibold text-[var(--ik-ink-muted)]">({pendingItems.length})</span>
             </h2>
             {pendingItems.length === 0 ? (
-              <p className="mt-3 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-sage)] p-4 text-[var(--ik-ink)]">
-                <strong className="block">Tutto acquistato</strong>
-                Puoi aggiungere altri prodotti dalla barra sopra.
+              <p className="mt-3 rounded-[var(--ik-radius-panel)] bg-[var(--ik-sage)] p-4 font-semibold text-[var(--ik-ink)]">
+                Tutto acquistato
               </p>
             ) : (
               <ul className="mt-3 grid min-w-0 gap-3">
@@ -475,7 +470,7 @@ export default function ShoppingListPanel({
             )}
           </section>
           {purchasedItems.length > 0 && (
-            <section aria-labelledby="shopping-purchased-title" className="min-w-0 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-3 sm:p-4">
+            <section aria-labelledby="shopping-purchased-title" className="min-w-0 rounded-[var(--ik-radius-panel)] bg-[var(--ik-mist)] p-3 sm:p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="shopping-purchased-title" className="text-lg font-bold text-[var(--ik-ink)]">
                   Acquistati <span className="font-semibold text-[var(--ik-ink-muted)]">({purchasedItems.length})</span>

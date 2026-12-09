@@ -122,7 +122,6 @@ describe('PantryPage', () => {
       expect(entry).not.toContainElement(inventory);
       expect(inventory).not.toHaveAttribute('open');
       expect(inventory?.querySelector('summary')).toHaveTextContent('Dispensa vuota');
-      expect(within(entry).getByText('La tua dispensa è ancora vuota. Inserisci un ingrediente per iniziare.')).toBeVisible();
 
       await user.type(screen.getByRole('combobox', { name: 'Ingredienti presenti' }), 'pasta, tonno');
       await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
@@ -234,15 +233,15 @@ describe('PantryPage', () => {
     const user = userEvent.setup();
     renderPantry();
 
-    const ideas = screen.getByText('Idee per ampliare la dispensa', { exact: true }).closest('details');
-    const configuration = screen.getByText('Personalizza la dispensa', { exact: true }).closest('details');
+    const ideas = screen.getByText('Idee da aggiungere', { exact: true }).closest('details');
+    const configuration = screen.getByText('Preferenze e scadenze', { exact: true }).closest('details');
     expect(ideas).not.toHaveAttribute('open');
     expect(configuration).not.toHaveAttribute('open');
 
-    await openDisclosure(user, 'Idee per ampliare la dispensa');
+    await openDisclosure(user, 'Idee da aggiungere');
     expect(screen.getByRole('region', { name: 'Potresti aggiungere' })).toBeVisible();
 
-    await openDisclosure(user, 'Personalizza la dispensa');
+    await openDisclosure(user, 'Preferenze e scadenze');
     expect(screen.getByText('Filtri alimentari', { exact: true })).toBeVisible();
     expect(screen.getByText('Ingredienti di base', { exact: true })).toBeVisible();
   });
@@ -251,7 +250,7 @@ describe('PantryPage', () => {
     const user = userEvent.setup();
     renderPantry();
 
-    await openDisclosure(user, 'Idee per ampliare la dispensa');
+    await openDisclosure(user, 'Idee da aggiungere');
     const suggestions = screen.getByRole('region', { name: 'Potresti aggiungere' });
     await user.click(within(suggestions).getByRole('button', { name: 'Aggiungi Cipolla' }));
 
@@ -277,7 +276,7 @@ describe('PantryPage', () => {
     seedPantry('pasta');
     renderPantry();
 
-    await openDisclosure(user, 'Personalizza la dispensa');
+    await openDisclosure(user, 'Preferenze e scadenze');
     await user.click(screen.getByText('Ingredienti di base', { exact: true }));
     const salt = screen.getByLabelText('Sale');
     expect(salt).toBeChecked();

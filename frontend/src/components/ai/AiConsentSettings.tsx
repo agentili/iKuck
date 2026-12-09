@@ -217,8 +217,8 @@ export default function AiConsentSettings() {
   };
 
   return (
-    <section id="ai-consent-settings" aria-labelledby="ai-consent-settings-title" className="ik-surface ik-profile-surface mt-7 grid gap-3 rounded-3xl border-2 p-5">
-      <h2 id="ai-consent-settings-title" className="text-xl font-bold text-[var(--ik-ink)]">Consenso per le ricette AI</h2>
+    <section id="ai-consent-settings" aria-labelledby="ai-consent-settings-title" className="ik-surface ik-profile-surface mt-4 grid gap-3 rounded-[var(--ik-radius-panel)] p-5">
+      <h2 id="ai-consent-settings-title" className="text-xl font-semibold text-[var(--ik-ink)]">Consenso per le ricette AI</h2>
       {!verified
         ? <p className="text-sm text-[var(--ik-ink-muted)]">Per autorizzare l’invio di dati a un provider AI, accedi con un account verificato.</p>
         : status === null
@@ -259,7 +259,7 @@ export default function AiConsentSettings() {
                   : <p role="status" className="text-sm font-semibold text-[var(--ik-basil-dark)]">Consenso immagini attivo per {status.selectedImageProvider === 'gemini' ? 'Gemini di Google' : 'OpenAI'}.</p>}
               </div>
             )}
-            {status.consent.enabled && <button type="button" onClick={() => void revokeConsent()} disabled={isSaving} className="min-h-11 justify-self-start rounded-xl border-2 border-[var(--ik-tomato)] px-4 py-2 font-bold text-[var(--ik-tomato)] disabled:opacity-60">{isSaving ? 'Salvataggio…' : 'Revoca consenso AI globale'}</button>}
+            {status.consent.enabled && <button type="button" onClick={() => void revokeConsent()} disabled={isSaving} className="min-h-11 justify-self-start rounded-full border border-[var(--ik-tomato)] px-5 py-2 font-semibold text-[var(--ik-tomato)] disabled:opacity-60">{isSaving ? 'Salvataggio…' : 'Revoca consenso AI globale'}</button>}
             {status.selectedImageProvider === undefined && <p className="text-sm text-[var(--ik-ink-muted)]">Il servizio per la creazione di immagini non è disponibile sul server; non è possibile autorizzare l’invio per le immagini.</p>}
             {notice !== null && <p role="status" className="text-sm font-semibold text-[var(--ik-basil-dark)]">{notice}</p>}
             {error !== null && <p role="alert" className="text-sm font-semibold text-[var(--ik-tomato)]">{error}</p>}

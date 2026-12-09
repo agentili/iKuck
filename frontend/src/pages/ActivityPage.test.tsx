@@ -52,7 +52,7 @@ describe('ActivityPage', () => {
     render(<MemoryRouter><ActivityPage /></MemoryRouter>);
 
     expect(screen.getByRole('heading', { name: 'La tua attività' })).toBeVisible();
-    expect(screen.getByText('Non hai ancora segnato ricette come cucinate.')).toBeVisible();
+    expect(screen.getByText('Ancora nessuna ricetta cucinata.')).toBeVisible();
     expect(hydrateActivityStoreMock).toHaveBeenCalledOnce();
   });
 
@@ -80,7 +80,7 @@ describe('ActivityPage', () => {
     });
     render(<MemoryRouter><ActivityPage /></MemoryRouter>);
 
-    expect(await screen.findByText('Non hai ancora segnato ricette come cucinate.')).toBeVisible();
+    expect(await screen.findByText('Ancora nessuna ricetta cucinata.')).toBeVisible();
     expect(hydrateActivityStoreMock).toHaveBeenCalledOnce();
   });
 });

@@ -6,7 +6,7 @@ import { APP_TIME_ZONE } from '@ikuck/shared/contracts';
 import { useAuthStore } from '../auth/authStore';
 import { browserSubscription, clearLocalPush, deleteDeviceSubscription, enableDevicePush, getDeviceSubscriptions, getPushStatus, reconcilePushAccount, savePushPreferences, sendPushTest, supportsPush } from './client';
 
-const buttonClass = 'min-h-11 rounded-xl border-2 border-[var(--ik-border)] px-4 py-2 font-bold disabled:opacity-60';
+const buttonClass = 'ik-button-secondary min-h-11 px-5 py-2 disabled:opacity-60';
 export default function PushSettings() {
   const user = useAuthStore((s) => s.user);
   const csrfToken = useAuthStore((s) => s.csrfToken);
@@ -67,10 +67,10 @@ export default function PushSettings() {
     catch (error) { await deleteDeviceSubscription(id, csrfToken).catch(() => {}); await clearLocalPush(); throw error; }
     setDeviceId(id); setDraft({ ...draft, enabled: true }); setMessage('Notifiche attive su questo dispositivo.');
   };
-  return <section aria-labelledby="push-settings-title" className="ik-surface ik-profile-surface mt-5 rounded-3xl border-2 p-5">
-    <h2 id="push-settings-title" className="text-xl font-bold">Notifiche</h2>
-    <p className="mt-2">Un promemoria il venerdì per creare o completare il piano della settimana successiva. Arriva solo se manca almeno una ricetta, dal lunedì alla domenica.</p>
-    {!user ? <p className="mt-3"><Link to="/profile" className="underline">Accedi con un account verificato</Link> per attivare le notifiche.</p> : <>
+  return <section aria-labelledby="push-settings-title" className="ik-surface ik-profile-surface mt-4 rounded-[var(--ik-radius-panel)] p-5">
+    <h2 id="push-settings-title" className="text-xl font-semibold text-[var(--ik-ink)]">Notifiche</h2>
+    <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">Il venerdì, se al piano della settimana dopo manca qualche ricetta.</p>
+    {!user ? <p className="mt-3 text-sm"><Link to="/profile" className="font-semibold underline underline-offset-2">Accedi con un account verificato</Link> per attivarle.</p> : <>
       {status && !status.enabled && <p className="mt-3">Le notifiche non sono ancora disponibili su questo server.</p>}
       {!supportsPush() && <p className="mt-3">Questo browser non supporta le notifiche push. Su iPhone e iPad usa un sistema compatibile (iOS/iPadOS 16.4 o successivo) e aggiungi iKuck alla schermata Home da Safari.</p>}
       {supportsPush() && Notification.permission === 'denied' && <p className="mt-3">Notifiche bloccate. Consenti le notifiche nelle impostazioni del browser e ricarica la pagina.</p>}
@@ -78,7 +78,7 @@ export default function PushSettings() {
       {status?.enabled && <form className="mt-4 grid gap-3" onSubmit={(event) => { event.preventDefault(); if (csrfToken) void run(async () => { await savePushPreferences(draft, csrfToken); const next = await getPushStatus(); setStatus(next); setMessage('Preferenze salvate.'); }); }}>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={draft.enabled} disabled={busy} onChange={(event) => setDraft({ ...draft, enabled: event.target.checked })} />Promemoria attivo per il mio account</label>
         <label className="grid gap-1">Orario del venerdì (UTC)<input type="time" required value={draft.fridayTime} disabled={busy} onChange={(event) => setDraft({ ...draft, fridayTime: event.target.value })} className="ik-input min-h-11" /></label>
-        <p>Tutti gli orari sono in UTC. Le modifiche ancora offline verranno considerate dopo la sincronizzazione.</p>
+        <p className="text-sm text-[var(--ik-ink-muted)]">Orari in UTC. Le modifiche offline valgono dopo la sincronizzazione.</p>
         <button className={buttonClass} disabled={busy || !csrfToken}>Salva preferenze</button>
       </form>}
       {status?.enabled && supportsPush() && <div className="mt-4 flex flex-wrap gap-3">

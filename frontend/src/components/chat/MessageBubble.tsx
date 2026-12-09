@@ -40,10 +40,10 @@ const AssistantBubble = memo(({ message }: { message: TextMessage }) => (
       boxShadow: 'var(--ik-shadow-card)',
     }}
   >
-    <p className="whitespace-pre-wrap text-[var(--ik-ink)] leading-relaxed" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif', fontSize: '0.9375rem', lineHeight: 1.5 }}>
+    <p className="whitespace-pre-wrap text-[var(--ik-ink)] leading-relaxed" style={{ fontFamily: 'var(--ik-font-sans)', fontSize: '0.9375rem', lineHeight: 1.5 }}>
       {message.content}
     </p>
-    <time dateTime={message.timestamp.toISOString()} className="mt-2 block text-[var(--ik-ink-muted)] text-xs text-right" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}>
+    <time dateTime={message.timestamp.toISOString()} className="mt-2 block text-[var(--ik-ink-muted)] text-xs text-right" style={{ fontFamily: 'var(--ik-font-sans)' }}>
       {formatTime(message.timestamp)}
     </time>
   </div>
@@ -61,10 +61,10 @@ const UserBubble = memo(({ message }: { message: TextMessage }) => (
       opacity: message.isOptimistic ? 0.7 : 1,
     }}
   >
-    <p className="whitespace-pre-wrap text-[var(--ik-porcelain)] leading-relaxed" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif', fontSize: '0.9375rem', lineHeight: 1.5 }}>
+    <p className="whitespace-pre-wrap text-[var(--ik-porcelain)] leading-relaxed" style={{ fontFamily: 'var(--ik-font-sans)', fontSize: '0.9375rem', lineHeight: 1.5 }}>
       {message.content}
     </p>
-    <time dateTime={message.timestamp.toISOString()} className="mt-2 block text-[var(--ik-porcelain)]/70 text-xs text-right" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}>
+    <time dateTime={message.timestamp.toISOString()} className="mt-2 block text-[var(--ik-porcelain)]/70 text-xs text-right" style={{ fontFamily: 'var(--ik-font-sans)' }}>
       {formatTime(message.timestamp)}
     </time>
   </div>
@@ -114,13 +114,13 @@ const RecipeBubble = memo(({ message, onStartCooking, onSaveRecipe, onViewRecipe
           </span>
         </div>
       </div>
-      <div className="p-5" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}>
+      <div className="p-5" style={{ fontFamily: 'var(--ik-font-sans)' }}>
         <div className="flex flex-wrap gap-1.5 mb-3">
           {recipe.tags.map((tag) => (
             <Tag key={tag} variant="default">{tag}</Tag>
           ))}
         </div>
-        <h3 className="text-xl font-bold text-[var(--ik-ink)] mb-2" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}>
+        <h3 className="text-xl font-bold text-[var(--ik-ink)] mb-2" style={{ fontFamily: 'var(--ik-font-sans)' }}>
           {recipe.emoji} {recipe.title}
         </h3>
         <p className="text-[var(--ik-ink-muted)] text-sm mb-4 leading-relaxed">{recipe.description}</p>
@@ -195,9 +195,9 @@ const DraftBubble = memo(({ message, onSaveDraft, onDiscardDraft }: { message: D
           </span>
         </div>
       </div>
-      <div className="p-5" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}>
+      <div className="p-5" style={{ fontFamily: 'var(--ik-font-sans)' }}>
         <p className="text-xs font-bold text-[var(--ik-basil-dark)] mb-1">Anteprima — non ancora salvata</p>
-        <h3 className="text-xl font-bold text-[var(--ik-ink)] mb-2" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}>
+        <h3 className="text-xl font-bold text-[var(--ik-ink)] mb-2" style={{ fontFamily: 'var(--ik-font-sans)' }}>
           {recipe.emoji} {recipe.title}
         </h3>
         <p className="text-[var(--ik-ink-muted)] text-sm mb-4 leading-relaxed">{recipe.description}</p>
@@ -273,14 +273,14 @@ const ErrorBubble = memo(({ message }: { message: ErrorMessage }) => (
       border: '1px solid var(--ik-tomato-soft)',
     }}
   >
-    <p className="text-[var(--ik-tomato)] text-sm leading-relaxed" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}>
+    <p className="text-[var(--ik-tomato)] text-sm leading-relaxed" style={{ fontFamily: 'var(--ik-font-sans)' }}>
       {message.content}
     </p>
     {message.action && (
       <button
         onClick={message.action.onAction}
         className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-[var(--ik-tomato)] hover:underline"
-        style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif' }}
+        style={{ fontFamily: 'var(--ik-font-sans)' }}
       >
         {message.action.label}
       </button>
@@ -304,7 +304,7 @@ const TypingBubble = memo(() => (
       boxShadow: 'var(--ik-shadow-card)',
     }}
   >
-    <div className="flex items-center gap-2 text-[var(--ik-ink-muted)]" style={{ fontFamily: 'Bricolage Grotesque Variable, system-ui, sans-serif', fontSize: '0.9375rem' }}>
+    <div className="flex items-center gap-2 text-[var(--ik-ink-muted)]" style={{ fontFamily: 'var(--ik-font-sans)', fontSize: '0.9375rem' }}>
       <span className="chef-chat-typing-dots" aria-hidden="true"><span /><span /><span /></span>
       <span>Chef sta pensando…</span>
     </div>

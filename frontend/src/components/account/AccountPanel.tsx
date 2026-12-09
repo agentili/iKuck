@@ -122,9 +122,9 @@ export default function AccountPanel() {
 
   if (user !== null) {
     return (
-      <section aria-label="Account" className="ik-profile-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
+      <section aria-label="Account" className="ik-profile-surface flex flex-wrap items-center justify-between gap-3 rounded-[var(--ik-radius-panel)] bg-[var(--ik-mist)] p-4">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--ik-basil)] text-[var(--ik-porcelain)]">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--ik-ink)] text-[var(--ik-porcelain)]">
             <UserRound size={19} aria-hidden="true" />
           </span>
           <div>
@@ -132,7 +132,7 @@ export default function AccountPanel() {
             <p className="text-sm text-[var(--ik-ink-muted)]">{user.email}</p>
           </div>
         </div>
-        <Link to="/profile" className="rounded-xl bg-[var(--ik-surface)] px-4 py-2 font-bold text-[var(--ik-basil-dark)] ring-1 ring-[var(--ik-border-strong)] hover:ring-[var(--ik-basil)]">
+        <Link to="/profile" className="ik-button-secondary px-5 py-2">
           Apri il profilo
         </Link>
       </section>
@@ -141,14 +141,14 @@ export default function AccountPanel() {
 
   if (mode === 'closed') {
     return (
-      <section aria-label="Account" className="ik-profile-surface flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4">
+      <section aria-label="Account" className="ik-profile-surface flex flex-wrap items-center justify-between gap-4 rounded-[var(--ik-radius-panel)] bg-[var(--ik-mist)] p-4">
         <div>
           <p className="font-bold text-[var(--ik-ink)]">Vuoi ritrovare la tua dispensa ovunque?</p>
           <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">I tuoi dati restano su questo dispositivo.</p>
           {connection === 'offline' && <p className="mt-2 rounded-xl border border-[var(--ik-accent-border)] bg-[var(--ik-yolk-soft)] p-3 text-sm font-semibold text-[var(--ik-warn-ink)]">Sei offline: la dispensa continua a funzionare.</p>}
         </div>
         <div className="grid w-full max-w-sm gap-2 sm:w-auto">
-          <button type="button" onClick={() => openMode('login')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--ik-basil)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil-dark)]">
+          <button type="button" onClick={() => openMode('login')} className="inline-flex min-h-11 items-center justify-center gap-2 ik-button-primary px-5 py-2">
             <LogIn size={17} aria-hidden="true" />
             Accedi o registrati
           </button>
@@ -160,19 +160,19 @@ export default function AccountPanel() {
   }
 
   return (
-    <section aria-labelledby="account-title" className="ik-profile-surface rounded-2xl border p-4 sm:p-5">
+    <section aria-labelledby="account-title" className="ik-profile-surface rounded-[var(--ik-radius-panel)] bg-[var(--ik-mist)] p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="account-title" className="text-xl font-bold text-[var(--ik-ink)]">Il tuo account</h2>
+          <h2 id="account-title" className="text-xl font-semibold text-[var(--ik-ink)]">Il tuo account</h2>
           <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">La verifica email è necessaria per sincronizzare tra dispositivi.</p>
         </div>
         <button type="button" onClick={() => setMode('closed')} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-[var(--ik-ink-muted)] underline underline-offset-2 hover:bg-[var(--ik-mist)]">Chiudi</button>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" aria-pressed={mode === 'login'} onClick={() => openMode('login')} className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-bold ${mode === 'login' ? 'border-[var(--ik-basil)] bg-[var(--ik-sage)] text-[var(--ik-ink)]' : 'border-[var(--ik-border)] bg-[var(--ik-mist)] text-[var(--ik-ink-muted)]'}`}>Accedi</button>
-        <button type="button" aria-pressed={mode === 'register'} onClick={() => openMode('register')} className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-bold ${mode === 'register' ? 'border-[var(--ik-basil)] bg-[var(--ik-sage)] text-[var(--ik-ink)]' : 'border-[var(--ik-border)] bg-[var(--ik-mist)] text-[var(--ik-ink-muted)]'}`}>Registrati</button>
-        <button type="button" aria-pressed={mode === 'reset'} onClick={() => openMode('reset')} className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-bold ${mode === 'reset' ? 'border-[var(--ik-basil)] bg-[var(--ik-sage)] text-[var(--ik-ink)]' : 'border-[var(--ik-border)] bg-[var(--ik-mist)] text-[var(--ik-ink-muted)]'}`}>Recupera password</button>
+        <button type="button" aria-pressed={mode === 'login'} onClick={() => openMode('login')} className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-semibold ${mode === 'login' ? 'border-[var(--ik-ink)] bg-[var(--ik-ink)] text-[var(--ik-porcelain)]' : 'border-transparent bg-[var(--ik-mist)] text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}>Accedi</button>
+        <button type="button" aria-pressed={mode === 'register'} onClick={() => openMode('register')} className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-semibold ${mode === 'register' ? 'border-[var(--ik-ink)] bg-[var(--ik-ink)] text-[var(--ik-porcelain)]' : 'border-transparent bg-[var(--ik-mist)] text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}>Registrati</button>
+        <button type="button" aria-pressed={mode === 'reset'} onClick={() => openMode('reset')} className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-semibold ${mode === 'reset' ? 'border-[var(--ik-ink)] bg-[var(--ik-ink)] text-[var(--ik-porcelain)]' : 'border-transparent bg-[var(--ik-mist)] text-[var(--ik-ink-muted)] hover:text-[var(--ik-ink)]'}`}>Recupera password</button>
       </div>
 
       {message !== null && <p role="status" className="mt-4 rounded-xl border border-[var(--ik-border-strong)] bg-[var(--ik-sage)] p-3 text-sm font-semibold text-[var(--ik-ink)]">{message}</p>}
@@ -193,7 +193,7 @@ export default function AccountPanel() {
             aria-describedby={error !== null ? 'account-error' : undefined}
             required
             maxLength={254}
-            className="ik-input min-h-11 border-2 bg-[var(--ik-mist)] px-3 text-base outline-none focus:border-[var(--ik-basil)]"
+            className="ik-input min-h-11 px-3 text-base outline-none"
           />
         </label>
         {mode !== 'reset' && (
@@ -208,11 +208,11 @@ export default function AccountPanel() {
               required
               minLength={mode === 'register' ? 12 : undefined}
               maxLength={256}
-              className="ik-input min-h-11 border-2 bg-[var(--ik-mist)] px-3 text-base outline-none focus:border-[var(--ik-basil)]"
+              className="ik-input min-h-11 px-3 text-base outline-none"
             />
           </label>
         )}
-        <button type="submit" aria-label={mode === 'login' ? 'Accedi al profilo' : undefined} disabled={isLoading} className="min-h-11 rounded-xl bg-[var(--ik-basil)] px-4 py-2 font-bold text-[var(--ik-porcelain)] hover:bg-[var(--ik-basil-dark)] disabled:cursor-wait disabled:opacity-60">
+        <button type="submit" aria-label={mode === 'login' ? 'Accedi al profilo' : undefined} disabled={isLoading} className="min-h-11 ik-button-primary px-5 py-2 disabled:cursor-wait disabled:opacity-60">
           {isLoading ? 'Attendi…' : mode === 'login' ? 'Accedi' : mode === 'register' ? 'Crea account' : 'Invia link di recupero'}
         </button>
       </form>
