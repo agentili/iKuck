@@ -349,12 +349,12 @@ test('recipe detail preserves pantry availability for missing ingredients', asyn
   await expect(page.getByRole('region', { name: 'Disponibilità della ricetta' })).toContainText('Da acquistare:');
 });
 
-test('uova al pomodoro photo attribution is readable and axe-clean', async ({ page }) => {
+test('uova al pomodoro AI image label is readable and axe-clean', async ({ page }) => {
   await installOfflineBackend(page);
   await page.goto('/recipes/uova-al-pomodoro');
-  const attribution = page.getByText('Foto illustrativa · Alex Bayev · Unsplash');
+  const attribution = page.getByText('Immagine generata con AI · illustrativa, non una foto della ricetta');
   await expect(attribution).toBeVisible();
-  await expect(page.getByRole('img', { name: /foto illustrativa, non una riproduzione esatta/i })).toBeVisible();
+  await expect(page.getByRole('img', { name: /immagine generata con AI, illustrativa/i })).toBeVisible();
   const colors = await attribution.evaluate((element) => ({
     foreground: getComputedStyle(element).color,
     background: getComputedStyle(element.parentElement!).backgroundColor,

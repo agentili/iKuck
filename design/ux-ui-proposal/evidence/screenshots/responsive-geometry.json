@@ -4,9 +4,9 @@
     "height": 844,
     "viewport": 390,
     "content": 390,
-    "searchBottom": 656.1875,
+    "searchBottom": 648.6875,
     "navigationTop": 799,
-    "gap": 142.8125
+    "gap": 150.3125
   },
   {
     "width": 320,
@@ -79,14 +79,14 @@
       "left": 0
     },
     "main": {
-      "x": 0,
+      "x": 256,
       "y": 64,
-      "width": 1280,
+      "width": 768,
       "height": 900,
       "top": 64,
-      "right": 1280,
+      "right": 1024,
       "bottom": 964,
-      "left": 0
+      "left": 256
     }
   },
   {
@@ -106,14 +106,14 @@
       "left": 0
     },
     "main": {
-      "x": 80,
+      "x": 336,
       "y": 64,
-      "width": 1280,
+      "width": 768,
       "height": 900,
       "top": 64,
-      "right": 1360,
+      "right": 1104,
       "bottom": 964,
-      "left": 80
+      "left": 336
     }
   }
 ]

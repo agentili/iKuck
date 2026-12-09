@@ -19,7 +19,8 @@ const toneFor = (recipeId: string): number => {
 export default function RecipeImage({ recipeId, recipeTitle, variant = 'card' }: RecipeImageProps) {
   const remote = useRecipeImage(recipeId);
   const local = RECIPE_IMAGES[recipeId];
-  const asset = local ?? (remote.url && remote.metadata ? { src: remote.url, width: remote.metadata.width, height: remote.metadata.height, alt: `${recipeTitle}: immagine illustrativa`, illustrative: true, author: remote.metadata.author } : undefined);
+  const remoteAsset = remote.url && remote.metadata ? { src: remote.url, width: remote.metadata.width, height: remote.metadata.height, alt: `${recipeTitle}: immagine illustrativa`, author: remote.metadata.author } : undefined;
+  const asset = local ?? remoteAsset;
   const [failed, setFailed] = useState(false);
 
   useEffect(() => setFailed(false), [recipeId, remote.url]);
@@ -54,11 +55,13 @@ export default function RecipeImage({ recipeId, recipeTitle, variant = 'card' }:
           </svg>
         </div>
       )}
-      {asset !== undefined && !failed ? (
+      {local !== undefined && !failed ? (
+        <figcaption>{variant === 'detail' ? 'Immagine generata con AI · illustrativa, non una foto della ricetta' : 'Immagine generata con AI'}</figcaption>
+      ) : remoteAsset !== undefined && !failed ? (
         <figcaption>
-          {remote.metadata?.source === 'ai' ? 'Immagine generata con AI' : asset.illustrative ? 'Foto illustrativa' : 'Foto della ricetta'} · {asset.author} · {remote.metadata?.source === 'wikimedia' ? <>
+          {remote.metadata?.source === 'ai' ? 'Immagine generata con AI' : 'Foto illustrativa'} · {remoteAsset.author} · {remote.metadata?.source === 'wikimedia' ? <>
             <a href={remote.metadata.sourceUrl} rel="noopener noreferrer" target="_blank">Wikimedia Commons</a> · <a href={remote.metadata.license} rel="noopener noreferrer" target="_blank">CC0 1.0</a> · Orientamento corretto e ridimensionata se necessario; convertita in WebP, solo il primo fotogramma se animata
-          </> : remote.metadata?.source === 'pexels' ? <a href={remote.metadata.sourceUrl} rel="noopener noreferrer" target="_blank">Pexels</a> : remote.metadata?.source === 'ai' ? 'AI' : local ? 'Unsplash' : 'Fonte non disponibile'}
+          </> : remote.metadata?.source === 'pexels' ? <a href={remote.metadata.sourceUrl} rel="noopener noreferrer" target="_blank">Pexels</a> : remote.metadata?.source === 'ai' ? 'AI' : 'Fonte non disponibile'}
         </figcaption>
       ) : <figcaption className="sr-only">Illustrazione della ricetta</figcaption>}
       {remote.metadata?.state === 'processing' || remote.metadata?.state === 'pending' ? <p role="status">Immagine in preparazione…</p> : null}

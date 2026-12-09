@@ -4,6 +4,8 @@ import type { RecipeImageMetadata } from '@ikuck/shared/contracts';
 
 const request = vi.hoisted(() => vi.fn());
 vi.mock('../api/apiClient', () => ({ apiRequest: request }));
+// Exercises the remote catalog path as if no bundled artwork existed.
+vi.mock('../domain/recipeImages', () => ({ RECIPE_IMAGES: {} }));
 vi.mock('../sync/scopeContext', () => ({ getActiveDataScope: () => 'guest', subscribeActiveDataScope: () => () => undefined }));
 let useRecipeImage: typeof import('./recipeImages')['useRecipeImage'];
 const ready: RecipeImageMetadata = { state: 'ready', url: '/v1/recipe-images/assets/test', width: 10, height: 10, source: 'ai' };

@@ -327,8 +327,8 @@ describe('RecipeDetailPage integration', () => {
     await act(async () => { renderRoute('/recipes/pasta-tonno-pomodoro'); });
     expect(screen.queryByRole('button', { name: /Aggiorna stima/ })).not.toBeInTheDocument();
     expect(screen.getByText('Stima indicativa')).toBeVisible();
-    expect(fetch).toHaveBeenCalled();
-    expect(fetch.mock.calls.every(([path]) => String(path).startsWith('/v1/recipe-images/'))).toBe(true);
+    // Catalog recipes ship bundled artwork, so neither nutrition nor images reach the network.
+    expect(fetch).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 
