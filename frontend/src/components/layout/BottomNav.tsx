@@ -7,11 +7,11 @@ import { ChefHat, Calendar, BookOpen, PackageOpen, ShoppingBasket } from 'lucide
 // in /recipes (live search + saved/AI sections) and both routes stay reachable
 // by direct entry.
 const navItems = [
-  { path: '/pantry', label: 'Dispensa', short: 'Disp.', icon: PackageOpen },
-  { path: '/shopping-list', label: 'Spesa', short: 'Sp.', icon: ShoppingBasket },
-  { path: '/', label: 'Chef', short: 'Chef', icon: ChefHat },
-  { path: '/plan', label: 'Piano', short: 'Pi.', icon: Calendar },
-  { path: '/recipes', label: 'Ricette', short: 'Ric.', icon: BookOpen },
+  { path: '/pantry', label: 'Dispensa', icon: PackageOpen },
+  { path: '/shopping-list', label: 'Spesa', icon: ShoppingBasket },
+  { path: '/', label: 'Chef', icon: ChefHat },
+  { path: '/plan', label: 'Piano', icon: Calendar },
+  { path: '/recipes', label: 'Ricette', icon: BookOpen },
 ] as const;
 
 const normalizePathname = (pathname: string): string => {
@@ -43,7 +43,7 @@ export const BottomNav = memo(() => {
       aria-label="Navigazione principale"
     >
       <div className="ik-bottom-nav-list">
-        {navItems.map(({ path, label, short, icon: Icon }) => {
+        {navItems.map(({ path, label, icon: Icon }) => {
           const isCurrent = isCurrentDestination(location.pathname, path);
           return (
             <Link
@@ -62,7 +62,7 @@ export const BottomNav = memo(() => {
                 <Icon className="h-[20px] w-[20px] shrink-0" strokeWidth={isCurrent ? 2.25 : 1.75} />
               </span>
               <span aria-hidden="true" className="ik-bottom-nav-label">
-                <span className="hidden min-[361px]:inline">{label}</span><span className="min-[361px]:hidden">{short}</span>
+                <span>{label}</span>
               </span>
             </Link>
           );
