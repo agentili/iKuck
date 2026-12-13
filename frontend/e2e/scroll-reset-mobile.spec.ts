@@ -15,7 +15,7 @@ test('scroll resets to top when switching tabs via bottom nav', async ({ context
 
   // Navigate to Chef page (root) - wait for client-side rendering
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Cucina viva' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: "Oggi lo chef propone" })).toBeVisible({ timeout: 15000 });
 
   // Scroll down to simulate user scrolling
   await page.evaluate(() => {
@@ -50,12 +50,10 @@ test('scroll resets to top when switching tabs via bottom nav', async ({ context
 
   await page.screenshot({ path: testInfo.outputPath('after-spesa-top.png'), fullPage: false });
 
-  // Test back navigation behavior
+  // Test back navigation behavior - should reset to top (consistent with forward nav)
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'La tua dispensa' })).toBeVisible({ timeout: 15000 });
-  // Back navigation should also reset scroll (or restore - we document the choice)
-  const scrollYAfterBack = await page.evaluate(() => window.scrollY);
-  console.log('Scroll Y after back navigation:', scrollYAfterBack);
+  await expect(page.evaluate(() => window.scrollY)).resolves.toBe(0);
 
   await page.screenshot({ path: testInfo.outputPath('after-back-navigation.png'), fullPage: false });
 });
