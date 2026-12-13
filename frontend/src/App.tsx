@@ -4,6 +4,7 @@ import { useAuthStore } from './auth/authStore';
 import { useHouseStore } from './house/houseStore';
 import { BottomNav } from './components/layout/BottomNav';
 import { SimplifiedHeader } from './components/layout/SimplifiedHeader';
+import ScrollRestoration from './components/layout/ScrollRestoration';
 import HomePage from './pages/HomePage';
 import ChatPage from './pages/ChatPage';
 import DiscoverPage from './pages/DiscoverPage';
@@ -295,6 +296,7 @@ function AppContent() {
       <div className="sous-chef-main min-h-screen pb-20 pt-16">
         <div id="sous-chef-main-content" className="sous-chef-main-content" tabIndex={-1}>
           <LocalStorageRecoveryNotice />
+          <ScrollRestoration />
           <Routes>
             {/* SOUS-CHEF Routes */}
             <Route path="/" element={<ChatPage />} />
