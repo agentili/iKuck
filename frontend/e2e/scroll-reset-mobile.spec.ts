@@ -12,7 +12,6 @@ test('scroll resets to top when switching tabs via bottom nav', async ({ context
 
   const baseURL = testInfo.project.use.baseURL;
   if (typeof baseURL !== 'string') throw new Error('Preview locale obbligatoria per questo test offline');
-  const previewOrigin = new URL(baseURL).origin;
 
   // Navigate to Chef page (root) - wait for client-side rendering
   await page.goto('/');
@@ -61,6 +60,6 @@ test('scroll resets to top when switching tabs via bottom nav', async ({ context
   await page.screenshot({ path: testInfo.outputPath('after-back-navigation.png'), fullPage: false });
 });
 
-test.afterEach(async ({ page }) => {
+test.afterEach(async () => {
   // Clean up
 });
