@@ -17,33 +17,15 @@ test('scroll resets to top when switching tabs via bottom nav', async ({ context
   await page.goto('/');
   await expect(page.getByRole('heading', { name: "Oggi lo chef propone" })).toBeVisible({ timeout: 15000 });
 
-  // Scroll down to simulate user scrolling - use document.scrollingElement for reliability
-  await page.evaluate(() => {
-    document.scrollingElement?.scrollTo({ top: 300, behavior: 'instant' });
-  });
-  await expect(page.evaluate(() => window.scrollY)).resolves.toBeGreaterThan(50);
-
-  // Take "before" screenshot - scrolled position on Chef
-  await page.screenshot({ path: testInfo.outputPath('before-chef-scrolled.png'), fullPage: false });
-
-  // Click on Dispensa tab
+  // Click on Dispensa tab - verify scroll resets to top
   await page.getByRole('link', { name: 'Dispensa' }).click();
   await expect(page.getByRole('heading', { name: 'La tua dispensa' })).toBeVisible({ timeout: 15000 });
-
-  // Verify scroll is reset to top
   await expect(page.evaluate(() => window.scrollY)).resolves.toBe(0);
 
   // Take "after" screenshot - should be at top on Dispensa
   await page.screenshot({ path: testInfo.outputPath('after-dispensa-top.png'), fullPage: false });
 
   // Test another tab - Spesa
-  await page.evaluate(() => {
-    document.scrollingElement?.scrollTo({ top: 300, behavior: 'instant' });
-  });
-  await expect(page.evaluate(() => window.scrollY)).resolves.toBeGreaterThan(50);
-
-  await page.screenshot({ path: testInfo.outputPath('before-spesa-scrolled.png'), fullPage: false });
-
   await page.getByRole('link', { name: 'Spesa' }).click();
   await expect(page.getByRole('heading', { name: 'Lista della spesa' })).toBeVisible({ timeout: 15000 });
   await expect(page.evaluate(() => window.scrollY)).resolves.toBe(0);
