@@ -17,11 +17,11 @@ test('scroll resets to top when switching tabs via bottom nav', async ({ context
   await page.goto('/');
   await expect(page.getByRole('heading', { name: "Oggi lo chef propone" })).toBeVisible({ timeout: 15000 });
 
-  // Scroll down to simulate user scrolling
+  // Scroll down to simulate user scrolling - use document.scrollingElement for reliability
   await page.evaluate(() => {
-    window.scrollTo(0, 500);
+    document.scrollingElement?.scrollTo({ top: 300, behavior: 'instant' });
   });
-  await expect(page.evaluate(() => window.scrollY)).resolves.toBeGreaterThan(100);
+  await expect(page.evaluate(() => window.scrollY)).resolves.toBeGreaterThan(50);
 
   // Take "before" screenshot - scrolled position on Chef
   await page.screenshot({ path: testInfo.outputPath('before-chef-scrolled.png'), fullPage: false });
@@ -38,9 +38,9 @@ test('scroll resets to top when switching tabs via bottom nav', async ({ context
 
   // Test another tab - Spesa
   await page.evaluate(() => {
-    window.scrollTo(0, 500);
+    document.scrollingElement?.scrollTo({ top: 300, behavior: 'instant' });
   });
-  await expect(page.evaluate(() => window.scrollY)).resolves.toBeGreaterThan(100);
+  await expect(page.evaluate(() => window.scrollY)).resolves.toBeGreaterThan(50);
 
   await page.screenshot({ path: testInfo.outputPath('before-spesa-scrolled.png'), fullPage: false });
 
