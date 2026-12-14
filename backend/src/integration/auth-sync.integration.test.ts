@@ -916,7 +916,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `export-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const member = await authRepository.createUser({ email: `export-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const houseId = (await service.createHouse(admin.id, 'Casa esportata')).state.house!.id;
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     await syncRepository.updateAiConsent(member.id, {
       enabled: true,
       homeProvider: 'openai',
@@ -952,7 +952,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `delete-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const member = await authRepository.createUser({ email: `delete-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const houseId = (await service.createHouse(admin.id, 'Casa conservata')).state.house!.id;
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     const itemId = `saved-after-delete-${suffix}`;
     await syncRepository.applyMutation(member.id, {
       mutationId: randomUUID(), deviceId: `delete-member-${suffix}`,
@@ -1034,7 +1034,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const creator = await authRepository.createUser({ email: `delete-creator-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const survivor = await authRepository.createUser({ email: `delete-survivor-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const houseId = (await service.createHouse(creator.id, 'Casa storica')).state.house!.id;
-    await service.addMember(creator.id, survivor.email);
+    await houseRepository.addExistingMember({ adminUserId: creator.id, email: survivor.email, now: new Date() });
     await service.changeRole(creator.id, survivor.id, 'admin');
     const itemId = `creator-history-${suffix}`;
     await syncRepository.applyMutation(creator.id, {
@@ -1063,7 +1063,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `delete-last-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const member = await authRepository.createUser({ email: `delete-last-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     await service.createHouse(admin.id, 'Casa amministrata');
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
 
     await expect(createDrizzleProfileRepository(database.db, syncRepository).deleteAccount(admin.id))
       .rejects.toMatchObject({ code: 'house_last_admin_required', status: 409 });
@@ -1602,7 +1602,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     });
 
     const created = await service.createHouse(admin.id, `Casa integrazione ${suffix}`);
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     const firstGuestMerge = await service.mergeGuestPantry(member.id, {
       deviceId: 'member-device',
       lots: [lot('guest-pasta', 250, '2026-09-24T10:02:00.000Z')],
@@ -1727,7 +1727,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `pending-import-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     const member = await authRepository.createUser({ email: `pending-import-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     const created = await service.createHouse(admin.id, `Casa pending import ${suffix}`);
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     const houseScope = `house:${created.state.house!.id}` as const;
     const timestamp = now.toISOString();
     const lot: PantryLot = {
@@ -1759,7 +1759,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
       .resolves.not.toContainEqual(expect.objectContaining({ entityType: 'diet_profile' }));
 
     const other = await authRepository.createUser({ email: `pending-import-other-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
-    await service.addMember(admin.id, other.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: other.email, now: new Date() });
     await service.importPendingAccountQueue(other.id, [{
       ...pending[0]!, mutationId: randomUUID(), syncScope: `account:${other.id}`,
     }]);
@@ -1795,7 +1795,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `diet-delete-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const member = await authRepository.createUser({ email: `diet-delete-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const state = await service.createHouse(admin.id, 'Casa con allergeni');
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     const houseId = state.state.house!.id;
     const houseProfile = {
       diet: 'vegan' as const,
@@ -1842,7 +1842,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `guest-diet-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const member = await authRepository.createUser({ email: `guest-diet-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: new Date() });
     const state = await service.createHouse(admin.id, 'Casa con allergeni');
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     const houseId = state.state.house!.id;
     await syncRepository.applyMutation(admin.id, {
       mutationId: randomUUID(), deviceId: `house-diet-${suffix}`, entityType: 'diet_profile', entityId: 'profile',
@@ -1958,7 +1958,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
       clientUpdatedAt: '2026-09-24T10:02:00.000Z',
       syncScope: `account:${member.id}`,
     });
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     await syncRepository.mergeUserPantryToHouse(member.id, created.state.house!.id);
     await syncRepository.mergeGuestPantryToHouse(member.id, created.state.house!.id, {
       deviceId: `revision-device-${suffix}`,
@@ -2006,7 +2006,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
       clientUpdatedAt: '2026-09-24T10:06:00.000Z',
       syncScope: `account:${member.id}`,
     });
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     await syncRepository.mergeUserPantryToHouse(member.id, created.state.house!.id);
 
     const rekeyLotId = `rekey-lot-${suffix}`;
@@ -2032,7 +2032,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
       clientUpdatedAt: '2026-09-24T10:07:00.000Z',
       syncScope: `account:${member.id}`,
     });
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     await syncRepository.mergeUserPantryToHouse(member.id, created.state.house!.id);
     await syncRepository.mergeGuestPantryToHouse(member.id, created.state.house!.id, {
       deviceId: `rekey-guest-device-${suffix}`,
@@ -2080,7 +2080,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
       quantity, unit: 'g', expiresAt: '2026-10-01',
       createdAt: '2026-09-24T10:00:00Z', updatedAt,
     });
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     await syncRepository.mergeGuestPantryToHouse(member.id, houseId, {
       deviceId, lots: [lot(100, '2026-09-25T00:30:00+01:00')], stapleIds: [],
     });
@@ -2207,7 +2207,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `integration-toctou-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     const member = await authRepository.createUser({ email: `integration-toctou-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     const created = await service.createHouse(admin.id, `Casa TOCTOU ${suffix}`);
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     const houseId = created.state.house!.id;
 
     await database.db.execute(sql`DROP TRIGGER IF EXISTS sync_items_test_pause_membership_race ON processed_sync_mutations`);
@@ -2268,7 +2268,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `integration-read-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     const member = await authRepository.createUser({ email: `integration-read-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     const created = await service.createHouse(admin.id, `Casa read ${suffix}`);
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     const houseScope = `house:${created.state.house!.id}` as const;
 
     await expect(syncRepository.readChanges(member.id, 0, 100, houseScope)).resolves.toEqual([]);
@@ -2294,7 +2294,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `integration-concurrent-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     const member = await authRepository.createUser({ email: `integration-concurrent-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     await service.createHouse(admin.id, `Casa concurrente ${suffix}`);
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     const lot = (id: string, quantity: number): PantryLot => ({
       id,
       ingredientId: 'pasta',
@@ -2333,7 +2333,7 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
     const admin = await authRepository.createUser({ email: `integration-mutation-race-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     const member = await authRepository.createUser({ email: `integration-mutation-race-member-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
     await service.createHouse(admin.id, `Casa mutation race ${suffix}`);
-    await service.addMember(admin.id, member.email);
+    await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
     const lot = (id: string, quantity: number): PantryLot => ({
       id,
       ingredientId: 'pasta',

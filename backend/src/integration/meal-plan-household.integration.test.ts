@@ -75,7 +75,7 @@ integration('meal plan household persistence in PostgreSQL', () => {
     await expect(syncRepository.readMealPlanStates(otherHouseMemberId, houseScope, [date]))
       .rejects.toMatchObject({ code: 'sync_scope_invalid' });
 
-    await houseService.addMember(adminId, `meal-plan-house-${joiningMemberId}@example.com`);
+    await houseRepository.addExistingMember({ adminUserId: adminId, email: `meal-plan-house-${joiningMemberId}@example.com`, now: new Date() });
     await expect(syncRepository.readMealPlanStates(joiningMemberId, accountScope, [date]))
       .rejects.toMatchObject({ code: 'sync_scope_invalid' });
 
