@@ -14,7 +14,11 @@ const errorMessage = (error: unknown): string => {
     if (error.code === 'house_email_not_registered') return 'Questa email non è ancora registrata in iKuck.';
     if (error.code === 'house_user_already_member') return 'Questo account è già membro della casa.';
     if (error.code === 'house_user_already_in_house') return 'Questo account appartiene già a un’altra casa.';
-    if (error.code === 'house_invite_required') return 'L’aggiunta diretta è disabilitata. Usa il flusso di invito quando sarà disponibile.';
+    if (error.code === 'house_invite_required') return 'Usa il flusso di invito: crea un invito per email; la persona entrerà in casa solo dopo averlo accettato.';
+    if (error.code === 'house_invite_not_found') return 'Invito non trovato o non più disponibile.';
+    if (error.code === 'house_invite_expired') return 'Questo invito è scaduto. Chiedi a un admin di inviarne uno nuovo.';
+    if (error.code === 'house_invite_not_pending') return 'Questo invito non è più in attesa di risposta.';
+    if (error.code === 'house_email_not_verified') return 'Verifica la tua email prima di accettare l’invito.';
     if (error.code === 'house_last_admin_required') return 'La casa deve mantenere almeno un admin.';
     if (error.code === 'house_admin_required') return 'Solo un admin può eseguire questa azione.';
     if (error.code === 'rate_limited') return 'Troppe richieste. Riprova più tardi.';
@@ -28,17 +32,21 @@ export default function HousePage() {
   const user = useAuthStore((state) => state.user);
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const houseState = useHouseStore((state) => state.state);
+  const outgoingInvites = useHouseStore((state) => state.outgoingInvites);
+  const incomingInvites = useHouseStore((state) => state.incomingInvites);
   const isLoading = useHouseStore((state) => state.isLoading);
   const storeError = useHouseStore((state) => state.error);
   const refresh = useHouseStore((state) => state.refresh);
   const create = useHouseStore((state) => state.create);
-  const addMember = useHouseStore((state) => state.addMember);
+  const createInvite = useHouseStore((state) => state.createInvite);
+  const respondToInvite = useHouseStore((state) => state.respondToInvite);
+  const revokeInvite = useHouseStore((state) => state.revokeInvite);
   const importPersonalData = useHouseStore((state) => state.importPersonalData);
   const changeRole = useHouseStore((state) => state.changeRole);
   const removeMember = useHouseStore((state) => state.removeMember);
   const leave = useHouseStore((state) => state.leave);
   const [houseName, setHouseName] = useState('');
-  const [memberEmail, setMemberEmail] = useState('');
+  const [inviteEmail, setInviteEmail] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,13 +79,13 @@ export default function HousePage() {
     }, 'Casa creata.');
   };
 
-  const handleAddMember = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleInvite = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (csrfToken === null) return;
     void run(async () => {
-      await addMember(memberEmail, csrfToken);
-      setMemberEmail('');
-    }, 'Persona aggiunta alla casa.');
+      await createInvite(inviteEmail, csrfToken);
+      setInviteEmail('');
+    }, 'Invito creato. La persona potrà accettarlo in app dopo aver verificato la sua email.');
   };
 
   if (user === null) {
@@ -112,6 +120,29 @@ export default function HousePage() {
       >
         {message !== null && <p role="status" className="mt-5 rounded-xl border border-[var(--ik-border-strong)] bg-[var(--ik-sage)] p-3 font-semibold text-[var(--ik-ink)]">{message}</p>}
         {error !== null && <ErrorBanner message={error} />}
+
+        {incomingInvites.length > 0 && (
+          <div className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6">
+            <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Inviti ricevuti</h2>
+            <ul className="grid gap-3" aria-label="Inviti ricevuti">
+              {incomingInvites.map((invite) => (
+                <li key={invite.id} className="grid gap-3 ik-list-row p-3">
+                  <div>
+                    <p className="font-bold text-[var(--ik-ink)]">Invito alla casa “{invite.houseName}”</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
+                      Se accetti, entrerai nella casa e i tuoi dati funzionali già salvati nel tuo account (dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario) verranno trasferiti alla casa e condivisi con gli altri membri. L’identità e il consenso AI restano personali. Nessuna membership viene creata prima della tua accettazione.
+                    </p>
+                    <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">Scade il {new Date(invite.expiresAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm(`Accettare l’invito alla casa “${invite.houseName}”? I tuoi dati funzionali verranno trasferiti alla casa.`)) void run(() => respondToInvite(invite.id, 'accept', csrfToken ?? ''), 'Invito accettato. Benvenuto nella casa.'); }} className="ik-button-primary min-h-10 px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Accetta invito</button>
+                    <button type="button" disabled={isLoading || csrfToken === null} onClick={() => void run(() => respondToInvite(invite.id, 'decline', csrfToken ?? ''), 'Invito rifiutato.')} className="min-h-10 rounded-full border border-[var(--ik-border-strong)] px-4 text-sm font-semibold text-[var(--ik-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Rifiuta</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {houseState === null ? (
           <form className="mt-7 grid gap-3" onSubmit={handleCreate}>
@@ -156,15 +187,33 @@ export default function HousePage() {
             </div>
 
             {isAdmin && (
-              <form className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6" onSubmit={handleAddMember}>
-                <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Aggiungi persona</h2>
-                <p id="house-add-member-disabled" className="text-sm text-[var(--ik-ink-muted)]">L’aggiunta diretta è disabilitata in attesa del flusso inviti.</p>
-                <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
-                  Email della persona
-                  <input type="email" value={memberEmail} onChange={(event) => setMemberEmail(event.target.value)} required disabled aria-describedby="house-add-member-disabled" className="ik-input min-h-11 px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-not-allowed disabled:opacity-60" />
-                </label>
-                <button type="submit" disabled className="ik-button-primary min-h-11 w-fit px-5 py-2 disabled:cursor-not-allowed disabled:opacity-60">Aggiungi persona</button>
-              </form>
+              <>
+                <form className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6" onSubmit={handleInvite}>
+                  <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Invita persona</h2>
+                  <p id="house-invite-hint" className="text-sm text-[var(--ik-ink-muted)]">La persona dovrà accettare l’invito in app con la sua email verificata: nessuna membership viene creata prima dell’accettazione. L’invito scade dopo 7 giorni.</p>
+                  <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
+                    Email della persona
+                    <input type="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} required aria-describedby="house-invite-hint" className="ik-input min-h-11 px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]" />
+                  </label>
+                  <button type="submit" disabled={isLoading || csrfToken === null} className="ik-button-primary min-h-11 w-fit px-5 py-2 disabled:cursor-wait disabled:opacity-60">Invia invito</button>
+                </form>
+                {outgoingInvites.length > 0 && (
+                  <div className="mt-7 grid gap-3">
+                    <h3 className="text-base font-semibold text-[var(--ik-ink)]">Inviti in attesa</h3>
+                    <ul className="grid gap-3" aria-label="Inviti in attesa">
+                      {outgoingInvites.map((invite) => (
+                        <li key={invite.id} className="flex flex-wrap items-center justify-between gap-3 ik-list-row p-3">
+                          <div>
+                            <p className="font-bold text-[var(--ik-ink)]">{invite.email}</p>
+                            <p className="text-sm text-[var(--ik-ink-muted)]">Scade il {new Date(invite.expiresAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                          </div>
+                          <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm('Revocare questo invito?')) void run(() => revokeInvite(invite.id, csrfToken ?? ''), 'Invito revocato.'); }} className="min-h-10 rounded-full border border-[var(--ik-tomato)] px-4 text-sm font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Revoca</button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
             )}
 
             <div className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6">

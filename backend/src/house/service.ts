@@ -1,16 +1,23 @@
-import type { PantryLot, HouseMember, HouseRole, HouseState, HouseTimeZoneState, SyncMutation } from '@ikuck/shared/contracts';
+import type { HouseInvite, HouseMember, HouseRole, HouseState, HouseTimeZoneState, IncomingHouseInvite, PantryLot, SyncMutation } from '@ikuck/shared/contracts';
 import type { PantryMergeSummary } from '@ikuck/shared/pantryMerge';
 import { AuthServiceError } from '../auth/service.js';
 import { HouseMigrationPendingError } from '../sync/repository.js';
 import type { SyncRepository } from '../sync/repository.js';
-import { HouseMembershipExistsError, type HouseRepository } from './repository.js';
+import { HouseMembershipExistsError, toHouseInvite, toIncomingHouseInvite, type HouseRepository } from './repository.js';
 import { houseNameSchema, houseRoleSchema, memberEmailSchema } from './validation.js';
+
+export const HOUSE_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface HouseService {
   createHouse: (userId: string, rawName: string) => Promise<{ state: HouseState; membership: { role: HouseRole; joinedAt: string } }>;
   getState: (userId: string) => Promise<HouseState | null>;
   getTimeZone: (userId: string) => Promise<HouseTimeZoneState>;
   addMember: (adminUserId: string, rawEmail: string) => Promise<HouseMember>;
+  createInvite: (adminUserId: string, rawEmail: string) => Promise<HouseInvite>;
+  listOutgoingInvites: (userId: string) => Promise<HouseInvite[]>;
+  listIncomingInvites: (userId: string) => Promise<IncomingHouseInvite[]>;
+  respondToInvite: (userId: string, inviteId: string, action: 'accept' | 'decline') => Promise<HouseInvite>;
+  revokeInvite: (adminUserId: string, inviteId: string) => Promise<void>;
   changeRole: (adminUserId: string, userId: string, role: HouseRole) => Promise<void>;
   removeMember: (adminUserId: string, userId: string) => Promise<void>;
   leaveHouse: (userId: string) => Promise<void>;
@@ -129,6 +136,82 @@ export const createHouseService = ({ repository, syncRepository, clock = () => n
     const member = mapAddMemberResult(await repository.addExistingMember({ adminUserId, email: emailResult.data, now: clock() }));
     await migrateUserHouseData(syncRepository, member.userId, state.house?.id ?? '');
     return member;
+  },
+
+  createInvite: async (adminUserId, rawEmail) => {
+    const emailResult = memberEmailSchema.safeParse(rawEmail);
+    if (!emailResult.success) throw invalidPayload('Invite email is invalid');
+    const state = await requireState(repository, adminUserId);
+    if (state.membership?.role !== 'admin') {
+      throw new AuthServiceError('house_admin_required', 403, 'House admin permission is required');
+    }
+    if (state.house === null) throw new AuthServiceError('house_not_found', 404, 'House not found');
+    // Coherent ordering with phase 1: membership conflicts are reported before
+    // any invite is created, and never masked by invite-state errors.
+    const targetUser = await repository.findUserByEmail(emailResult.data);
+    if (targetUser !== null) {
+      if (state.members.some((member) => member.userId === targetUser.id)) {
+        throw new AuthServiceError('house_user_already_member', 409, 'The account is already a member of this house');
+      }
+      if (await repository.getMembershipForUser(targetUser.id) !== null) {
+        throw new AuthServiceError('house_user_already_in_house', 409, 'The account already belongs to another house');
+      }
+    }
+    const now = clock();
+    const result = await repository.createInvite({
+      houseId: state.house.id,
+      email: emailResult.data,
+      invitedByUserId: adminUserId,
+      now,
+      expiresAt: new Date(now.getTime() + HOUSE_INVITE_TTL_MS),
+    });
+    if (result.kind === 'created') return toHouseInvite(result.invite);
+    if (result.kind === 'admin_required') throw new AuthServiceError('house_admin_required', 403, 'House admin permission is required');
+    if (result.kind === 'already_member') throw new AuthServiceError('house_user_already_member', 409, 'The account is already a member of this house');
+    if (result.kind === 'already_in_house') throw new AuthServiceError('house_user_already_in_house', 409, 'The account already belongs to another house');
+    throw new AuthServiceError('house_not_found', 404, 'House not found');
+  },
+
+  listOutgoingInvites: async (userId) => {
+    const state = await repository.getStateForUser(userId);
+    if (state?.house === null || state?.house === undefined || state.membership?.role !== 'admin') return [];
+    const invites = await repository.listPendingInvitesForHouse(state.house.id, clock());
+    return invites.map(toHouseInvite);
+  },
+
+  listIncomingInvites: async (userId) => {
+    const user = await repository.findUserById(userId);
+    if (user === null) return [];
+    const invites = await repository.listIncomingInvites(user.email, clock());
+    return invites.map(toIncomingHouseInvite);
+  },
+
+  respondToInvite: async (userId, inviteId, action) => {
+    if (action !== 'accept' && action !== 'decline') throw invalidPayload('Invite action is invalid');
+    const result = await repository.respondToInvite({ inviteId, userId, action, now: clock() });
+    if (result.kind === 'accepted' || result.kind === 'already_accepted') {
+      // Membership was created only now, after explicit acceptance; migrate
+      // personal shared data exactly like createHouse does. On failure the
+      // pending marker keeps GET /v1/house retrying the idempotent migration.
+      await migrateUserHouseData(syncRepository, userId, result.invite.houseId);
+      return toHouseInvite(result.invite);
+    }
+    if (result.kind === 'declined') return toHouseInvite(result.invite);
+    if (result.kind === 'not_found') throw new AuthServiceError('house_invite_not_found', 404, 'House invitation was not found');
+    if (result.kind === 'expired') throw new AuthServiceError('house_invite_expired', 409, 'House invitation has expired');
+    if (result.kind === 'email_not_verified') throw new AuthServiceError('house_email_not_verified', 409, 'A verified email is required to accept a house invitation');
+    if (result.kind === 'already_member') throw new AuthServiceError('house_user_already_member', 409, 'The account is already a member of this house');
+    if (result.kind === 'already_in_house') throw new AuthServiceError('house_user_already_in_house', 409, 'The account already belongs to another house');
+    throw new AuthServiceError('house_invite_not_pending', 409, 'House invitation is no longer pending');
+  },
+
+  revokeInvite: async (adminUserId, inviteId) => {
+    const result = await repository.revokeInvite({ adminUserId, inviteId, now: clock() });
+    if (result === 'revoked') return;
+    if (result === 'admin_required') throw new AuthServiceError('house_admin_required', 403, 'House admin permission is required');
+    if (result === 'not_found') throw new AuthServiceError('house_invite_not_found', 404, 'House invitation was not found');
+    if (result === 'expired') throw new AuthServiceError('house_invite_expired', 409, 'House invitation has expired');
+    throw new AuthServiceError('house_invite_not_pending', 409, 'House invitation is no longer pending');
   },
 
   changeRole: async (adminUserId, userId, rawRole) => {

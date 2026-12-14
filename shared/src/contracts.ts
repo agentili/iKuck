@@ -127,6 +127,24 @@ export interface HouseState {
   members: HouseMember[];
 }
 
+export type HouseInviteStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'revoked';
+
+export interface HouseInvite {
+  id: string;
+  houseId: string;
+  /** Normalized (trimmed, lowercase) email the invitation is addressed to. */
+  email: string;
+  invitedByUserId: string | null;
+  status: HouseInviteStatus;
+  createdAt: string;
+  expiresAt: string;
+  respondedAt: string | null;
+}
+
+export interface IncomingHouseInvite extends HouseInvite {
+  houseName: string;
+}
+
 export type DietType = 'omnivore' | 'vegetarian' | 'pescatarian' | 'vegan';
 
 export type EuAllergen =

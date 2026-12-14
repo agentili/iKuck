@@ -19,6 +19,8 @@ export interface HouseRouteDependencies {
 
 const createHouseSchema = z.object({ name: z.string() }).strict();
 const addMemberSchema = z.object({ email: z.string() }).strict();
+const createInviteSchema = z.object({ email: z.string() }).strict();
+const respondInviteSchema = z.object({ action: z.enum(['accept', 'decline']) }).strict();
 const roleSchema = z.object({ role: z.enum(['admin', 'member']) }).strict();
 const pendingAccountQueueSchema = z.object({ mutations: z.array(syncMutationSchema).min(1).max(100) }).strict();
 const guestDietProfileImportSchema = z.object({ mutation: syncMutationSchema }).strict();
@@ -64,6 +66,49 @@ export const registerHouseRoutes = ({ service, authService, rateLimiter, appOrig
     await rateLimiter.enforce('houseAddMember', { ip: request.ip, email, actorId: session.userId });
     const member = await service.addMember(session.userId, email);
     return reply.code(201).send({ member });
+  });
+
+  app.get('/v1/house/invites', async (request) => {
+    const { session } = await requireVerifiedSession(request, authService);
+    const invites = await service.listOutgoingInvites(session.userId);
+    return { invites };
+  });
+
+  app.get('/v1/house/invites/incoming', async (request) => {
+    const { session } = await requireVerifiedSession(request, authService);
+    const invites = await service.listIncomingInvites(session.userId);
+    return { invites };
+  });
+
+  app.post('/v1/house/invites', async (request, reply) => {
+    ensureSameOrigin(request, appOrigin);
+    const { session } = await requireVerifiedSession(request, authService);
+    ensureCsrf(request, session.csrfTokenHash);
+    const { email } = parseBody(createInviteSchema, request.body);
+    await rateLimiter.enforce('houseInvite', { ip: request.ip, email, actorId: session.userId });
+    const invite = await service.createInvite(session.userId, email);
+    return reply.code(201).send({ invite });
+  });
+
+  app.post('/v1/house/invites/:inviteId/respond', async (request) => {
+    ensureSameOrigin(request, appOrigin);
+    const { session } = await requireVerifiedSession(request, authService);
+    ensureCsrf(request, session.csrfTokenHash);
+    const { action } = parseBody(respondInviteSchema, request.body);
+    const { inviteId } = request.params as { inviteId: string };
+    await rateLimiter.enforce('houseInviteRespond', { ip: request.ip, email: session.email, actorId: session.userId });
+    const invite = await service.respondToInvite(session.userId, inviteId, action);
+    return { invite };
+  });
+
+  app.delete('/v1/house/invites/:inviteId', async (request, reply) => {
+    ensureSameOrigin(request, appOrigin);
+    const { session } = await requireVerifiedSession(request, authService);
+    ensureCsrf(request, session.csrfTokenHash);
+    const { inviteId } = request.params as { inviteId: string };
+    await rateLimiter.enforce('houseInvite', { ip: request.ip, email: session.email, actorId: session.userId });
+    await service.revokeInvite(session.userId, inviteId);
+    return reply.code(204).send();
   });
 
   app.patch('/v1/house/members/:userId', async (request) => {

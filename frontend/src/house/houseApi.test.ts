@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { HouseState, PantryLot } from '@ikuck/shared/contracts';
 import type { ApiRequest, ApiRequestOptions } from '../api/apiClient';
-import { addHouseMember, changeHouseMemberRole, createHouse, fetchHouseState, importPersonalHouseData, leaveHouse, removeHouseMember } from './houseApi';
+import { addHouseMember, changeHouseMemberRole, createHouse, createHouseInvite, fetchHouseState, fetchIncomingHouseInvites, fetchOutgoingHouseInvites, importPersonalHouseData, leaveHouse, removeHouseMember, respondToHouseInvite, revokeHouseInvite } from './houseApi';
 
 const state: HouseState = { house: null, membership: null, members: [] };
 
@@ -43,5 +43,25 @@ describe('house api', () => {
       body: { deviceId: 'device-1', lots, stapleIds: ['salt'] },
       csrfToken: 'csrf',
     });
+  });
+
+  it('uses the invitation endpoints with csrf on every mutation', async () => {
+    const request = vi.fn(async <T>(...args: [string, ApiRequestOptions?]): Promise<T> => {
+      void args;
+      return {} as T;
+    });
+    await fetchOutgoingHouseInvites(request as unknown as ApiRequest);
+    await fetchIncomingHouseInvites(request as unknown as ApiRequest);
+    await createHouseInvite('member@example.com', 'csrf', request as unknown as ApiRequest);
+    await respondToHouseInvite('invite/1', 'accept', 'csrf', request as unknown as ApiRequest);
+    await respondToHouseInvite('invite-2', 'decline', 'csrf', request as unknown as ApiRequest);
+    await revokeHouseInvite('invite/3', 'csrf', request as unknown as ApiRequest);
+
+    expect(request).toHaveBeenNthCalledWith(1, '/v1/house/invites');
+    expect(request).toHaveBeenNthCalledWith(2, '/v1/house/invites/incoming');
+    expect(request).toHaveBeenNthCalledWith(3, '/v1/house/invites', { method: 'POST', body: { email: 'member@example.com' }, csrfToken: 'csrf' });
+    expect(request).toHaveBeenNthCalledWith(4, '/v1/house/invites/invite%2F1/respond', { method: 'POST', body: { action: 'accept' }, csrfToken: 'csrf' });
+    expect(request).toHaveBeenNthCalledWith(5, '/v1/house/invites/invite-2/respond', { method: 'POST', body: { action: 'decline' }, csrfToken: 'csrf' });
+    expect(request).toHaveBeenNthCalledWith(6, '/v1/house/invites/invite%2F3', { method: 'DELETE', csrfToken: 'csrf' });
   });
 });

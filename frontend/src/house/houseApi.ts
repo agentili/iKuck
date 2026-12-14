@@ -1,4 +1,4 @@
-import type { HouseMember, HouseRole, HouseState, PantryLot } from '@ikuck/shared/contracts';
+import type { HouseInvite, HouseMember, HouseRole, HouseState, IncomingHouseInvite, PantryLot } from '@ikuck/shared/contracts';
 import type { PantryMergeSummary } from '@ikuck/shared/pantryMerge';
 import { apiRequest, type ApiRequest } from '../api/apiClient';
 
@@ -54,5 +54,38 @@ export const removeHouseMember = (userId: string, csrfToken: string, request: Ap
 
 export const leaveHouse = (csrfToken: string, request: ApiRequest = apiRequest): Promise<void> => request<void>('/v1/house/leave', {
   method: 'POST',
+  csrfToken,
+});
+
+export interface HouseInviteResponse {
+  invite: HouseInvite;
+}
+
+export interface HouseInvitesResponse {
+  invites: HouseInvite[];
+}
+
+export interface IncomingHouseInvitesResponse {
+  invites: IncomingHouseInvite[];
+}
+
+export const fetchOutgoingHouseInvites = (request: ApiRequest = apiRequest): Promise<HouseInvitesResponse> => request<HouseInvitesResponse>('/v1/house/invites');
+
+export const fetchIncomingHouseInvites = (request: ApiRequest = apiRequest): Promise<IncomingHouseInvitesResponse> => request<IncomingHouseInvitesResponse>('/v1/house/invites/incoming');
+
+export const createHouseInvite = (email: string, csrfToken: string, request: ApiRequest = apiRequest): Promise<HouseInviteResponse> => request<HouseInviteResponse>('/v1/house/invites', {
+  method: 'POST',
+  body: { email },
+  csrfToken,
+});
+
+export const respondToHouseInvite = (inviteId: string, action: 'accept' | 'decline', csrfToken: string, request: ApiRequest = apiRequest): Promise<HouseInviteResponse> => request<HouseInviteResponse>(`/v1/house/invites/${encodeURIComponent(inviteId)}/respond`, {
+  method: 'POST',
+  body: { action },
+  csrfToken,
+});
+
+export const revokeHouseInvite = (inviteId: string, csrfToken: string, request: ApiRequest = apiRequest): Promise<void> => request<void>(`/v1/house/invites/${encodeURIComponent(inviteId)}`, {
+  method: 'DELETE',
   csrfToken,
 });
