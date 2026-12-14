@@ -157,7 +157,8 @@ export const RecipeDetailModal = memo(({
         : undefined;
     if (code === 'network_error') return 'Servizio non raggiungibile: riprova più tardi.';
     if (code === 'ai_consent_required') return 'Consenso AI richiesto.';
-    if (code === 'ai_daily_limit_reached') return 'Limite giornaliero AI raggiunto.';
+    if (code === 'ai_daily_limit_reached') return 'Limite giornaliero AI raggiunto. Il limite si resetta a mezzanotte UTC: riprova domani.';
+    if (code === 'ai_generations_disabled') return 'Le generazioni AI sono temporaneamente disabilitate. Il servizio riprenderà appena riabilitate.';
     return 'Operazione non riuscita. Riprova.';
   };
 

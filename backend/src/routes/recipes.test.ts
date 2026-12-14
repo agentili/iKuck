@@ -890,8 +890,10 @@ describe('POST /v1/recipes/generate', () => {
       });
       expect(response.json()).not.toHaveProperty('recipe');
       expect(provider.generate).toHaveBeenCalledOnce();
-      expect(commit).not.toHaveBeenCalled();
-      expect(release).toHaveBeenCalledOnce();
+      // Issue #93: the provider was reached and returned a draft, so the
+      // attempt consumes quota even though the draft is rejected downstream.
+      expect(commit).toHaveBeenCalledOnce();
+      expect(release).not.toHaveBeenCalled();
     } finally {
       await app.close();
     }
@@ -1444,6 +1446,84 @@ describe('POST /v1/recipes/generate', () => {
     const response = await generate(app);
     expect(response.statusCode).toBe(429);
     expect(response.json()).toMatchObject({ code: 'ai_daily_limit_reached' });
+    await app.close();
+  });
+});
+
+// Issue #93: kill-switch on the pantry generation route — stable 503 code,
+// provider never called, local (non-AI) paths untouched.
+describe('AI kill-switch on recipe generation (issue #93)', () => {
+  it('returns 503 ai_generations_disabled without calling the provider', async () => {
+    const reserve = vi.fn(async () => ({
+      quota: { allowed: false, used: 0, remaining: 0, disabled: true },
+      commit: vi.fn(async () => undefined),
+      release: vi.fn(async () => undefined),
+    }));
+    const limiter = {
+      consume: vi.fn(async () => ({ allowed: false, used: 0, remaining: 0, disabled: true })),
+      reserve,
+    };
+    const provider = { generate: vi.fn().mockResolvedValue(draft) };
+    const { app } = createRecipeApp({ bypassConsent: true, limiter, provider });
+
+    const response = await generate(app);
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({ code: 'ai_generations_disabled' });
+    expect(provider.generate).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it('mid-loop quota exhaustion stops provider retries (no free attempts)', async () => {
+    // First attempt returns a draft identical to a saved recipe (novelty
+    // conflict); the second reserve is denied, so the provider must not be
+    // called again for this request.
+    let used = 0;
+    const commits: Array<ReturnType<typeof vi.fn>> = [];
+    const releases: Array<ReturnType<typeof vi.fn>> = [];
+    const limiter: GenerationRateLimiter = {
+      consume: vi.fn(async () => {
+        used += 1;
+        return { allowed: used <= 1, used, remaining: Math.max(0, 1 - used) };
+      }),
+      reserve: vi.fn(async () => {
+        used += 1;
+        const commit = vi.fn(async () => undefined);
+        const release = vi.fn(async () => { used -= 1; });
+        commits.push(commit);
+        releases.push(release);
+        return {
+          quota: { allowed: used <= 1, used, remaining: Math.max(0, 1 - used) },
+          commit,
+          release,
+        };
+      }),
+    };
+    const provider = { generate: vi.fn().mockResolvedValue(draft) };
+    const { app } = createRecipeApp({ bypassConsent: true, limiter, provider });
+
+    const saved = await app.inject({
+      method: 'POST',
+      url: '/v1/ai-recipes/save',
+      headers,
+      payload: {
+        recipe: {
+          ...draft,
+          id: '11111111-1111-4111-8111-111111111111',
+          source: 'ai',
+          createdAt: '2026-09-24T00:00:00.000Z',
+          updatedAt: '2026-09-24T00:00:00.000Z',
+        },
+      },
+    });
+    expect(saved.statusCode).toBe(200);
+
+    const response = await generate(app);
+
+    expect(response.statusCode).toBe(200);
+    expect(provider.generate).toHaveBeenCalledTimes(1);
+    expect(commits.reduce((total, fn) => total + fn.mock.calls.length, 0)).toBe(1);
+    expect(releases.reduce((total, fn) => total + fn.mock.calls.length, 0)).toBe(0);
     await app.close();
   });
 });

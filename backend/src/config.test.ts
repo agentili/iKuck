@@ -252,4 +252,37 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ NODE_ENV: 'development', BRING_CANDIDATE_TTL_DAYS: '0' })).toThrow();
     expect(() => loadConfig({ NODE_ENV: 'development', BRING_CANDIDATE_TTL_DAYS: '1.5' })).toThrow();
   });
+
+  it('defaults the AI generation daily limit to 5 with generations enabled', () => {
+    expect(loadConfig({ NODE_ENV: 'development' })).toMatchObject({
+      aiGenerationDailyLimit: 5,
+      aiGenerationsDisabled: false,
+    });
+  });
+
+  it('parses the AI generation daily limit and kill-switch from the environment', () => {
+    expect(loadConfig({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://ikuck:***@database:5432/ikuck',
+      REDIS_URL: 'redis://cache:6379',
+      APP_ORIGIN: 'https://ikuck.example',
+      AI_GENERATION_DAILY_LIMIT: '20',
+      AI_GENERATIONS_DISABLED: 'true',
+    })).toMatchObject({ aiGenerationDailyLimit: 20, aiGenerationsDisabled: true });
+  });
+
+  it('rejects invalid AI generation limits and kill-switch values at startup (fail-fast)', () => {
+    const base = {
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://ikuck:***@database:5432/ikuck',
+      REDIS_URL: 'redis://cache:6379',
+      APP_ORIGIN: 'https://ikuck.example',
+    };
+    for (const AI_GENERATION_DAILY_LIMIT of ['0', '-1', 'abc', '5.5', '1001']) {
+      expect(() => loadConfig({ ...base, AI_GENERATION_DAILY_LIMIT })).toThrow();
+    }
+    for (const AI_GENERATIONS_DISABLED of ['yes', '1', 'TRUE']) {
+      expect(() => loadConfig({ ...base, AI_GENERATIONS_DISABLED })).toThrow();
+    }
+  });
 });

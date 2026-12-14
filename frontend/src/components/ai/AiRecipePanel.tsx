@@ -57,7 +57,8 @@ const errorMessage = (error: unknown, fromTitle = false): string => {
       ? (error as { code?: unknown }).code
       : undefined;
 
-  if (code === 'ai_daily_limit_reached') return 'Hai raggiunto il limite giornaliero per le ricette AI.';
+  if (code === 'ai_daily_limit_reached') return 'Hai raggiunto il limite giornaliero per le ricette AI. Il limite si resetta a mezzanotte UTC; riprova domani.';
+  if (code === 'ai_generations_disabled') return 'Le generazioni AI sono temporaneamente disabilitate. Il servizio riprenderà appena riabilitate.';
   if (code === 'ai_consent_required') return fromTitle
     ? TITLE_GENERATION_UNAVAILABLE
     : 'Salva il consenso prima di generare una ricetta AI.';

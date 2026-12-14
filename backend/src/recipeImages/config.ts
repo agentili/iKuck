@@ -5,6 +5,10 @@ const schema = z.object({
   RECIPE_IMAGE_MODEL: z.string().min(1).optional(),
   RECIPE_IMAGE_VISION_MODEL: z.string().min(1).optional(),
   RECIPE_IMAGE_DAILY_LIMIT: z.coerce.number().int().min(1).max(100).default(5),
+  // Global AI kill-switch (issue #93): shared with the main config so the
+  // API routes and the image worker refuse generation work identically.
+  // The separate RECIPE_IMAGE_DAILY_LIMIT quota is unchanged.
+  AI_GENERATIONS_DISABLED: z.enum(['true', 'false']).default('false'),
 
   OPENAI_API_KEY: z.string().optional(), GEMINI_API_KEY: z.string().optional(),
   RECIPE_PROVIDER: z.enum(['openai', 'gemini']).default('openai'),
@@ -17,6 +21,6 @@ export function imageConfig(env: NodeJS.ProcessEnv = process.env) {
   if (enabled && (!apiKey || !value.RECIPE_IMAGE_MODEL || !value.RECIPE_IMAGE_VISION_MODEL)) {
     throw new Error('Recipe images require image/vision models and provider credentials');
   }
-  return { enabled, provider, apiKey: apiKey ?? '', model: value.RECIPE_IMAGE_MODEL ?? '', visionModel: value.RECIPE_IMAGE_VISION_MODEL ?? '', dailyLimit: value.RECIPE_IMAGE_DAILY_LIMIT };
+  return { enabled, provider, apiKey: apiKey ?? '', model: value.RECIPE_IMAGE_MODEL ?? '', visionModel: value.RECIPE_IMAGE_VISION_MODEL ?? '', dailyLimit: value.RECIPE_IMAGE_DAILY_LIMIT, generationsDisabled: value.AI_GENERATIONS_DISABLED === 'true' };
 }
 export type ImageConfig = ReturnType<typeof imageConfig>;

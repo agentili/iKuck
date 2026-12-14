@@ -18,7 +18,7 @@ const url = process.env.INTEGRATION_DATABASE_URL;
   const owner = randomUUID(); const other = randomUUID(); const house = randomUUID();
   const origin = 'https://images.test';
   const headers = { cookie: 'ikuck_session=owner', origin, 'x-csrf-token': 'image-csrf' };
-  const config = { enabled: true, provider: 'openai' as const, apiKey: 'test', model: 'test', visionModel: 'test', dailyLimit: 5 };
+  const config = { enabled: true, provider: 'openai' as const, apiKey: 'test', model: 'test', visionModel: 'test', dailyLimit: 5, generationsDisabled: false };
   const auth = { authenticate: async (token: string) => token === 'owner' ? {
     id: 'image-session', userId: owner, email: 'images@example.com', emailVerifiedAt: new Date(),
     csrfTokenHash: hashOpaqueToken('image-csrf'), expiresAt: new Date('2099-01-01'),

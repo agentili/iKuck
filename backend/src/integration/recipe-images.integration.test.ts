@@ -16,7 +16,7 @@ const url = process.env.INTEGRATION_DATABASE_URL;
   const database = createDatabase(url!, { max: 5 });
   const db = database.db;
   const userId = randomUUID();
-  const config = { enabled: true, provider: 'openai' as const, apiKey: 'test', model: 'test', visionModel: 'test', dailyLimit: 5 };
+  const config = { enabled: true, provider: 'openai' as const, apiKey: 'test', model: 'test', visionModel: 'test', dailyLimit: 5, generationsDisabled: false };
   const runImageTick = async () => {
     const [job] = await db.execute(sql`SELECT id FROM recipe_image_jobs WHERE user_id=${userId} AND state='pending' ORDER BY available_at LIMIT 1`);
     if (job) await tick(db,config,provider,String(job.id));

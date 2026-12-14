@@ -8,7 +8,9 @@ import { COMMONS_ASSET_PROVENANCE, hasImageConsent } from './generation.js';
 type Database = ApplicationDatabase['db'];
 class StaleImageClaim extends Error {}
 export async function runImageTick(db: Database, config: ImageConfig, provider = createImageProvider(config), targetJobId?: string) {
-  if (!config.enabled) return;
+  // Kill-switch globale (#93): nessun claim, nessuna chiamata provider e
+  // nessuna quota immagine consumata; i job restano in coda per la ripresa.
+  if (!config.enabled || config.generationsDisabled) return;
   const job = await db.transaction(async claim => {
     // The helper is deliberately absent before 0020. No claim or cleanup is
     // allowed until the database supports the same policy as this worker.

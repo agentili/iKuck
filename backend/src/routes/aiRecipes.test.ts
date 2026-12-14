@@ -779,8 +779,10 @@ describe('AI recipe routes', () => {
     expect(response.statusCode).toBe(422);
     expect(response.json()).toMatchObject({ code: 'ai_recipe_not_novel' });
     expect(provider.generate).toHaveBeenCalledTimes(3);
-    expect(commit).not.toHaveBeenCalled();
-    expect(release).toHaveBeenCalledOnce();
+    // Issue #93: each of the 3 novelty retries reached the provider, so each
+    // consumes one quota unit (commit x3, never released).
+    expect(commit).toHaveBeenCalledTimes(3);
+    expect(release).not.toHaveBeenCalled();
     await app.close();
   });
 
@@ -806,7 +808,7 @@ describe('AI recipe routes', () => {
     await app.close();
   });
 
-  it('commits quota only after provider success and releases it on provider failure', async () => {
+  it('commits quota for every attempt that reaches the provider (success, failure, invalid draft, timeout)', async () => {
     const commit = vi.fn().mockResolvedValue(undefined);
     const release = vi.fn().mockResolvedValue(undefined);
     const limiter: GenerationRateLimiter = {
@@ -842,9 +844,12 @@ describe('AI recipe routes', () => {
     await consent(failed.app, true);
 
     await expect(generate(failed.app)).resolves.toMatchObject({ statusCode: 503 });
-    expect(failedCommit).not.toHaveBeenCalled();
-    expect(failedRelease).toHaveBeenCalledOnce();
+    // Issue #93: the provider was reached (and failed) — the attempt consumed
+    // a provider call, so quota is committed, not released.
+    expect(failedCommit).toHaveBeenCalledOnce();
+    expect(failedRelease).not.toHaveBeenCalled();
 
+    const invalidCommit = vi.fn().mockResolvedValue(undefined);
     const invalidRelease = vi.fn().mockResolvedValue(undefined);
     const invalid = createAiApp({
       provider: { generate: vi.fn().mockResolvedValue({ ...generatedDraft, title: '' }) },
@@ -852,15 +857,17 @@ describe('AI recipe routes', () => {
         consume: vi.fn(),
         reserve: vi.fn().mockResolvedValue({
           quota: { allowed: true, used: 1, remaining: 4 },
-          commit: vi.fn().mockResolvedValue(undefined),
+          commit: invalidCommit,
           release: invalidRelease,
         }),
       },
     });
     await consent(invalid.app, true);
     await expect(generate(invalid.app)).resolves.toMatchObject({ statusCode: 503 });
-    expect(invalidRelease).toHaveBeenCalledOnce();
+    expect(invalidCommit).toHaveBeenCalledOnce();
+    expect(invalidRelease).not.toHaveBeenCalled();
 
+    const timeoutCommit = vi.fn().mockResolvedValue(undefined);
     const timeoutRelease = vi.fn().mockResolvedValue(undefined);
     const timedOut = createAiApp({
       provider: { generate: vi.fn().mockRejectedValue(new ProviderTimeoutError('recipes')) },
@@ -868,14 +875,15 @@ describe('AI recipe routes', () => {
         consume: vi.fn(),
         reserve: vi.fn().mockResolvedValue({
           quota: { allowed: true, used: 1, remaining: 4 },
-          commit: vi.fn().mockResolvedValue(undefined),
+          commit: timeoutCommit,
           release: timeoutRelease,
         }),
       },
     });
     await consent(timedOut.app, true);
     await expect(generate(timedOut.app)).resolves.toMatchObject({ statusCode: 503 });
-    expect(timeoutRelease).toHaveBeenCalledOnce();
+    expect(timeoutCommit).toHaveBeenCalledOnce();
+    expect(timeoutRelease).not.toHaveBeenCalled();
 
     await app.close();
     await failed.app.close();
@@ -1172,6 +1180,228 @@ describe('AI recipe routes', () => {
       payload: { recipe: draft, extra: true },
     });
     expect(unexpected.statusCode).toBe(400);
+    await app.close();
+  });
+});
+
+// Issue #93: real daily quota — every provider attempt consumes one unit,
+// kill-switch denies before any provider call. Non-vacuous: each test fails
+// if counting returns to one reservation per request or the limit returns
+// to 10000.
+describe('AI quota per provider attempt (issue #93)', () => {
+  const countingLimiter = (dailyLimit = 5) => {
+    let used = 0;
+    const commits: Array<ReturnType<typeof vi.fn>> = [];
+    const releases: Array<ReturnType<typeof vi.fn>> = [];
+    const limiter: GenerationRateLimiter = {
+      consume: vi.fn(async () => {
+        used += 1;
+        return { allowed: used <= dailyLimit, used, remaining: Math.max(0, dailyLimit - used) };
+      }),
+      reserve: vi.fn(async () => {
+        used += 1;
+        const allowed = used <= dailyLimit;
+        const commit = vi.fn(async () => undefined);
+        const release = vi.fn(async () => { used -= 1; });
+        commits.push(commit);
+        releases.push(release);
+        return {
+          quota: {
+            allowed,
+            used,
+            remaining: Math.max(0, dailyLimit - used),
+            ...(allowed ? {} : { retryAfterSeconds: 3600 }),
+          },
+          commit,
+          release,
+        };
+      }),
+    };
+    const settleCounts = () => ({
+      commitCount: commits.reduce((total, fn) => total + fn.mock.calls.length, 0),
+      releaseCount: releases.reduce((total, fn) => total + fn.mock.calls.length, 0),
+      reserveCount: (limiter.reserve as ReturnType<typeof vi.fn>).mock.calls.length,
+    });
+    return { limiter, settleCounts };
+  };
+
+  const duplicateDraft: GeneratedRecipeDraft = {
+    title: 'Ceci croccanti',
+    description: 'Una ricetta semplice e veloce.',
+    ingredients: [{ name: 'Ceci', amount: '240 g' }],
+    steps: ['Scola i ceci.', 'Rosolali in padella.'],
+    diets: ['vegan'],
+    allergens: [],
+  };
+
+  it('consumes one quota unit per novelty retry attempt', async () => {
+    const novelDraft: GeneratedRecipeDraft = {
+      ...duplicateDraft,
+      title: 'Zuppa di ceci e spinaci',
+      ingredients: [
+        { name: 'Ceci', amount: '240 g' },
+        { name: 'Spinaci', amount: '200 g' },
+        { name: 'Carote', amount: '2' },
+      ],
+    };
+    const provider: RecipeGenerationProvider = {
+      generate: vi.fn()
+        .mockResolvedValueOnce(duplicateDraft)
+        .mockResolvedValueOnce(duplicateDraft)
+        .mockResolvedValueOnce(novelDraft),
+    };
+    const { limiter, settleCounts } = countingLimiter();
+    const { app } = createAiApp({ provider, limiter });
+    await consent(app, true);
+
+    const response = await generate(app, {
+      existingRecipes: [{
+        title: duplicateDraft.title,
+        ingredients: duplicateDraft.ingredients,
+      }],
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(provider.generate).toHaveBeenCalledTimes(3);
+    expect(response.json().quota).toMatchObject({ used: 3, remaining: 2 });
+    expect(settleCounts()).toEqual({ commitCount: 3, releaseCount: 0, reserveCount: 3 });
+    await app.close();
+  });
+
+  it('does not refund attempts exhausted by novelty conflicts', async () => {
+    const provider: RecipeGenerationProvider = { generate: vi.fn().mockResolvedValue(duplicateDraft) };
+    const { limiter, settleCounts } = countingLimiter();
+    const { app } = createAiApp({ provider, limiter });
+    await consent(app, true);
+
+    const response = await generate(app, {
+      existingRecipes: [{
+        title: duplicateDraft.title,
+        ingredients: duplicateDraft.ingredients,
+      }],
+    });
+
+    expect(response.statusCode).toBe(422);
+    expect(response.json()).toMatchObject({ code: 'ai_recipe_not_novel' });
+    expect(provider.generate).toHaveBeenCalledTimes(3);
+    expect(settleCounts()).toEqual({ commitCount: 3, releaseCount: 0, reserveCount: 3 });
+    await app.close();
+  });
+
+  it('stops with 429 mid-loop when the daily limit is reached, without extra provider calls', async () => {
+    const provider: RecipeGenerationProvider = { generate: vi.fn().mockResolvedValue(duplicateDraft) };
+    const { limiter, settleCounts } = countingLimiter(1);
+    const { app } = createAiApp({ provider, limiter });
+    await consent(app, true);
+
+    const response = await generate(app, {
+      existingRecipes: [{
+        title: duplicateDraft.title,
+        ingredients: duplicateDraft.ingredients,
+      }],
+    });
+
+    expect(response.statusCode).toBe(429);
+    expect(response.json()).toMatchObject({ code: 'ai_daily_limit_reached' });
+    expect(response.json().message).toContain('midnight UTC');
+    expect(provider.generate).toHaveBeenCalledTimes(1);
+    expect(settleCounts().commitCount).toBe(1);
+    expect(settleCounts().releaseCount).toBe(0);
+    await app.close();
+  });
+
+  it('kill-switch: returns 503 ai_generations_disabled and never calls the provider', async () => {
+    const provider: RecipeGenerationProvider = { generate: vi.fn().mockResolvedValue(generatedDraft) };
+    const limiter: GenerationRateLimiter = {
+      consume: vi.fn(async () => ({ allowed: false, used: 0, remaining: 0, disabled: true })),
+      reserve: vi.fn(async () => ({
+        quota: { allowed: false, used: 0, remaining: 0, disabled: true },
+        commit: vi.fn(async () => undefined),
+        release: vi.fn(async () => undefined),
+      })),
+    };
+    const { app } = createAiApp({ provider, limiter });
+    await consent(app, true);
+
+    const response = await generate(app);
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({ code: 'ai_generations_disabled' });
+    expect(provider.generate).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it('consumes the attempt when the provider was reached but failed', async () => {
+    const provider: RecipeGenerationProvider = { generate: vi.fn().mockRejectedValue(new Error('provider failed')) };
+    const { limiter, settleCounts } = countingLimiter();
+    const { app } = createAiApp({ provider, limiter });
+    await consent(app, true);
+
+    const response = await generate(app);
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({ code: 'provider_unavailable' });
+    expect(provider.generate).toHaveBeenCalledTimes(1);
+    expect(settleCounts()).toEqual({ commitCount: 1, releaseCount: 0, reserveCount: 1 });
+    await app.close();
+  });
+
+  const grantDinnerConsent = async (app: ReturnType<typeof createApp>) => {
+    const enabled = await consent(app, true);
+    const granted = await app.inject({
+      method: 'PUT',
+      url: '/v1/ai-recipes/consent',
+      headers,
+      payload: { dinnerProvider: 'openai', expectedRevision: enabled.updatedAt },
+    });
+    expect(granted.statusCode).toBe(200);
+  };
+
+  it('kill-switch: dinner reconstruction returns 503 ai_generations_disabled without calling the provider', async () => {
+    const dinnerProvider: DinnerReconstructionProvider = { reconstruct: vi.fn().mockResolvedValue([]) };
+    const limiter: GenerationRateLimiter = {
+      consume: vi.fn(async () => ({ allowed: false, used: 0, remaining: 0, disabled: true })),
+      reserve: vi.fn(async () => ({
+        quota: { allowed: false, used: 0, remaining: 0, disabled: true },
+        commit: vi.fn(async () => undefined),
+        release: vi.fn(async () => undefined),
+      })),
+    };
+    const { app } = createAiApp({ dinnerProvider, limiter });
+    await grantDinnerConsent(app);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/v1/ai-dinner-reconstruction',
+      headers,
+      payload: { dinnerText: 'Pasta e ceci', servings: 2 },
+    });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({ code: 'ai_generations_disabled' });
+    expect(dinnerProvider.reconstruct).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it('consumes the dinner attempt when the provider returns invalid output', async () => {
+    const dinnerProvider: DinnerReconstructionProvider = {
+      reconstruct: vi.fn().mockResolvedValue([{ draftId: 'x' }] as never),
+    };
+    const { limiter, settleCounts } = countingLimiter();
+    const { app } = createAiApp({ dinnerProvider, limiter });
+    await grantDinnerConsent(app);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/v1/ai-dinner-reconstruction',
+      headers,
+      payload: { dinnerText: 'Pasta e ceci', servings: 2 },
+    });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({ code: 'provider_unavailable' });
+    expect(dinnerProvider.reconstruct).toHaveBeenCalledTimes(1);
+    expect(settleCounts()).toEqual({ commitCount: 1, releaseCount: 0, reserveCount: 1 });
     await app.close();
   });
 });

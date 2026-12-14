@@ -118,7 +118,7 @@ describe('deployment contracts', () => {
       expect(worker).toBeDefined();
       expect(worker.profiles).toBeUndefined();
       expect(worker.command).toEqual(['node', 'dist/recipeImages/worker.js']);
-      for (const name of ['RECIPE_IMAGES_ENABLED', 'RECIPE_IMAGE_PROVIDER', 'RECIPE_IMAGE_MODEL', 'RECIPE_IMAGE_VISION_MODEL', 'RECIPE_IMAGE_DAILY_LIMIT']) {
+      for (const name of ['RECIPE_IMAGES_ENABLED', 'RECIPE_IMAGE_PROVIDER', 'RECIPE_IMAGE_MODEL', 'RECIPE_IMAGE_VISION_MODEL', 'RECIPE_IMAGE_DAILY_LIMIT', 'AI_GENERATIONS_DISABLED']) {
         expect(worker.environment).toHaveProperty(name);
         expect(worker.environment?.[name]).toEqual(compose.services.api.environment?.[name]);
       }

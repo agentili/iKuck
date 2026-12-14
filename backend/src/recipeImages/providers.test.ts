@@ -2,13 +2,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import sharp from 'sharp';
 import { createImageProvider, normalizeImage } from './providers.js';
 import { imageConfig } from './config.js';
-const config = { enabled: true, provider: 'openai' as const, apiKey: 'test', model: 'image-test', visionModel: 'vision-test', dailyLimit: 5 };
+const config = { enabled: true, provider: 'openai' as const, apiKey: 'test', model: 'image-test', visionModel: 'vision-test', dailyLimit: 5, generationsDisabled: false };
 afterEach(() => vi.unstubAllGlobals());
 describe('recipe images', () => {
   it('requires explicit configuration only when enabled', () => {
     expect(imageConfig({}).enabled).toBe(false);
     expect(() => imageConfig({ RECIPE_IMAGES_ENABLED: 'true' })).toThrow();
     expect(imageConfig({ RECIPE_IMAGES_ENABLED: 'true', OPENAI_API_KEY: 'test', RECIPE_IMAGE_MODEL: 'image-test', RECIPE_IMAGE_VISION_MODEL: 'vision-test' }).enabled).toBe(true);
+  });
+  it('parses the global AI generations kill-switch without changing the separate image quota', () => {
+    expect(imageConfig({}).generationsDisabled).toBe(false);
+    expect(imageConfig({ AI_GENERATIONS_DISABLED: 'true' }).generationsDisabled).toBe(true);
+    expect(imageConfig({ AI_GENERATIONS_DISABLED: 'true' }).dailyLimit).toBe(5);
+    expect(() => imageConfig({ AI_GENERATIONS_DISABLED: 'yes' })).toThrow();
   });
   it('rejects invalid image bytes and normalizes dimensions', async () => {
     await expect(normalizeImage(Buffer.from('not an image'))).rejects.toThrow();

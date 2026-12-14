@@ -92,6 +92,14 @@ describe('RecipeImageGeneration', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Genera immagine' })).toBeEnabled());
   });
 
+  it('explains the AI generations kill-switch for image generation', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ code: 'ai_generations_disabled' }, 503)));
+    render(<RecipeImageGeneration recipeId="pollo-al-limone" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Genera immagine' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Le generazioni AI sono temporaneamente disabilitate');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Genera immagine' })).toBeEnabled());
+  });
+
   it('keeps generation disabled for guests', () => {
     useAuthStore.setState({ user: null, csrfToken: null });
     render(<RecipeImageGeneration />);

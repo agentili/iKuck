@@ -169,6 +169,26 @@ const releaseGeneration = async (reservation: GenerationRateReservation): Promis
   await reservation.release().catch(() => undefined);
 };
 
+// Issue #93 quota errors: stable codes, reset at UTC midnight, no provider
+// call is made once either error is thrown.
+const generationsDisabledError = (): AuthServiceError => (
+  new AuthServiceError('ai_generations_disabled', 503, 'AI generations are temporarily disabled')
+);
+
+const dailyLimitExceededError = (): AuthServiceError => (
+  new AuthServiceError('ai_daily_limit_reached', 429, 'Daily AI generation limit reached; quota resets at midnight UTC')
+);
+
+const assertGenerationQuotaAllowed = (quota: GenerationRateReservation['quota']): void => {
+  if (quota.disabled === true) throw generationsDisabledError();
+  if (!quota.allowed) throw dailyLimitExceededError();
+};
+
+/** Commits a consumed attempt (provider reached); commit failures never mask the attempt outcome. */
+const commitGeneration = async (reservation: GenerationRateReservation): Promise<void> => {
+  await reservation.commit().catch(() => undefined);
+};
+
 const createReplyAbortSignal = (reply: FastifyReply): { signal: AbortSignal; dispose: () => void } => {
   const controller = new AbortController();
   const abortOnClose = () => {
@@ -267,42 +287,54 @@ export const registerAiRecipeRoutes = ({
       ...savedReferences.slice(30, 50),
     ]).slice(0, MAX_NOVELTY_REFERENCES_IN_PROMPT);
 
-    let reservation: GenerationRateReservation;
-    try {
-      reservation = await reserveGeneration(limiter, session.userId);
-    } catch {
-      throw new AuthServiceError('provider_unavailable', 503, 'AI recipe provider is unavailable');
-    }
-    const { quota } = reservation;
-    if (!quota.allowed) {
-      throw new AuthServiceError('ai_daily_limit_reached', 429, 'Daily AI recipe limit reached');
-    }
-
+    // Issue #93: one quota unit is reserved before EACH provider attempt and
+    // committed as soon as the provider is reached (returned draft, provider
+    // error, or rejected draft all consumed a provider call). Only failures
+    // before dispatch (consent/capacity aborts) release the reservation.
     let draft: GeneratedRecipeDraft | null = null;
     let noveltyConflict: ReturnType<typeof findRecipeNoveltyConflict> = null;
     const rejectedRecipes: RecipeReference[] = [];
     const requestAbort = createReplyAbortSignal(reply);
+    let quota: GenerationRateReservation['quota'] | null = null;
     try {
       for (let attempt = 0; attempt < MAX_NOVELTY_GENERATION_ATTEMPTS; attempt += 1) {
+        let reservation: GenerationRateReservation;
+        try {
+          reservation = await reserveGeneration(limiter, session.userId);
+        } catch {
+          throw new AuthServiceError('provider_unavailable', 503, 'AI recipe provider is unavailable');
+        }
+        assertGenerationQuotaAllowed(reservation.quota);
+        quota = reservation.quota;
         const existingRecipes = uniqueRecipeReferences([
           ...rejectedRecipes.slice(-10),
           ...basePromptReferences,
         ]).slice(0, MAX_NOVELTY_REFERENCES_IN_PROMPT);
-        draft = await repository.withAiConsentDispatch(session.userId, { kind: 'home', provider: recipeProvider }, async () => {
-          try {
-            return parseGeneratedRecipeDraft(await provider.generate({
-              ...(parsed.data.dishTitle === undefined ? {} : { dishTitle: parsed.data.dishTitle }),
-              ...(parsed.data.dishDescription === undefined ? {} : { dishDescription: parsed.data.dishDescription }),
-              ingredients: parsed.data.ingredients,
-              constraints: parsed.data.constraints,
-              dietProfile: parsed.data.dietProfile as DietProfilePayload,
-              existingRecipes,
-              signal: requestAbort.signal,
-            }));
-          } catch {
-            throw new AuthServiceError('provider_unavailable', 503, 'AI recipe provider is unavailable');
-          }
-        }, requestAbort.signal);
+        let providerReached = false;
+        try {
+          draft = await repository.withAiConsentDispatch(session.userId, { kind: 'home', provider: recipeProvider }, async () => {
+            providerReached = true;
+            try {
+              return parseGeneratedRecipeDraft(await provider.generate({
+                ...(parsed.data.dishTitle === undefined ? {} : { dishTitle: parsed.data.dishTitle }),
+                ...(parsed.data.dishDescription === undefined ? {} : { dishDescription: parsed.data.dishDescription }),
+                ingredients: parsed.data.ingredients,
+                constraints: parsed.data.constraints,
+                dietProfile: parsed.data.dietProfile as DietProfilePayload,
+                existingRecipes,
+                signal: requestAbort.signal,
+              }));
+            } catch {
+              throw new AuthServiceError('provider_unavailable', 503, 'AI recipe provider is unavailable');
+            }
+          }, requestAbort.signal);
+        } catch (error) {
+          if (providerReached) await commitGeneration(reservation);
+          else await releaseGeneration(reservation);
+          throw error;
+        }
+        if (providerReached) await commitGeneration(reservation);
+        else await releaseGeneration(reservation);
         if (draft === null) {
           throw new AuthServiceError('provider_unavailable', 503, 'AI recipe provider is unavailable');
         }
@@ -314,7 +346,6 @@ export const registerAiRecipeRoutes = ({
         throw new AuthServiceError('provider_unavailable', 503, 'AI recipe provider is unavailable');
       }
     } catch (error) {
-      await releaseGeneration(reservation);
       if (error instanceof AiConsentRequiredError) {
         throw new AuthServiceError('ai_consent_required', 403, 'AI recipe consent is required');
       }
@@ -329,11 +360,9 @@ export const registerAiRecipeRoutes = ({
       requestAbort.dispose();
     }
     if (!isGeneratedRecipeCompatible(draft, parsed.data.dietProfile)) {
-      await releaseGeneration(reservation);
       throw new AuthServiceError('ai_recipe_incompatible', 422, 'Generated recipe does not match the active dietary profile');
     }
     if (noveltyConflict !== null) {
-      await releaseGeneration(reservation);
       throw new AuthServiceError('ai_recipe_not_novel', 422, 'Generated recipe is not sufficiently different from saved or previously proposed recipes');
     }
     const now = new Date().toISOString();
@@ -344,12 +373,6 @@ export const registerAiRecipeRoutes = ({
       createdAt: now,
       updatedAt: now,
     };
-    try {
-      await reservation.commit();
-    } catch (error) {
-      await releaseGeneration(reservation);
-      throw error;
-    }
     return reply.code(201).send({ recipe, quota });
   });
 
@@ -365,19 +388,24 @@ export const registerAiRecipeRoutes = ({
       throw new AuthServiceError('ai_consent_required', 403, 'AI dinner reconstruction consent is required');
     }
 
+    // Issue #93: same per-attempt counting as recipe generation — a reached
+    // provider consumes the unit even when its output is invalid; only
+    // pre-dispatch failures (consent/capacity) release it.
     let reservation: GenerationRateReservation;
     try {
       reservation = await reserveGeneration(limiter, session.userId);
     } catch {
       throw new AuthServiceError('provider_unavailable', 503, 'AI dinner reconstruction provider is unavailable');
     }
+    assertGenerationQuotaAllowed(reservation.quota);
     const { quota } = reservation;
-    if (!quota.allowed) throw new AuthServiceError('ai_daily_limit_reached', 429, 'Daily AI generation limit reached');
 
     let drafts: DiaryRecipeDraft[];
     const requestAbort = createReplyAbortSignal(reply);
+    let providerReached = false;
     try {
       drafts = await repository.withAiConsentDispatch(session.userId, { kind: 'dinner', provider: recipeProvider }, async () => {
+        providerReached = true;
         const result = await dinnerReconstructionProvider.reconstruct({
           dinnerText: parsed.data.dinnerText,
           servings: parsed.data.servings,
@@ -387,7 +415,8 @@ export const registerAiRecipeRoutes = ({
         return result;
       }, requestAbort.signal);
     } catch (error) {
-      await releaseGeneration(reservation);
+      if (providerReached) await commitGeneration(reservation);
+      else await releaseGeneration(reservation);
       if (error instanceof AiConsentRequiredError) {
         throw new AuthServiceError('ai_consent_required', 403, 'AI dinner reconstruction consent is required');
       }
@@ -396,12 +425,7 @@ export const registerAiRecipeRoutes = ({
       requestAbort.dispose();
     }
 
-    try {
-      await reservation.commit();
-    } catch (error) {
-      await releaseGeneration(reservation);
-      throw error;
-    }
+    await commitGeneration(reservation);
     return reply.code(200).send({ drafts, quota });
   });
 

@@ -23,6 +23,7 @@ export type AuthErrorCode =
   | 'ai_consent_revision_conflict'
   | 'ai_provider_mismatch'
   | 'ai_daily_limit_reached'
+  | 'ai_generations_disabled'
   | 'ai_recipe_incompatible'
   | 'ai_recipe_not_novel'
   | 'invalid_google_credential'

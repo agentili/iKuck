@@ -33,7 +33,7 @@ const url = process.env.INTEGRATION_RECIPE_IMAGE_UPGRADE_DATABASE_URL;
         (${jobs['old-commons'].id},${Buffer.from('old')},'test',10,10,'wikimedia','Name','https://commons.wikimedia.org/wiki/File:Old.jpg','https://creativecommons.org/publicdomain/zero/1.0/'),
         (${jobs['legacy-pexels'].id},${Buffer.from('old')},'test',10,10,'pexels','Name','https://www.pexels.com/photo/old-1/','https://www.pexels.com/license/')`);
       await db.execute(sql`INSERT INTO recipe_image_quota(principal,day,used) VALUES('catalog',CURRENT_DATE,2)`);
-      const config = { enabled: true, provider: 'openai' as const, apiKey: 'test', model: 'test', visionModel: 'test', dailyLimit: 5 };
+      const config = { enabled: true, provider: 'openai' as const, apiKey: 'test', model: 'test', visionModel: 'test', dailyLimit: 5, generationsDisabled: false };
       const provider = { search: vi.fn(), generate: vi.fn() };
       await expect(runImageTick(db, config, provider, String(jobs['still-pending'].id))).rejects.toMatchObject({ cause: { code: '42883' } });
       expect(provider.search).not.toHaveBeenCalled();
