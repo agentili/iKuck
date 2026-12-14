@@ -364,7 +364,11 @@ export default function HomePage() {
       if (error instanceof ApiClientError) {
         setGenerationError({
           owner,
-          message: error.status === 429 ? 'Hai raggiunto il limite giornaliero di generazioni. Riprova più tardi.' : 'Impossibile generare la ricetta in questo momento.',
+          message: error.code === 'ai_generations_disabled'
+            ? 'Le generazioni AI sono temporaneamente disabilitate. Riprova più tardi.'
+            : error.status === 429
+              ? 'Hai raggiunto il limite giornaliero di generazioni. Il limite si resetta a mezzanotte UTC: riprova domani.'
+              : 'Impossibile generare la ricetta in questo momento.',
         });
       } else {
         setGenerationError({ owner, message: 'Impossibile generare la ricetta in questo momento.' });

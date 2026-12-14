@@ -221,7 +221,7 @@ describe('AI dinner reconstruction route', () => {
     await app.close();
   });
 
-  it('releases reserved quota on provider failure and never persists the generated draft', async () => {
+  it('consumes quota on provider failure (provider reached) and never persists the generated draft', async () => {
     const release = vi.fn().mockResolvedValue(undefined);
     const commit = vi.fn().mockResolvedValue(undefined);
     const limiter = {
@@ -235,8 +235,10 @@ describe('AI dinner reconstruction route', () => {
     const failed = await requestDrafts(app, { dinnerText: 'Pasta', servings: null });
     expect(failed.statusCode).toBe(503);
     expect(failed.json()).toMatchObject({ code: 'provider_unavailable' });
-    expect(release).toHaveBeenCalledOnce();
-    expect(commit).not.toHaveBeenCalled();
+    // Issue #93: the provider was reached and failed — the attempt consumed a
+    // provider call, so quota is committed, not released.
+    expect(commit).toHaveBeenCalledOnce();
+    expect(release).not.toHaveBeenCalled();
     expect((await repository.readAll('user-1')).map(({ entityType }) => entityType)).toEqual(['ai_consent']);
     await app.close();
   });

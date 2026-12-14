@@ -136,7 +136,11 @@ export const start = async () => {
       aiRecipes: {
         provider: providers.recipes,
         dinnerReconstructionProvider: providers.dinnerReconstruction,
-        limiter: createRedisGenerationRateLimiter(cache),
+        limiter: createRedisGenerationRateLimiter({
+          ...cache,
+          dailyLimit: config.aiGenerationDailyLimit,
+          disabled: config.aiGenerationsDisabled,
+        }),
         repository: sync,
         authService: auth,
         appOrigin: config.appOrigin,
@@ -145,7 +149,11 @@ export const start = async () => {
       recipes: {
         provider: providers.recipes,
         recipeProvider: config.providers.recipeProvider ?? 'openai',
-        limiter: createRedisGenerationRateLimiter(cache),
+        limiter: createRedisGenerationRateLimiter({
+          ...cache,
+          dailyLimit: config.aiGenerationDailyLimit,
+          disabled: config.aiGenerationsDisabled,
+        }),
         repository: sync,
         authService: auth,
         appOrigin: config.appOrigin,

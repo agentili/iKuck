@@ -62,6 +62,21 @@ const releaseGeneration = async (reservation: GenerationRateReservation): Promis
   await reservation.release().catch(() => undefined);
 };
 
+// Issue #93 quota errors: stable codes, reset at UTC midnight, no provider
+// call is made once either error is thrown.
+const generationsDisabledError = (): AuthServiceError => (
+  new AuthServiceError('ai_generations_disabled', 503, 'AI generations are temporarily disabled')
+);
+
+const dailyLimitExceededError = (): AuthServiceError => (
+  new AuthServiceError('ai_daily_limit_reached', 429, 'Daily AI generation limit reached; quota resets at midnight UTC')
+);
+
+/** Commits a consumed attempt (provider reached); commit failures never mask the attempt outcome. */
+const commitGeneration = async (reservation: GenerationRateReservation): Promise<void> => {
+  await reservation.commit().catch(() => undefined);
+};
+
 const createReplyAbortSignal = (reply: FastifyReply): { signal: AbortSignal; dispose: () => void } => {
   const controller = new AbortController();
   const abortOnClose = () => {
@@ -152,54 +167,85 @@ export const registerRecipeRoutes = ({
       return { kind: 'none_available', message: 'Il ricettario è troppo grande per essere inviato per intero al servizio AI.' };
     }
 
-    let reservation: GenerationRateReservation;
-    try {
-      reservation = await reserveGeneration(limiter, session.userId);
-    } catch {
-      throw new AuthServiceError('provider_unavailable', 503, 'Recipe provider is unavailable');
-    }
-    const { quota } = reservation;
-    if (!quota.allowed) {
-      throw new AuthServiceError('ai_daily_limit_reached', 429, 'Daily recipe limit reached');
-    }
-
+    // Issue #93: one quota unit is reserved before EACH provider attempt and
+    // committed as soon as the provider is reached. Only failures before
+    // dispatch (consent/capacity aborts, limiter outages) release — or never
+    // take — the reservation, so novelty retries are never free while pure
+    // local fallback (no provider call) stays uncharged.
     let draft: GeneratedRecipeDraft | null = null;
     let ingredientReview: PantryIngredientReview | null = null;
     let noveltyConflict: ReturnType<typeof findRecipeNoveltyConflict> = null;
     const rejectedRecipes: RecipeReference[] = [];
     let partial: { recipe: GeneratedRecipeDraft; review: PantryIngredientReview; omitted: string } | null = null;
     const requestAbort = createReplyAbortSignal(reply);
+    let activeReservation: GenerationRateReservation | null = null;
+    let reserveFailure = false;
+    const settleActiveReservation = async (): Promise<void> => {
+      if (activeReservation !== null) {
+        await releaseGeneration(activeReservation);
+        activeReservation = null;
+      }
+    };
     try {
       for (let attempt = 0; attempt < MAX_NOVELTY_GENERATION_ATTEMPTS; attempt += 1) {
+        let reservation: GenerationRateReservation;
+        try {
+          reservation = await reserveGeneration(limiter, session.userId);
+        } catch {
+          reserveFailure = true;
+          throw new AuthServiceError('provider_unavailable', 503, 'Recipe provider is unavailable');
+        }
+        if (reservation.quota.disabled === true) {
+          throw generationsDisabledError();
+        }
+        if (!reservation.quota.allowed) {
+          if (strictCoverage || attempt === 0) throw dailyLimitExceededError();
+          // Mid-loop exhaustion in local-fallback mode: stop provider retries
+          // and fall through to the local (non-AI) fallback below.
+          break;
+        }
+        activeReservation = reservation;
         const existingRecipes = strictCoverage ? knownReferences : uniqueRecipeReferences([
           ...rejectedRecipes.slice(-10),
           ...knownReferences.slice(0, MAX_NOVELTY_REFERENCES_IN_PROMPT),
         ]).slice(0, MAX_NOVELTY_REFERENCES_IN_PROMPT);
 
-        draft = await repository.withAiConsentDispatch(session.userId, { kind: 'home', provider: recipeProvider }, async () => {
-          try {
-            const generated = await provider.generate({
-              ingredients,
-              constraints: strictCoverage ? [
-                'Usa tutti gli ingredienti distinti della dispensa, oppure omettine al massimo uno. Non aggiungere ingredienti fuori elenco. Usa ogni ingrediente dichiarato nel procedimento.',
-                'La ricetta deve essere diversa da tutte quelle indicate e rispettare dieta e allergeni.',
-                ...CHEF_PREPARATION_RULES,
-              ] : [],
-              dietProfile,
-              existingRecipes,
-              signal: requestAbort.signal,
-            });
-            const validated = parseGeneratedRecipeDraft(generated);
-            if (validated === null) throw new Error('Recipe provider returned an invalid draft');
-            return validated;
-          } catch {
-            throw new AuthServiceError('provider_unavailable', 503, 'Recipe provider is unavailable');
+        let providerReached = false;
+        try {
+          draft = await repository.withAiConsentDispatch(session.userId, { kind: 'home', provider: recipeProvider }, async () => {
+            providerReached = true;
+            try {
+              const generated = await provider.generate({
+                ingredients,
+                constraints: strictCoverage ? [
+                  'Usa tutti gli ingredienti distinti della dispensa, oppure omettine al massimo uno. Non aggiungere ingredienti fuori elenco. Usa ogni ingrediente dichiarato nel procedimento.',
+                  'La ricetta deve essere diversa da tutte quelle indicate e rispettare dieta e allergeni.',
+                  ...CHEF_PREPARATION_RULES,
+                ] : [],
+                dietProfile,
+                existingRecipes,
+                signal: requestAbort.signal,
+              });
+              const validated = parseGeneratedRecipeDraft(generated);
+              if (validated === null) throw new Error('Recipe provider returned an invalid draft');
+              return validated;
+            } catch {
+              throw new AuthServiceError('provider_unavailable', 503, 'Recipe provider is unavailable');
+            }
+          }, requestAbort.signal);
+        } catch (error) {
+          if (providerReached) {
+            await commitGeneration(reservation);
+            activeReservation = null;
           }
-        }, requestAbort.signal);
+          throw error;
+        }
 
         if (draft === null) {
           throw new AuthServiceError('provider_unavailable', 503, 'Recipe provider is unavailable');
         }
+        await commitGeneration(reservation);
+        activeReservation = null;
 
         if (strictCoverage) {
           const coverage = chefCoverage(ingredients, draft);
@@ -242,20 +288,23 @@ export const registerRecipeRoutes = ({
         typeof error === 'object' && error !== null && 'code' in error
           ? (error as { code?: unknown }).code
           : undefined;
-      const canUseLocalFallback = error instanceof AiConsentRequiredError
+      const canUseLocalFallback = !reserveFailure && (error instanceof AiConsentRequiredError
         || error instanceof AuthServiceError && error.code === 'provider_unavailable'
-        || code === 'ai_dispatch_capacity';
+        || code === 'ai_dispatch_capacity');
       if (strictCoverage) {
-        await releaseGeneration(reservation);
+        await settleActiveReservation();
         if (error instanceof AiConsentRequiredError) throw new AuthServiceError('ai_consent_required', 403, 'Valid AI recipe consent is required');
         if (code === 'ai_dispatch_aborted' || code === 'ai_dispatch_capacity') throw new AuthServiceError('provider_unavailable', 503, 'Recipe provider is unavailable');
         throw error;
       }
       if (canUseLocalFallback) {
+        // Pre-dispatch failure: release the unsettled attempt (local fallback
+        // is free). A reached-provider attempt was already committed above.
+        await settleActiveReservation();
         draft = null;
         noveltyConflict = null;
       } else {
-        await releaseGeneration(reservation);
+        await settleActiveReservation();
         if (code === 'ai_dispatch_aborted') {
           throw new AuthServiceError('provider_unavailable', 503, 'Recipe provider is unavailable');
         }
@@ -279,7 +328,7 @@ export const registerRecipeRoutes = ({
     }
 
     if (draft === null) {
-      await releaseGeneration(reservation);
+      await settleActiveReservation();
       return {
         kind: 'none_available',
         message: strictCoverage ? 'Non ho trovato una ricetta nuova che usi tutti gli ingredienti o tutti tranne uno.' : 'Non ho trovato ingredienti sufficienti per proporre una ricetta nuova.',
@@ -288,19 +337,12 @@ export const registerRecipeRoutes = ({
     }
 
     if (noveltyConflict !== null) {
-      await releaseGeneration(reservation);
+      await settleActiveReservation();
       return {
         kind: 'none_available',
         message: 'Non sono riuscito a creare una ricetta diversa da quelle già nel ricettario.',
         ingredientReview: ingredientReview ?? reviewPantryIngredients(ingredients, dietProfile),
       };
-    }
-
-    try {
-      await reservation.commit();
-    } catch (error) {
-      await releaseGeneration(reservation);
-      throw error;
     }
 
     return {

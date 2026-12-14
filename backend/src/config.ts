@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import { BRING_LIST_ID_MAX_LENGTH } from '@ikuck/shared/bring';
+import {
+  AI_GENERATION_DAILY_LIMIT_MAX,
+  AI_GENERATION_DAILY_LIMIT_MIN,
+  DEFAULT_AI_GENERATION_DAILY_LIMIT,
+} from './ai/rateLimit.js';
 
 export interface ProviderConfig {
   recipeProvider?: 'openai' | 'gemini';
@@ -38,6 +43,8 @@ export interface AppConfig {
   bringTokenEncryptionKey?: string;
   bringAllowedListIds: readonly string[];
   bringCandidateTtlDays: number;
+  aiGenerationDailyLimit: number;
+  aiGenerationsDisabled: boolean;
 }
 
 const developmentDefaults = {
@@ -126,6 +133,19 @@ const environmentSchema = z.object({
     z.string().min(1).optional(),
   ),
   BRING_CANDIDATE_TTL_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
+  // AI generation quota (issue #93): provider attempts per user per UTC day.
+  // Default aligns with the README product limit (5/day); invalid values fail
+  // config loading instead of silently disabling the limit.
+  AI_GENERATION_DAILY_LIMIT: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.coerce.number().int()
+      .min(AI_GENERATION_DAILY_LIMIT_MIN)
+      .max(AI_GENERATION_DAILY_LIMIT_MAX)
+      .default(DEFAULT_AI_GENERATION_DAILY_LIMIT),
+  ),
+  // Kill-switch: when true, AI generation endpoints refuse with
+  // `ai_generations_disabled` before any provider call.
+  AI_GENERATIONS_DISABLED: z.enum(['true', 'false']).default('false'),
 }).superRefine((value, context) => {
   if (value.PUSH_ENABLED === 'true') {
     if (!value.PUSH_VAPID_PUBLIC_KEY || !/^[A-Za-z0-9_-]{87}$/.test(value.PUSH_VAPID_PUBLIC_KEY)) context.addIssue({ code: 'custom', path: ['PUSH_VAPID_PUBLIC_KEY'], message: 'Valid VAPID public key is required' });
@@ -192,5 +212,7 @@ export const loadConfig = (environment: NodeJS.ProcessEnv): AppConfig => {
     bringTokenEncryptionKey: parsed.BRING_TOKEN_ENCRYPTION_KEY,
     bringAllowedListIds: parseBringAllowedListIds(parsed.BRING_ALLOWED_LIST_IDS) ?? [],
     bringCandidateTtlDays: parsed.BRING_CANDIDATE_TTL_DAYS,
+    aiGenerationDailyLimit: parsed.AI_GENERATION_DAILY_LIMIT,
+    aiGenerationsDisabled: parsed.AI_GENERATIONS_DISABLED === 'true',
   };
 };

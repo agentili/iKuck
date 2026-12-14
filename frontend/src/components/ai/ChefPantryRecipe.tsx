@@ -68,7 +68,7 @@ function ChefPantryAction({ owner }: { owner: AiRecipeCollectionOwner }) {
       if (!isCurrent()) return;
       const code = error instanceof ApiClientError ? error.code : '';
       setNeedsConsent(code === 'ai_consent_required');
-      setStatus(code === 'ai_consent_required' ? 'La generazione richiede un consenso valido nel Profilo.' : code === 'ai_daily_limit_reached' ? 'Hai raggiunto il limite giornaliero di generazioni.' : 'Il servizio AI non è disponibile. Riprova più tardi.');
+      setStatus(code === 'ai_consent_required' ? 'La generazione richiede un consenso valido nel Profilo.' : code === 'ai_daily_limit_reached' ? 'Hai raggiunto il limite giornaliero di generazioni. Il limite si resetta a mezzanotte UTC: riprova domani.' : code === 'ai_generations_disabled' ? 'Le generazioni AI sono temporaneamente disabilitate. Riprova più tardi.' : 'Il servizio AI non è disponibile. Riprova più tardi.');
     } finally { lock.current = false; setBusy(null); }
   };
 
