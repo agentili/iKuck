@@ -75,7 +75,7 @@ describe('HousePage', () => {
     expect(screen.getByRole('alert')).not.toHaveTextContent(user.email);
   });
 
-  it('shows admin membership controls and sends the normalized form value', async () => {
+  it('shows admin controls but disables direct addition while invitations are unavailable', async () => {
     useHouseStore.setState({
       state: {
         house: { id: 'house-1', name: 'Casa', createdAt: '2026-09-24T00:00:00.000Z' },
@@ -87,11 +87,13 @@ describe('HousePage', () => {
 
     expect(screen.getByRole('heading', { name: 'Casa' })).toBeInTheDocument();
     expect(screen.getByText('Il tuo ruolo: Amministratore')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Aggiungi persona' })).toHaveClass('ik-button-primary');
-    const email = screen.getByLabelText('Email della persona');
-    fireEvent.change(email, { target: { value: ' MEMBER@EXAMPLE.COM ' } });
+    expect(screen.getByText(/l’aggiunta diretta è disabilitata in attesa del flusso inviti/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aggiungi persona' })).toBeDisabled();
+    expect(screen.getByLabelText('Email della persona')).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText('Email della persona'), { target: { value: ' MEMBER@EXAMPLE.COM ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aggiungi persona' }));
 
-    expect(baseActions.addMember).toHaveBeenCalledWith('MEMBER@EXAMPLE.COM', 'csrf');
+    expect(baseActions.addMember).not.toHaveBeenCalled();
   });
 });

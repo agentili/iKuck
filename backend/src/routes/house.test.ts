@@ -29,7 +29,7 @@ const headers = {
 };
 
 describe('house routes', () => {
-  it('creates a house and adds a registered email without sending an invitation', async () => {
+  it('creates a house and rejects direct addition of a registered email (invitation required)', async () => {
     const repository = createMemoryHouseRepository([
       { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
       { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
@@ -56,12 +56,12 @@ describe('house routes', () => {
       headers,
       payload: { email: ' MEMBER@EXAMPLE.COM ' },
     });
-    expect(addResponse.statusCode).toBe(201);
-    expect(addResponse.json()).toMatchObject({ member: { userId: 'member-1', role: 'member' } });
+    expect(addResponse.statusCode).toBe(409);
+    expect(addResponse.json()).toMatchObject({ code: 'house_invite_required' });
 
     const stateResponse = await app.inject({ method: 'GET', url: '/v1/house', headers });
     expect(stateResponse.statusCode).toBe(200);
-    expect(stateResponse.json().members).toHaveLength(2);
+    expect(stateResponse.json().members).toHaveLength(1);
   });
 
   it('rejects unverified sessions from house data and pantry merge routes', async () => {
@@ -284,7 +284,8 @@ describe('house routes', () => {
       house: { service: createHouseService({ repository }), authService: memberAuth, appOrigin: origin, rateLimiter: noOpRateLimiter },
     });
     await adminApp.inject({ method: 'POST', url: '/v1/house', headers, payload: { name: 'Casa' } });
-    await createHouseService({ repository }).addMember('admin-1', 'member@example.com');
+    // Setup via repository directly (bypasses service block for test setup)
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
 
     const blockedAdminLeave = await adminApp.inject({ method: 'POST', url: '/v1/house/leave', headers });
     expect(blockedAdminLeave.statusCode).toBe(409);
@@ -307,7 +308,8 @@ describe('house routes', () => {
       house: { service: createHouseService({ repository }), authService: adminAuth, appOrigin: origin, rateLimiter: noOpRateLimiter },
     });
     await adminApp.inject({ method: 'POST', url: '/v1/house', headers, payload: { name: 'Casa' } });
-    await createHouseService({ repository }).addMember('admin-1', 'member@example.com');
+    // Setup via repository directly (bypasses service block for test setup)
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
 
     const memberAuth = authFor('member-1', 'member@example.com');
     const memberApp = createApp({
@@ -319,10 +321,20 @@ describe('house routes', () => {
       method: 'POST',
       url: '/v1/house/members',
       headers,
-      payload: { email: 'admin@example.com' },
+      payload: { email: 'missing@example.com' },
     });
 
     expect(response.statusCode).toBe(403);
     expect(response.json()).toMatchObject({ code: 'house_admin_required' });
+
+    // Non-admin adding an existing user also gets admin_required, not invite_required
+    const existingResponse = await memberApp.inject({
+      method: 'POST',
+      url: '/v1/house/members',
+      headers,
+      payload: { email: 'admin@example.com' },
+    });
+    expect(existingResponse.statusCode).toBe(403);
+    expect(existingResponse.json()).toMatchObject({ code: 'house_admin_required' });
   });
 });

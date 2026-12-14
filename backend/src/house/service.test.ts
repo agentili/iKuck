@@ -21,42 +21,108 @@ describe('house service', () => {
     });
   });
 
-  it('creates a house with the creator as admin and adds a registered member directly', async () => {
+  it('rejects direct addition of an existing user without invitation (security block)', async () => {
     const repository = createMemoryHouseRepository([
       { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
       { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
     ]);
-    const service = createHouseService({ repository, clock: () => new Date('2026-09-24T12:00:00.000Z') });
+    const migrateUserSharedDataToHouse = vi.fn<SyncRepository['migrateUserSharedDataToHouse']>().mockResolvedValue(undefined);
+    const syncRepository = { migrateUserSharedDataToHouse } as unknown as SyncRepository;
+    const service = createHouseService({ repository, syncRepository });
+    await service.createHouse('admin-1', 'Casa');
 
-    const created = await service.createHouse('admin-1', 'Casa');
-    const member = await service.addMember('admin-1', ' MEMBER@EXAMPLE.COM ');
-
-    expect(created.membership.role).toBe('admin');
-    expect(member.role).toBe('member');
-    expect(member.email).toBe('member@example.com');
+    await expect(service.addMember('admin-1', 'member@example.com')).rejects.toMatchObject({
+      code: 'house_invite_required',
+      status: 409,
+    });
+    // No membership created for the target
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+    // No data migration attempted for the target (creator migration on createHouse is expected)
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledTimes(1);
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledWith('admin-1', 'house-1');
   });
 
-  it('automatically migrates every eligible record for the creator and each new member', async () => {
+  it('rejects direct addition even when target email is unverified', async () => {
+    const repository = createMemoryHouseRepository([
+      { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
+      { id: 'member-1', email: 'unverified@example.com', displayName: 'Unverified', emailVerifiedAt: null },
+    ]);
+    const migrateUserSharedDataToHouse = vi.fn<SyncRepository['migrateUserSharedDataToHouse']>().mockResolvedValue(undefined);
+    const syncRepository = { migrateUserSharedDataToHouse } as unknown as SyncRepository;
+    const service = createHouseService({ repository, syncRepository });
+    await service.createHouse('admin-1', 'Casa');
+
+    await expect(service.addMember('admin-1', 'unverified@example.com')).rejects.toMatchObject({
+      code: 'house_invite_required',
+      status: 409,
+    });
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledTimes(1);
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledWith('admin-1', 'house-1');
+  });
+
+  it('rejects direct addition when the existing target email is given in mixed case', async () => {
+    const repository = createMemoryHouseRepository([
+      { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
+      { id: 'member-1', email: 'Member@Example.com', displayName: 'Member', emailVerifiedAt: new Date() },
+    ]);
+    const migrateUserSharedDataToHouse = vi.fn<SyncRepository['migrateUserSharedDataToHouse']>().mockResolvedValue(undefined);
+    const syncRepository = { migrateUserSharedDataToHouse } as unknown as SyncRepository;
+    const service = createHouseService({ repository, syncRepository });
+    await service.createHouse('admin-1', 'Casa');
+
+    await expect(service.addMember('admin-1', ' MEMBER@EXAMPLE.COM ')).rejects.toMatchObject({
+      code: 'house_invite_required',
+      status: 409,
+    });
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledTimes(1);
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledWith('admin-1', 'house-1');
+  });
+
+  it('rejects direct addition by admin for existing users; non-admin gets admin_required regardless of target', async () => {
     const repository = createMemoryHouseRepository([
       { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
       { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
+      { id: 'member-2', email: 'member2@example.com', displayName: 'Member2', emailVerifiedAt: new Date() },
     ]);
-    const migrateUserSharedDataToHouse = vi.fn<SyncRepository['migrateUserSharedDataToHouse']>().mockResolvedValue();
-    const mergeUserPantryToHouse = vi.fn<SyncRepository['mergeUserPantryToHouse']>().mockResolvedValue({
-      addedLots: 0,
-      mergedLots: 0,
-      mergedGroups: 0,
-      importedStaples: 0,
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa');
+    // Setup: add member-1 via repository directly (bypasses service block for test setup)
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
+
+    // Admin tries to add another existing user (member-2) - should be rejected with invite_required
+    await expect(service.addMember('admin-1', 'member2@example.com')).rejects.toMatchObject({
+      code: 'house_invite_required',
+      status: 409,
     });
-    const syncRepository = { migrateUserSharedDataToHouse, mergeUserPantryToHouse } as unknown as SyncRepository;
+    await expect(repository.getMembershipForUser('member-2')).resolves.toBeNull();
+
+    // Non-admin trying to add an existing user gets admin_required first (not masked by invite_required)
+    await expect(service.addMember('member-1', 'member2@example.com')).rejects.toMatchObject({
+      code: 'house_admin_required',
+      status: 403,
+    });
+
+    // Non-admin trying to add a non-existing user gets admin_required (existing check preserved)
+    await expect(service.addMember('member-1', 'missing@example.com')).rejects.toMatchObject({
+      code: 'house_admin_required',
+      status: 403,
+    });
+  });
+
+  it('still migrates creator data on createHouse (legitimate migration)', async () => {
+    const repository = createMemoryHouseRepository([
+      { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
+    ]);
+    const migrateUserSharedDataToHouse = vi.fn<SyncRepository['migrateUserSharedDataToHouse']>().mockResolvedValue(undefined);
+    const syncRepository = { migrateUserSharedDataToHouse } as unknown as SyncRepository;
     const service = createHouseService({ repository, syncRepository });
 
     await service.createHouse('admin-1', 'Casa');
-    await service.addMember('admin-1', 'member@example.com');
 
-    expect(migrateUserSharedDataToHouse).toHaveBeenNthCalledWith(1, 'admin-1', 'house-1');
-    expect(migrateUserSharedDataToHouse).toHaveBeenNthCalledWith(2, 'member-1', 'house-1');
-    expect(mergeUserPantryToHouse).not.toHaveBeenCalled();
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledTimes(1);
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledWith('admin-1', 'house-1');
   });
 
   it('keeps a created membership retryable when the first pantry merge fails', async () => {
@@ -74,23 +140,27 @@ describe('house service', () => {
     expect(mergeUserPantryToHouse).toHaveBeenCalledTimes(2);
   });
 
-  it('retries a member pantry merge on the member state read after an add failure', async () => {
+  it('triggers member migration on getState and retries on failure', async () => {
     const repository = createMemoryHouseRepository([
       { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
       { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
     ]);
     const mergeUserPantryToHouse = vi.fn<SyncRepository['mergeUserPantryToHouse']>()
-      .mockResolvedValueOnce({ addedLots: 0, mergedLots: 0, mergedGroups: 0, importedStaples: 0 })
-      .mockRejectedValueOnce(new Error('temporary member merge failure'))
-      .mockResolvedValueOnce({ addedLots: 0, mergedLots: 0, mergedGroups: 0, importedStaples: 0 });
+      .mockResolvedValueOnce({ addedLots: 0, mergedLots: 0, mergedGroups: 0, importedStaples: 0 }) // creator migration
+      .mockRejectedValueOnce(new Error('temporary member merge failure')) // member migration fails
+      .mockResolvedValueOnce({ addedLots: 0, mergedLots: 0, mergedGroups: 0, importedStaples: 0 }); // retry succeeds
     const service = createHouseService({ repository, syncRepository: { mergeUserPantryToHouse } as unknown as SyncRepository });
-
     await service.createHouse('admin-1', 'Casa');
-    await expect(service.addMember('admin-1', 'member@example.com')).rejects.toThrow('temporary member merge failure');
-    await expect(repository.getMembershipForUser('member-1')).resolves.toMatchObject({ houseId: 'house-1' });
+    // Setup: add member-1 via repository directly (bypasses service block for test setup)
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
+
+    // First getState triggers migration which fails (legacy path throws raw error)
+    await expect(service.getState('member-1')).rejects.toThrow('temporary member merge failure');
+    // Second getState retries and succeeds
     await expect(service.getState('member-1')).resolves.toMatchObject({ house: { id: 'house-1' } });
     expect(mergeUserPantryToHouse).toHaveBeenCalledTimes(3);
   });
+
   it('automatically merges guest pantry data into the member house', async () => {
     const repository = createMemoryHouseRepository([
       { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
@@ -140,11 +210,19 @@ describe('house service', () => {
     ]);
     const service = createHouseService({ repository });
     await service.createHouse('admin-1', 'Casa A');
-    await service.addMember('admin-1', 'member@example.com');
     await service.createHouse('admin-2', 'Casa B');
+    // Setup via repository directly (after houses exist)
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
 
+    // Already-member / already-in-house must not be masked by house_invite_required
     await expect(service.addMember('admin-1', 'member@example.com')).rejects.toMatchObject({ code: 'house_user_already_member' });
     await expect(service.addMember('admin-1', 'second@example.com')).rejects.toMatchObject({ code: 'house_user_already_in_house' });
+
+    // Repository-level checks still work when called directly
+    const dupResult = await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
+    expect(dupResult.kind).toBe('already_member');
+    const otherHouseResult = await repository.addExistingMember({ adminUserId: 'admin-1', email: 'second@example.com', now: new Date() });
+    expect(otherHouseResult.kind).toBe('already_in_house');
   });
 
   it('prevents removing or demoting the last admin', async () => {
@@ -165,7 +243,8 @@ describe('house service', () => {
     ]);
     const service = createHouseService({ repository });
     await service.createHouse('admin-1', 'Casa');
-    await service.addMember('admin-1', 'member@example.com');
+    // Setup via repository directly (after house exists)
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
 
     await expect(service.leaveHouse('admin-1')).rejects.toMatchObject({ code: 'house_last_admin_required' });
     await service.leaveHouse('member-1');
@@ -199,16 +278,20 @@ describe('house service', () => {
     expect(migrateUserSharedDataToHouse).toHaveBeenCalledWith('admin-1', 'house-1');
   });
 
-  it('requires an admin for direct additions', async () => {
+  it('requires an admin for direct additions (admin check still works)', async () => {
     const repository = createMemoryHouseRepository([
       { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
       { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
     ]);
     const service = createHouseService({ repository });
     await service.createHouse('admin-1', 'Casa');
-    await service.addMember('admin-1', 'member@example.com');
+    // Setup via repository directly (after house exists)
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
 
-    await expect(service.addMember('member-1', 'admin@example.com')).rejects.toBeInstanceOf(AuthServiceError);
+    // Non-admin trying to add a non-existing user gets admin_required
+    await expect(service.addMember('member-1', 'missing@example.com')).rejects.toBeInstanceOf(AuthServiceError);
+    await expect(service.addMember('member-1', 'missing@example.com')).rejects.toMatchObject({ code: 'house_admin_required' });
+    // Non-admin trying to add an existing user also gets admin_required (original assertion restored)
     await expect(service.addMember('member-1', 'admin@example.com')).rejects.toMatchObject({ code: 'house_admin_required' });
   });
 });

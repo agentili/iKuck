@@ -31,7 +31,8 @@ describe('read-only house UTC authorization', () => {
     const memberApp = makeApp(repository, 'member');
     try {
       await adminApp.inject({ method: 'POST', url: '/v1/house', headers, payload: { name: 'Casa' } });
-      await createHouseService({ repository }).addMember('admin', 'member@example.com');
+      // Setup: add member via repository directly (bypasses service block for test setup)
+      await repository.addExistingMember({ adminUserId: 'admin', email: 'member@example.com', now: new Date() });
       const response = await memberApp.inject({ method: 'GET', url: '/v1/house/time-zone', headers });
       expect(response.statusCode).toBe(200);
       expect(response.json()).toMatchObject({ timeZone: 'UTC', revision: expect.any(String) });

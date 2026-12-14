@@ -37,6 +37,7 @@ export interface HouseRepository {
   getStateForUser: (userId: string) => Promise<HouseState | null>;
   getMembershipForUser: (userId: string) => Promise<HouseMembershipRecord | null>;
   getTimeZoneForUser: (userId: string) => Promise<{ kind: 'ok'; state: HouseTimeZoneState } | { kind: 'membership_required' }>;
+  findUserByEmail: (email: string) => Promise<HouseUserRecord | null>;
   addExistingMember: (input: { adminUserId: string; email: string; now: Date }) => Promise<
     | { kind: 'added'; member: HouseMember }
     | { kind: 'admin_required' }
@@ -182,11 +183,12 @@ export const createMemoryHouseRepository = (seedUsers: readonly SeedHouseUser[] 
         return { kind: 'ok', state: { timeZone: house.timeZone, revision: house.timeZoneRevision } };
       });
     },
+    findUserByEmail: async (email) => usersByEmail.get(email.trim().toLowerCase()) ?? null,
 
     addExistingMember: async ({ adminUserId, email, now }) => {
       const adminMembership = membershipsByUser.get(adminUserId);
       if (adminMembership?.role !== 'admin') return { kind: 'admin_required' };
-      const target = usersByEmail.get(email.toLowerCase());
+      const target = usersByEmail.get(email.trim().toLowerCase());
       if (target === undefined) return { kind: 'not_registered' };
       const existing = membershipsByUser.get(target.id);
       if (existing !== undefined) {
@@ -296,6 +298,21 @@ export const createDrizzleHouseRepository = (database: ApplicationDatabase['db']
       const [membership] = await database.select().from(houseMemberships).where(eq(houseMemberships.userId, userId)).limit(1);
       return membership === undefined ? null : toMembershipRecord(membership);
     },
+    findUserByEmail: async (email) => {
+      const normalizedEmail = email.trim().toLowerCase();
+      const [target] = await database.select({ user: users, profile: userProfiles })
+        .from(users)
+        .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
+        .where(sql`lower(${users.email}) = ${normalizedEmail}`)
+        .limit(1);
+      if (target === undefined) return null;
+      return {
+        id: target.user.id,
+        email: target.user.email,
+        displayName: target.profile?.displayName ?? null,
+        emailVerifiedAt: target.user.emailVerifiedAt,
+      };
+    },
     getTimeZoneForUser: async (userId) => database.transaction(async (transaction) => {
       await transaction.execute(sql`SELECT id FROM ${users} WHERE id = ${userId} FOR SHARE`);
       const [membership] = await transaction.select({ houseId: houseMemberships.houseId })
@@ -320,7 +337,7 @@ export const createDrizzleHouseRepository = (database: ApplicationDatabase['db']
       const [target] = await transaction.select({ user: users, profile: userProfiles })
         .from(users)
         .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
-        .where(eq(users.email, email))
+        .where(sql`lower(${users.email}) = ${email.trim().toLowerCase()}`)
         .limit(1);
       if (target === undefined) return { kind: 'not_registered' as const };
       await transaction.execute(sql`SELECT id FROM ${users} WHERE id = ${target.user.id} FOR UPDATE`);

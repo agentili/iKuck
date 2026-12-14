@@ -73,10 +73,12 @@ describe('meal plan household persistence', () => {
       });
       expect(selection.statusCode).toBe(200);
       expect(selection.json()).toMatchObject({ version: 2, operationId: 'manual-choice-1', outcome: 'applied' });
-      const added = await adminApp.inject({
-        method: 'POST', url: '/v1/house/members', headers, payload: { email: 'new-member@example.com' },
-      });
-      expect(added.statusCode).toBe(201);
+      // Setup: direct addition of an existing user is blocked since #91, so
+      // commit membership via the repository and run migration through the
+      // getState retry path; the downstream visibility assertion is unchanged.
+      await houseRepository.addExistingMember({ adminUserId: 'admin', email: 'new-member@example.com', now: new Date() });
+      const bootstrap = await memberApp.inject({ method: 'GET', url: '/v1/house', headers });
+      expect(bootstrap.statusCode).toBe(200);
       const read = await memberApp.inject({
         method: 'POST', url: '/v1/meal-plan/read', headers,
         payload: { version: 2, scope, dates: ['2026-10-30'] },
@@ -127,10 +129,12 @@ describe('meal plan household persistence', () => {
       const house = await adminApp.inject({ method: 'POST', url: '/v1/house', headers, payload: { name: 'Casa' } });
       expect(house.statusCode).toBe(201);
       const scope = `house:${house.json().house.id}`;
-      const added = await adminApp.inject({
-        method: 'POST', url: '/v1/house/members', headers, payload: { email: 'new-member@example.com' },
-      });
-      expect(added.statusCode).toBe(201);
+      // Setup: direct addition of an existing user is blocked since #91, so
+      // commit membership via the repository and migrate through getState;
+      // the conflict assertion below is the original one, unchanged.
+      await houseRepository.addExistingMember({ adminUserId: 'admin', email: 'new-member@example.com', now: new Date() });
+      const bootstrap = await memberApp.inject({ method: 'GET', url: '/v1/house', headers });
+      expect(bootstrap.statusCode).toBe(200);
 
       const olderChoice = await memberApp.inject({
         method: 'POST', url: '/v1/meal-plan/commands', headers,

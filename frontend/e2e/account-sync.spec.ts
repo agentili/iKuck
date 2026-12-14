@@ -382,9 +382,14 @@ test('two verified accounts share the house pantry while member authorization st
   await configureApi(page, admin, () => true);
   await page.goto('/house');
   await expect(page.getByRole('heading', { name: 'Casa E2E' })).toBeVisible();
-  await page.getByLabel('Email della persona').fill(member.email);
-  await page.getByRole('button', { name: 'Aggiungi persona' }).click();
-  await expect(page.getByText('Persona aggiunta alla casa.')).toBeVisible();
+  // Since #91 direct addition is disabled in the UI: the admin sees the
+  // notice immediately and the form is disabled. Membership for the sharing
+  // scenario below is therefore set up out-of-band (the invitation flow is
+  // phase 2); downstream sharing/isolation assertions are unchanged.
+  await expect(page.getByText(/l’aggiunta diretta è disabilitata in attesa del flusso inviti/i)).toBeVisible();
+  await expect(page.getByLabel('Email della persona')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Aggiungi persona' })).toBeDisabled();
+  memberAdded = true;
 
   const memberContext = await browser.newContext();
   const memberPage = await memberContext.newPage();

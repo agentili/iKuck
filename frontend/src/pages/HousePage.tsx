@@ -14,6 +14,7 @@ const errorMessage = (error: unknown): string => {
     if (error.code === 'house_email_not_registered') return 'Questa email non è ancora registrata in iKuck.';
     if (error.code === 'house_user_already_member') return 'Questo account è già membro della casa.';
     if (error.code === 'house_user_already_in_house') return 'Questo account appartiene già a un’altra casa.';
+    if (error.code === 'house_invite_required') return 'L’aggiunta diretta è disabilitata. Usa il flusso di invito quando sarà disponibile.';
     if (error.code === 'house_last_admin_required') return 'La casa deve mantenere almeno un admin.';
     if (error.code === 'house_admin_required') return 'Solo un admin può eseguire questa azione.';
     if (error.code === 'rate_limited') return 'Troppe richieste. Riprova più tardi.';
@@ -157,12 +158,12 @@ export default function HousePage() {
             {isAdmin && (
               <form className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6" onSubmit={handleAddMember}>
                 <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Aggiungi persona</h2>
-                <p className="text-sm text-[var(--ik-ink-muted)]">Serve l’email di un account già registrato.</p>
+                <p id="house-add-member-disabled" className="text-sm text-[var(--ik-ink-muted)]">L’aggiunta diretta è disabilitata in attesa del flusso inviti.</p>
                 <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
                   Email della persona
-                  <input type="email" value={memberEmail} onChange={(event) => setMemberEmail(event.target.value)} required className="ik-input min-h-11 px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]" />
+                  <input type="email" value={memberEmail} onChange={(event) => setMemberEmail(event.target.value)} required disabled aria-describedby="house-add-member-disabled" className="ik-input min-h-11 px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-not-allowed disabled:opacity-60" />
                 </label>
-                <button type="submit" disabled={isLoading || csrfToken === null} className="ik-button-primary min-h-11 w-fit px-5 py-2 disabled:cursor-wait disabled:opacity-60">Aggiungi persona</button>
+                <button type="submit" disabled className="ik-button-primary min-h-11 w-fit px-5 py-2 disabled:cursor-not-allowed disabled:opacity-60">Aggiungi persona</button>
               </form>
             )}
 
