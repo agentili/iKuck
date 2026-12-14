@@ -60,6 +60,7 @@ function GenerationControl({ recipeId, disabled = false }: Props) {
       if (!isCurrent()) return;
       const code = cause instanceof ApiClientError ? cause.code : '';
       setError(code === 'images_disabled' ? 'Il servizio immagini non è attivo sul server.'
+        : code === 'ai_generations_disabled' ? 'Le generazioni AI sono temporaneamente disabilitate. Riprova più tardi.'
         : code === 'recipe_not_found' ? 'Salva prima la ricetta nel tuo account. Puoi creare immagini solo per le ricette di cui sei autore.'
           : code === 'image_consent_required' || code === 'ai_consent_revision_conflict' ? 'Il consenso è cambiato. Riprova e conferma il consenso aggiornato.'
             : 'Non è stato possibile avviare la creazione delle immagini. Controlla la connessione e riprova.');

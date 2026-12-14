@@ -133,6 +133,11 @@ export const start = async () => {
       recipePreferences: { repository: sync, authService: auth, appOrigin: config.appOrigin },
       dietProfile: { repository: sync, authService: auth, appOrigin: config.appOrigin },
 
+      chefChat: {
+        authService: auth,
+        appOrigin: config.appOrigin,
+        generationsDisabled: config.aiGenerationsDisabled,
+      },
       aiRecipes: {
         provider: providers.recipes,
         dinnerReconstructionProvider: providers.dinnerReconstruction,

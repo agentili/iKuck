@@ -9,6 +9,7 @@ const imageConfig: ImageConfig = {
   model: '',
   visionModel: '',
   dailyLimit: 5,
+  generationsDisabled: false,
 };
 
 const databaseWithConsent = (payload: unknown): Parameters<typeof hasImageConsent>[0] => ({

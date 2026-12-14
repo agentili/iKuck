@@ -51,6 +51,8 @@ export const imageRoutes = (db: ApplicationDatabase['db'], auth: AuthService, ap
     const { session } = await requireVerifiedSession(request, auth);
     ensureCsrf(request, session.csrfTokenHash);
     if (!config.enabled) return reply.code(503).send({ code: 'images_disabled' });
+    // Kill-switch globale (#93): nessun accodamento, nessuna quota toccata.
+    if (config.generationsDisabled) return reply.code(503).send({ code: 'ai_generations_disabled', message: 'AI generations are temporarily disabled' });
     if (!await hasImageConsent(db, session.userId, config)) return reply.code(403).send({ code: 'image_consent_required' });
     const queued = await db.transaction(async tx =>
       await queueCatalogImages(tx) + await queuePrivateImages(tx, session.userId));
@@ -61,6 +63,8 @@ export const imageRoutes = (db: ApplicationDatabase['db'], auth: AuthService, ap
     const { session } = await requireVerifiedSession(request, auth);
     ensureCsrf(request, session.csrfTokenHash);
     if (!config.enabled) return reply.code(503).send({ code: 'images_disabled' });
+    // Kill-switch globale (#93): nessun accodamento, nessuna quota toccata.
+    if (config.generationsDisabled) return reply.code(503).send({ code: 'ai_generations_disabled', message: 'AI generations are temporarily disabled' });
     const recipeId = request.params.recipeId;
     if (request.query.kind === 'catalog') {
       if (!RECIPES.some(recipe => recipe.id === recipeId)) return reply.code(404).send({ code: 'recipe_not_found' });

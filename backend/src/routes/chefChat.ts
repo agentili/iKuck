@@ -17,6 +17,8 @@ export type ChefChatDependencies = {
   provider?: { startChat: (request: NonNullable<ReturnType<typeof parseChefChatRequest>> & { signal?: AbortSignal }) => ChefChatOperation };
   quota?: { reserve: (userId: string) => Promise<QuotaReservation>; dispatch: (id: string, token: string) => Promise<boolean>; cancel: (userId: string, id: string, token: string) => Promise<boolean> };
   store?: { settle: (id: string, token: string) => Promise<boolean> };
+  /** Global AI kill-switch (issue #93): when true the route refuses before reserving the separate chef-chat quota or calling the provider. */
+  generationsDisabled?: boolean;
 };
 
 export const registerChefChatRoutes = (dependencies: ChefChatDependencies): FastifyPluginAsync => async (app) => {
@@ -27,6 +29,10 @@ export const registerChefChatRoutes = (dependencies: ChefChatDependencies): Fast
     ensureCsrf(request, session.csrfTokenHash);
     const parsed = parseChefChatRequest(request.body);
     if (!parsed) throw new AuthServiceError('invalid_payload', 400, 'Request payload is invalid');
+    // Kill-switch globale (#93): rifiuto esplicito prima di riservare la
+    // quota chef-chat separata (contatore invariato) e prima di qualsiasi
+    // chiamata provider, anche quando la chat non è cablata in questo deploy.
+    if (dependencies.generationsDisabled === true) throw new AuthServiceError('ai_generations_disabled', 503, 'AI generations are temporarily disabled');
     const { repository, provider, quota, store, recipeProvider } = dependencies;
     if (!repository || !provider || !quota || !store || !recipeProvider) throw new AuthServiceError('provider_unavailable', 503, 'AI chat is unavailable');
     const reservation = await quota.reserve(session.userId);

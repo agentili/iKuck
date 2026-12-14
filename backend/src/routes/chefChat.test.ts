@@ -27,6 +27,27 @@ describe('chef chat endpoint', () => {
     } finally { await app.close(); }
   });
 
+  it('kill-switch: returns 503 ai_generations_disabled without reserving chef-chat quota or calling the provider', async () => {
+    const repository = createMemorySyncRepository();
+    await repository.updateAiConsent('user-1', { enabled: true, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1', expectedRevision: DEFAULT_AI_CONSENT_REVISION });
+    const authService = { authenticate: async () => ({ id: 'session', userId: 'user-1', emailVerifiedAt: new Date(), csrfTokenHash: hashOpaqueToken('csrf-token') }) } as unknown as AuthService;
+    const startChat = vi.fn(() => ({ response: Promise.resolve('Risposta'), settled: Promise.resolve() }));
+    const quota = { reserve: vi.fn().mockResolvedValue({ kind: 'allowed', operationId: 'op', token: 'secret' }), dispatch: vi.fn().mockResolvedValue(true), cancel: vi.fn().mockResolvedValue(true) };
+    const store = { settle: vi.fn().mockResolvedValue(true) };
+    const app = createApp({ database: { ping: async () => undefined }, cache: { ping: async () => undefined }, auth: { service: authService, appOrigin, secureCookies: false }, chefChat: { authService, appOrigin, generationsDisabled: true, repository, recipeProvider: 'openai', provider: { startChat }, quota, store } });
+    try {
+      const cookie = 'ikuck_session=session-token';
+      const response = await app.inject({ method: 'POST', url: '/v1/chef-chat', headers: { origin: appOrigin, cookie, 'x-csrf-token': 'csrf-token' }, payload: { message: 'Ciao', history: [] } });
+      expect(response.statusCode).toBe(503);
+      expect(response.json()).toMatchObject({ code: 'ai_generations_disabled', message: 'AI generations are temporarily disabled' });
+      expect(quota.reserve).not.toHaveBeenCalled();
+      expect(quota.dispatch).not.toHaveBeenCalled();
+      expect(quota.cancel).not.toHaveBeenCalled();
+      expect(startChat).not.toHaveBeenCalled();
+      expect(store.settle).not.toHaveBeenCalled();
+    } finally { await app.close(); }
+  });
+
   it('returns timeout without releasing a dispatched operation after late transport settlement', async () => {
     const repository = createMemorySyncRepository();
     await repository.updateAiConsent('user-1', { enabled: true, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1', expectedRevision: DEFAULT_AI_CONSENT_REVISION });

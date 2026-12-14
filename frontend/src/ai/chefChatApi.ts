@@ -73,6 +73,7 @@ export const errorMessage = (error: unknown): string => {
       ? (error as { code?: unknown }).code
       : undefined;
 
+  if (code === 'ai_generations_disabled') return 'Le generazioni AI sono temporaneamente disabilitate. Riprova più tardi.';
   if (code === 'ai_consent_required') return 'Il consenso per la chat AI è richiesto. Autorizzalo nella sezione Ricette AI.';
   if (code === 'ai_chat_rate_limited') return 'Hai raggiunto il limite per la chat AI. Riprova più tardi.';
   if (code === 'provider_timeout') return 'La chat AI ha superato il tempo limite. Riprova.';
