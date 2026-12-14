@@ -37,6 +37,7 @@ export interface HouseRepository {
   getStateForUser: (userId: string) => Promise<HouseState | null>;
   getMembershipForUser: (userId: string) => Promise<HouseMembershipRecord | null>;
   getTimeZoneForUser: (userId: string) => Promise<{ kind: 'ok'; state: HouseTimeZoneState } | { kind: 'membership_required' }>;
+  findUserByEmail: (email: string) => Promise<HouseUserRecord | null>;
   addExistingMember: (input: { adminUserId: string; email: string; now: Date }) => Promise<
     | { kind: 'added'; member: HouseMember }
     | { kind: 'admin_required' }
@@ -182,6 +183,7 @@ export const createMemoryHouseRepository = (seedUsers: readonly SeedHouseUser[] 
         return { kind: 'ok', state: { timeZone: house.timeZone, revision: house.timeZoneRevision } };
       });
     },
+    findUserByEmail: async (email) => usersByEmail.get(email.toLowerCase()) ?? null,
 
     addExistingMember: async ({ adminUserId, email, now }) => {
       const adminMembership = membershipsByUser.get(adminUserId);
@@ -295,6 +297,20 @@ export const createDrizzleHouseRepository = (database: ApplicationDatabase['db']
     getMembershipForUser: async (userId) => {
       const [membership] = await database.select().from(houseMemberships).where(eq(houseMemberships.userId, userId)).limit(1);
       return membership === undefined ? null : toMembershipRecord(membership);
+    },
+    findUserByEmail: async (email) => {
+      const [target] = await database.select({ user: users, profile: userProfiles })
+        .from(users)
+        .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
+        .where(eq(users.email, email))
+        .limit(1);
+      if (target === undefined) return null;
+      return {
+        id: target.user.id,
+        email: target.user.email,
+        displayName: target.profile?.displayName ?? null,
+        emailVerifiedAt: target.user.emailVerifiedAt,
+      };
     },
     getTimeZoneForUser: async (userId) => database.transaction(async (transaction) => {
       await transaction.execute(sql`SELECT id FROM ${users} WHERE id = ${userId} FOR SHARE`);

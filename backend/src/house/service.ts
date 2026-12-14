@@ -109,6 +109,12 @@ export const createHouseService = ({ repository, syncRepository, clock = () => n
     const emailResult = memberEmailSchema.safeParse(rawEmail);
     if (!emailResult.success) throw invalidPayload('Member email is invalid');
     const state = await requireState(repository, adminUserId);
+    // Security block (phase 1): direct addition of an existing registered user is not allowed.
+    // An invitation/acceptance flow will be implemented in phase 2.
+    const targetUser = await repository.findUserByEmail(emailResult.data);
+    if (targetUser !== null) {
+      throw new AuthServiceError('house_invite_required', 409, 'Direct addition is disabled; use the invitation flow when available');
+    }
     const member = mapAddMemberResult(await repository.addExistingMember({ adminUserId, email: emailResult.data, now: clock() }));
     await migrateUserHouseData(syncRepository, member.userId, state.house?.id ?? '');
     return member;

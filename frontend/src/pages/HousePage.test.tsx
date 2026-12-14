@@ -63,7 +63,7 @@ describe('HousePage', () => {
 
     expect(screen.getByText(/Dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario appartengono alla Casa/i)).toBeInTheDocument();
     expect(screen.getByText(/tutti i membri, che possono creare, modificare ed eliminare questi contenuti/i)).toBeInTheDocument();
-    expect(screen.getByText(/l’identità e il consenso AI restano personali; le anteprime non salvate non vengono condivise/i)).toBeInTheDocument();
+    expect(screen.getByText(/L'identità e il consenso AI restano personali; le anteprime non salvate non vengono condivise/i)).toBeInTheDocument();
     expect(screen.getByText('Il tuo ruolo: Membro')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Riprova importazione dati funzionali' })).toBeInTheDocument();
   });

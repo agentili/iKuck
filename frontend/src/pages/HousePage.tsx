@@ -13,14 +13,15 @@ const errorMessage = (error: unknown): string => {
   if (error instanceof ApiClientError) {
     if (error.code === 'house_email_not_registered') return 'Questa email non è ancora registrata in iKuck.';
     if (error.code === 'house_user_already_member') return 'Questo account è già membro della casa.';
-    if (error.code === 'house_user_already_in_house') return 'Questo account appartiene già a un’altra casa.';
+    if (error.code === 'house_user_already_in_house') return 'Questo account appartiene già a un\'altra casa.';
+    if (error.code === 'house_invite_required') return 'L\'aggiunta diretta è disabilitata. Usa il flusso di invito quando sarà disponibile.';
     if (error.code === 'house_last_admin_required') return 'La casa deve mantenere almeno un admin.';
     if (error.code === 'house_admin_required') return 'Solo un admin può eseguire questa azione.';
     if (error.code === 'rate_limited') return 'Troppe richieste. Riprova più tardi.';
     if (error.code === 'rate_limit_unavailable') return 'Verifica temporaneamente non disponibile. Riprova più tardi.';
     if (error.code === 'network_error') return 'Operazione non disponibile offline. Riprova quando torni online.';
   }
-  return 'Non è stato possibile completare l’operazione. Riprova.';
+  return 'Non è stato possibile completare l\'operazione. Riprova.';
 };
 
 export default function HousePage() {
@@ -118,7 +119,7 @@ export default function HousePage() {
             <p className="text-[var(--ik-ink-muted)]">Dispensa, spesa, piano e ricette condivisi con chi aggiungi.</p>
             <details className="ik-house-details">
               <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[var(--ik-ink)]">Cosa viene condiviso</summary>
-              <p className="pb-2 text-sm leading-relaxed text-[var(--ik-ink-muted)]">La Casa condividerà dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario. Usa un unico profilo alimentare e allergeni. I dati funzionali già salvati nel tuo account verranno trasferiti alla Casa quando la crei o ne entri a far parte, senza copie personali divergenti. I dati ospite presenti solo su questo dispositivo non vengono importati automaticamente: puoi scegliere l’importazione dal Profilo. L’identità, il consenso AI e le anteprime non salvate restano personali.</p>
+              <p className="pb-2 text-sm leading-relaxed text-[var(--ik-ink-muted)]">La Casa condividerà dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario. Usa un unico profilo alimentare e allergeni. I dati funzionali già salvati nel tuo account verranno trasferiti alla Casa quando la crei o ne entri a far parte, senza copie personali divergenti. I dati ospite presenti solo su questo dispositivo non vengono importati automaticamente: puoi scegliere l'importazione dal Profilo. L'identità, il consenso AI e le anteprime non salvate restano personali.</p>
             </details>
             <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
               Nome della casa
@@ -157,7 +158,7 @@ export default function HousePage() {
             {isAdmin && (
               <form className="mt-7 grid gap-3 border-t border-[var(--ik-border)] pt-6" onSubmit={handleAddMember}>
                 <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Aggiungi persona</h2>
-                <p className="text-sm text-[var(--ik-ink-muted)]">Serve l’email di un account già registrato.</p>
+                <p className="text-sm text-[var(--ik-ink-muted)]">L'aggiunta diretta è disabilitata in attesa del flusso inviti.</p>
                 <label className="grid gap-1 text-sm font-semibold text-[var(--ik-ink)]">
                   Email della persona
                   <input type="email" value={memberEmail} onChange={(event) => setMemberEmail(event.target.value)} required className="ik-input min-h-11 px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]" />
@@ -170,7 +171,7 @@ export default function HousePage() {
               <h2 className="text-xl font-semibold text-[var(--ik-ink)]">Dati della casa</h2>
               <details className="ik-house-details">
                 <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[var(--ik-ink)]">Cosa viene condiviso</summary>
-                <p className="pb-2 text-sm leading-relaxed text-[var(--ik-ink-muted)]">Dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario appartengono alla Casa. Un unico profilo alimentare e allergeni vale per tutti i membri, che possono creare, modificare ed eliminare questi contenuti, anche quelli di altre persone. L’identità e il consenso AI restano personali; le anteprime non salvate non vengono condivise.</p>
+                <p className="pb-2 text-sm leading-relaxed text-[var(--ik-ink-muted)]">Dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario appartengono alla Casa. Un unico profilo alimentare e allergeni vale per tutti i membri, che possono creare, modificare ed eliminare questi contenuti, anche quelli di altre persone. L'identità e il consenso AI restano personali; le anteprime non salvate non vengono condivise.</p>
               </details>
               <button type="button" disabled={isLoading || csrfToken === null} onClick={() => void run(() => importPersonalData(csrfToken ?? ''), 'Importazione dati funzionali completata.')} className="ik-button-secondary min-h-11 w-fit px-5 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Riprova importazione dati funzionali</button>
             </div>

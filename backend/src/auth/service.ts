@@ -39,6 +39,7 @@ export type AuthErrorCode =
   | 'house_email_not_registered'
   | 'house_user_already_member'
   | 'house_user_already_in_house'
+  | 'house_invite_required'
   | 'dinner_entry_not_found'
   | 'dinner_recipe_conflict'
   | 'dinner_scope_mismatch';

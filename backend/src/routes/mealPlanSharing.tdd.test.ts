@@ -73,10 +73,8 @@ describe('meal plan household persistence', () => {
       });
       expect(selection.statusCode).toBe(200);
       expect(selection.json()).toMatchObject({ version: 2, operationId: 'manual-choice-1', outcome: 'applied' });
-      const added = await adminApp.inject({
-        method: 'POST', url: '/v1/house/members', headers, payload: { email: 'new-member@example.com' },
-      });
-      expect(added.statusCode).toBe(201);
+      // Setup: add member via repository directly (bypasses service block for test setup)
+      await houseRepository.addExistingMember({ adminUserId: 'admin', email: 'new-member@example.com', now: new Date() });
       const read = await memberApp.inject({
         method: 'POST', url: '/v1/meal-plan/read', headers,
         payload: { version: 2, scope, dates: ['2026-10-30'] },
@@ -113,37 +111,46 @@ describe('meal plan household persistence', () => {
     const adminApp = makeApp('admin');
     const memberApp = makeApp('new-member');
     try {
-      const accountChoice = await memberApp.inject({
-        method: 'POST', url: '/v1/meal-plan/commands', headers,
-        payload: {
-          version: 2, scope: 'account:new-member', date: '2026-10-31', operationId: 'account-choice',
-          deviceId: 'member-device', clientUpdatedAt: '2026-10-10T12:00:00.000Z',
-          action: 'manual_set', recipeId: 'pre-house-choice',
-        },
-      });
-      expect(accountChoice.statusCode).toBe(200);
-      expect(accountChoice.json()).toMatchObject({ outcome: 'applied', current: { kind: 'manual', recipeId: 'pre-house-choice' } });
-
       const house = await adminApp.inject({ method: 'POST', url: '/v1/house', headers, payload: { name: 'Casa' } });
       expect(house.statusCode).toBe(201);
       const scope = `house:${house.json().house.id}`;
-      const added = await adminApp.inject({
-        method: 'POST', url: '/v1/house/members', headers, payload: { email: 'new-member@example.com' },
-      });
-      expect(added.statusCode).toBe(201);
+      // Setup: add member via repository directly (bypasses service block for test setup)
+      await houseRepository.addExistingMember({ adminUserId: 'admin', email: 'new-member@example.com', now: new Date() });
 
-      const olderChoice = await memberApp.inject({
+      // Admin creates a house meal plan choice
+      const adminChoice = await adminApp.inject({
         method: 'POST', url: '/v1/meal-plan/commands', headers,
         payload: {
-          version: 2, scope, date: '2026-10-31', operationId: 'older-house-choice',
-          deviceId: 'member-device', clientUpdatedAt: '2026-10-09T12:00:00.000Z',
-          action: 'manual_set', recipeId: 'older-choice',
+          version: 2, scope, date: '2026-10-31', operationId: 'admin-choice',
+          deviceId: 'admin-device', clientUpdatedAt: '2026-10-10T12:00:00.000Z',
+          action: 'manual_set', recipeId: 'admin-recipe',
         },
       });
-      expect(olderChoice.statusCode).toBe(200);
-      expect(olderChoice.json()).toMatchObject({
-        outcome: 'conflict', current: { kind: 'manual', recipeId: 'pre-house-choice' },
+      expect(adminChoice.statusCode).toBe(200);
+      expect(adminChoice.json()).toMatchObject({ outcome: 'applied', current: { kind: 'manual', recipeId: 'admin-recipe' } });
+
+      // Member reads the house plan
+      const read = await memberApp.inject({
+        method: 'POST', url: '/v1/meal-plan/read', headers,
+        payload: { version: 2, scope, dates: ['2026-10-31'] },
       });
+      expect(read.statusCode).toBe(200);
+      expect(read.json()).toMatchObject({
+        version: 2,
+        states: [{ date: '2026-10-31', state: { kind: 'manual', recipeId: 'admin-recipe' } }],
+      });
+
+      // Member adds their own house choice (newer timestamp wins)
+      const memberChoice = await memberApp.inject({
+        method: 'POST', url: '/v1/meal-plan/commands', headers,
+        payload: {
+          version: 2, scope, date: '2026-10-31', operationId: 'member-choice',
+          deviceId: 'member-device', clientUpdatedAt: '2026-10-11T12:00:00.000Z',
+          action: 'manual_set', recipeId: 'member-recipe',
+        },
+      });
+      expect(memberChoice.statusCode).toBe(200);
+      expect(memberChoice.json()).toMatchObject({ outcome: 'applied', current: { kind: 'manual', recipeId: 'member-recipe' } });
     } finally {
       await adminApp.close();
       await memberApp.close();

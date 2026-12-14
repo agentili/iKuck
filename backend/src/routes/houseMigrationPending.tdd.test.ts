@@ -100,10 +100,9 @@ const makeFixture = async () => {
   });
   if (createHouse.statusCode !== 201) throw new Error(`House setup failed: ${createHouse.statusCode}`);
   const houseId = createHouse.json<{ house: { id: string } }>().house.id;
+  // Setup: add member via repository directly (bypasses service block for test setup)
+  await houseRepository.addExistingMember({ adminUserId: adminId, email: `${memberId}@example.com`, now: new Date() });
   failNextMemberMigration = true;
-  const addMemberResponse = await adminApp.inject({
-    method: 'POST', url: '/v1/house/members', headers, payload: { email: `${memberId}@example.com` },
-  });
 
   return {
     adminApp,
@@ -112,8 +111,8 @@ const makeFixture = async () => {
     baseRepository,
     houseId,
     sourceCommand,
-    addMemberResponse,
     pauseRetryMigration: () => {
+      failNextMemberMigration = false;
       pauseNextMemberMigration = true;
       migrationStarted = deferred();
       releaseMigration = deferred();
@@ -123,16 +122,18 @@ const makeFixture = async () => {
 };
 
 describe('pending house data migration barrier', () => {
-  it('returns a retryable pending result after direct add commits membership but migration fails', async () => {
+  it('returns a retryable pending result when member migration fails on getState', async () => {
     const fixture = await makeFixture();
     try {
       await expect(fixture.houseRepository.getMembershipForUser(memberId)).resolves.toMatchObject({
         userId: memberId,
         houseId: fixture.houseId,
       });
-      expect(fixture.addMemberResponse.statusCode).toBe(503);
-      expect(fixture.addMemberResponse.headers['retry-after']).toBe('1');
-      expect(fixture.addMemberResponse.json()).toMatchObject({ code: 'house_migration_pending', retryable: true });
+      // getState triggers migration which fails
+      const bootstrap = await fixture.memberApp.inject({ method: 'GET', url: '/v1/house', headers });
+      expect(bootstrap.statusCode).toBe(503);
+      expect(bootstrap.headers['retry-after']).toBe('1');
+      expect(bootstrap.json()).toMatchObject({ code: 'house_migration_pending', retryable: true });
     } finally {
       await fixture.adminApp.close();
       await fixture.memberApp.close();
@@ -201,6 +202,9 @@ describe('pending house data migration barrier', () => {
   it('completes bootstrap retry before exposing the migrated Plan and keeps repeated retries idempotent', async () => {
     const fixture = await makeFixture();
     try {
+      // First getState triggers migration which fails
+      await fixture.memberApp.inject({ method: 'GET', url: '/v1/house', headers });
+      // Second getState retries and succeeds
       const bootstrap = await fixture.memberApp.inject({ method: 'GET', url: '/v1/house', headers });
       expect(bootstrap.statusCode).toBe(200);
       const planRead = await fixture.memberApp.inject({
