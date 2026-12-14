@@ -109,7 +109,7 @@ describe('HousePage', () => {
   });
 
   it('shows incoming invitations with acceptance explanation even without a house', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
     useHouseStore.setState({
       incomingInvites: [{
         id: 'invite-9', houseId: 'house-9', houseName: 'Casa Mare', email: user.email, invitedByUserId: 'admin-9',
@@ -122,8 +122,16 @@ describe('HousePage', () => {
     expect(screen.getByText(/Invito alla casa “Casa Mare”/)).toBeInTheDocument();
     expect(screen.getByText(/verranno trasferiti alla casa e condivisi con gli altri membri/i)).toBeInTheDocument();
     expect(screen.getByText(/consenso AI restano personali/i)).toBeInTheDocument();
+    const irreversibilityWarning = screen.getByText(/non è prevista una copia di ritorno/i);
+    expect(irreversibilityWarning).toBeInTheDocument();
+    expect(screen.getByText(/visibili e modificabili dai membri/i)).toBeInTheDocument();
+    expect(screen.getByText(/i dati contribuiti restano nella Casa/i)).toBeInTheDocument();
+    expect(screen.getByText(/di fatto irreversibile per i dati/i)).toBeInTheDocument();
+    const acceptButton = screen.getByRole('button', { name: 'Accetta invito' });
+    expect(irreversibilityWarning.compareDocumentPosition(acceptButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Accetta invito' }));
+    fireEvent.click(acceptButton);
+    expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('irreversibile'));
     expect(baseActions.respondToInvite).toHaveBeenCalledWith('invite-9', 'accept', 'csrf');
 
     fireEvent.click(screen.getByRole('button', { name: 'Rifiuta' }));
