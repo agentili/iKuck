@@ -44,8 +44,9 @@ integration('meal plan household persistence in PostgreSQL', () => {
 
   it('imports an existing manual choice into the active house and keeps it after reopening the database', async () => {
     const syncRepository = createDrizzleSyncRepository(database.db);
+    const houseRepository = createDrizzleHouseRepository(database.db);
     const houseService = createHouseService({
-      repository: createDrizzleHouseRepository(database.db),
+      repository: houseRepository,
       syncRepository,
     });
     const accountScope: SyncMutationScope = `account:${joiningMemberId}`;
@@ -75,7 +76,11 @@ integration('meal plan household persistence in PostgreSQL', () => {
     await expect(syncRepository.readMealPlanStates(otherHouseMemberId, houseScope, [date]))
       .rejects.toMatchObject({ code: 'sync_scope_invalid' });
 
+    // Setup: direct addition is blocked for existing users (#91), so commit the
+    // membership via the repository and run the migration through the real
+    // getState retry path (equivalent to what addMember did before the block).
     await houseRepository.addExistingMember({ adminUserId: adminId, email: `meal-plan-house-${joiningMemberId}@example.com`, now: new Date() });
+    await houseService.getState(joiningMemberId);
     await expect(syncRepository.readMealPlanStates(joiningMemberId, accountScope, [date]))
       .rejects.toMatchObject({ code: 'sync_scope_invalid' });
 

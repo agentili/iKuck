@@ -120,7 +120,7 @@ integration('retryable membership migration and quarantine in PostgreSQL', () =>
     }
   });
 
-  it('commits direct membership, marks durable pending and answers 503 retryable when migration fails', async () => {
+  it('blocks direct add, commits membership via repository, marks durable pending and answers 503 retryable when migration fails', async () => {
     const { adminId, memberId, houseId } = await createActorsAndHouse();
     const memberRepository = createDrizzleSyncRepository(database.db, { mealPlanV2Enabled: true });
     await memberRepository.applyMealPlanCommand(memberId, manualCommand(`account:${memberId}`, 'pre-house-plan', 'member-recipe'));
@@ -136,20 +136,33 @@ integration('retryable membership migration and quarantine in PostgreSQL', () =>
       },
     } as unknown as ReturnType<typeof createDrizzleSyncRepository>;
     const adminApp = appFor(adminId, repository);
+    const memberApp = appFor(memberId, repository);
     try {
-      const addMember = await adminApp.inject({
+      // Since #91 the direct add is blocked before any membership/migration.
+      const blockedAdd = await adminApp.inject({
         method: 'POST', url: '/v1/house/members', headers,
         payload: { email: `pending-member-${memberId}@example.com` },
       });
-      expect(addMember.statusCode).toBe(503);
-      expect(addMember.headers['retry-after']).toBe('1');
-      expect(addMember.json()).toMatchObject({ code: 'house_migration_pending', retryable: true });
+      expect(blockedAdd.statusCode).toBe(409);
+      expect(blockedAdd.json()).toMatchObject({ code: 'house_invite_required' });
+      expect(await pendingRowFor(memberId)).toHaveLength(0);
+
+      // Setup: commit membership via the repository, then exercise the retry
+      // path (GET /v1/house) that marks durable pending when migration fails.
+      await createDrizzleHouseRepository(database.db).addExistingMember({
+        adminUserId: adminId, email: `pending-member-${memberId}@example.com`, now: new Date(),
+      });
+      const bootstrap = await memberApp.inject({ method: 'GET', url: '/v1/house', headers });
+      expect(bootstrap.statusCode).toBe(503);
+      expect(bootstrap.headers['retry-after']).toBe('1');
+      expect(bootstrap.json()).toMatchObject({ code: 'house_migration_pending', retryable: true });
       // Membership committed despite the migration failure; the pending mark is durable.
       const pending = await pendingRowFor(memberId);
       expect(pending).toHaveLength(1);
       expect(pending[0]!.houseId).toBe(houseId);
     } finally {
       await adminApp.close();
+      await memberApp.close();
     }
   });
 
@@ -171,10 +184,13 @@ integration('retryable membership migration and quarantine in PostgreSQL', () =>
     const adminApp = appFor(adminId, repository);
     const memberApp = appFor(memberId, repository);
     try {
-      await adminApp.inject({
-        method: 'POST', url: '/v1/house/members', headers,
-        payload: { email: `pending-member-${memberId}@example.com` },
+      // Setup: commit membership via the repository (direct add is blocked
+      // since #91), then fail the migration through the GET retry path.
+      await createDrizzleHouseRepository(database.db).addExistingMember({
+        adminUserId: adminId, email: `pending-member-${memberId}@example.com`, now: new Date(),
       });
+      const failingBootstrap = await memberApp.inject({ method: 'GET', url: '/v1/house', headers });
+      expect(failingBootstrap.statusCode).toBe(503);
       expect(await pendingRowFor(memberId)).toHaveLength(1);
 
       // While pending: plan read and house-scope sync are fail-closed with 503...
@@ -348,10 +364,13 @@ integration('retryable membership migration and quarantine in PostgreSQL', () =>
     const adminApp = appFor(adminId, repository);
     const memberApp = appFor(memberId, repository);
     try {
-      await adminApp.inject({
-        method: 'POST', url: '/v1/house/members', headers,
-        payload: { email: `pending-member-${memberId}@example.com` },
+      // Setup: commit membership via the repository (direct add is blocked
+      // since #91), then fail the migration through the GET retry path.
+      await createDrizzleHouseRepository(database.db).addExistingMember({
+        adminUserId: adminId, email: `pending-member-${memberId}@example.com`, now: new Date(),
       });
+      const failingBootstrap = await memberApp.inject({ method: 'GET', url: '/v1/house', headers });
+      expect(failingBootstrap.statusCode).toBe(503);
       expect(await pendingRowFor(memberId)).toHaveLength(1);
 
       // While pending: readAll (export) is fail-closed with house_migration_pending

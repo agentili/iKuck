@@ -1603,6 +1603,9 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
 
     const created = await service.createHouse(admin.id, `Casa integrazione ${suffix}`);
     await houseRepository.addExistingMember({ adminUserId: admin.id, email: member.email, now: new Date() });
+    // Run the member-data migration through the getState retry path (direct
+    // addMember is blocked for existing users since #91).
+    await service.getState(member.id);
     const firstGuestMerge = await service.mergeGuestPantry(member.id, {
       deviceId: 'member-device',
       lots: [lot('guest-pasta', 250, '2026-09-24T10:02:00.000Z')],
@@ -1627,6 +1630,36 @@ runIntegration('PostgreSQL and Redis auth/sync integration', () => {
       entityId: 'salt',
       payload: { enabled: true },
     }));
+  });
+
+  it('rejects direct addition of an existing user whose stored email has mixed case', async () => {
+    if (database === null) throw new Error('Integration database is not configured');
+    const authRepository = createDrizzleAuthRepository(database.db);
+    const houseRepository = createDrizzleHouseRepository(database.db);
+    const syncRepository = createDrizzleSyncRepository(database.db, {
+      scopeResolver: async (userId) => {
+        const membership = await houseRepository.getMembershipForUser(userId);
+        return membership === null ? null : { kind: 'house', id: membership.houseId };
+      },
+    });
+    const service = createHouseService({ repository: houseRepository, syncRepository });
+    const now = new Date();
+    const suffix = randomUUID();
+    const admin = await authRepository.createUser({ email: `mixed-case-admin-${suffix}@example.com`, passwordHash: null, emailVerifiedAt: now });
+    const storedEmail = `MixedCase-Target-${suffix}@Example.COM`;
+    const target = await authRepository.createUser({ email: storedEmail, passwordHash: null, emailVerifiedAt: now });
+    await service.createHouse(admin.id, `Casa mixed case ${suffix}`);
+
+    await expect(houseRepository.findUserByEmail(storedEmail.toLowerCase())).resolves.toMatchObject({ id: target.id });
+    await expect(service.addMember(admin.id, storedEmail.toLowerCase())).rejects.toMatchObject({
+      code: 'house_invite_required',
+      status: 409,
+    });
+    await expect(service.addMember(admin.id, storedEmail.toUpperCase())).rejects.toMatchObject({
+      code: 'house_invite_required',
+      status: 409,
+    });
+    await expect(houseRepository.getMembershipForUser(target.id)).resolves.toBeNull();
   });
 
   it('rolls back staged account mutations when semantic House import fails and retries idempotently', async () => {

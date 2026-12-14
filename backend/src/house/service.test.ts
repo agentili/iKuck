@@ -61,7 +61,26 @@ describe('house service', () => {
     expect(migrateUserSharedDataToHouse).toHaveBeenCalledWith('admin-1', 'house-1');
   });
 
-  it('rejects direct addition by admin; non-admin gets invite_required for existing user, admin_required for non-existing', async () => {
+  it('rejects direct addition when the existing target email is given in mixed case', async () => {
+    const repository = createMemoryHouseRepository([
+      { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
+      { id: 'member-1', email: 'Member@Example.com', displayName: 'Member', emailVerifiedAt: new Date() },
+    ]);
+    const migrateUserSharedDataToHouse = vi.fn<SyncRepository['migrateUserSharedDataToHouse']>().mockResolvedValue(undefined);
+    const syncRepository = { migrateUserSharedDataToHouse } as unknown as SyncRepository;
+    const service = createHouseService({ repository, syncRepository });
+    await service.createHouse('admin-1', 'Casa');
+
+    await expect(service.addMember('admin-1', ' MEMBER@EXAMPLE.COM ')).rejects.toMatchObject({
+      code: 'house_invite_required',
+      status: 409,
+    });
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledTimes(1);
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledWith('admin-1', 'house-1');
+  });
+
+  it('rejects direct addition by admin for existing users; non-admin gets admin_required regardless of target', async () => {
     const repository = createMemoryHouseRepository([
       { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
       { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
@@ -79,10 +98,10 @@ describe('house service', () => {
     });
     await expect(repository.getMembershipForUser('member-2')).resolves.toBeNull();
 
-    // Non-admin trying to add an existing user also gets invite_required (block applies to any role)
+    // Non-admin trying to add an existing user gets admin_required first (not masked by invite_required)
     await expect(service.addMember('member-1', 'member2@example.com')).rejects.toMatchObject({
-      code: 'house_invite_required',
-      status: 409,
+      code: 'house_admin_required',
+      status: 403,
     });
 
     // Non-admin trying to add a non-existing user gets admin_required (existing check preserved)
@@ -183,7 +202,7 @@ describe('house service', () => {
     await expect(service.getState('admin-1')).resolves.toMatchObject({ members: [expect.objectContaining({ userId: 'admin-1' })] });
   });
 
-  it('distinguishes duplicate membership and membership in another house (repository-level checks)', async () => {
+  it('distinguishes duplicate membership and membership in another house', async () => {
     const repository = createMemoryHouseRepository([
       { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
       { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
@@ -195,9 +214,9 @@ describe('house service', () => {
     // Setup via repository directly (after houses exist)
     await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
 
-    // Service addMember now rejects all existing users with invite_required
-    await expect(service.addMember('admin-1', 'member@example.com')).rejects.toMatchObject({ code: 'house_invite_required' });
-    await expect(service.addMember('admin-1', 'second@example.com')).rejects.toMatchObject({ code: 'house_invite_required' });
+    // Already-member / already-in-house must not be masked by house_invite_required
+    await expect(service.addMember('admin-1', 'member@example.com')).rejects.toMatchObject({ code: 'house_user_already_member' });
+    await expect(service.addMember('admin-1', 'second@example.com')).rejects.toMatchObject({ code: 'house_user_already_in_house' });
 
     // Repository-level checks still work when called directly
     const dupResult = await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
@@ -272,5 +291,7 @@ describe('house service', () => {
     // Non-admin trying to add a non-existing user gets admin_required
     await expect(service.addMember('member-1', 'missing@example.com')).rejects.toBeInstanceOf(AuthServiceError);
     await expect(service.addMember('member-1', 'missing@example.com')).rejects.toMatchObject({ code: 'house_admin_required' });
+    // Non-admin trying to add an existing user also gets admin_required (original assertion restored)
+    await expect(service.addMember('member-1', 'admin@example.com')).rejects.toMatchObject({ code: 'house_admin_required' });
   });
 });

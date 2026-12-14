@@ -326,5 +326,15 @@ describe('house routes', () => {
 
     expect(response.statusCode).toBe(403);
     expect(response.json()).toMatchObject({ code: 'house_admin_required' });
+
+    // Non-admin adding an existing user also gets admin_required, not invite_required
+    const existingResponse = await memberApp.inject({
+      method: 'POST',
+      url: '/v1/house/members',
+      headers,
+      payload: { email: 'admin@example.com' },
+    });
+    expect(existingResponse.statusCode).toBe(403);
+    expect(existingResponse.json()).toMatchObject({ code: 'house_admin_required' });
   });
 });

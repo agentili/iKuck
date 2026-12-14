@@ -100,7 +100,10 @@ const makeFixture = async () => {
   });
   if (createHouse.statusCode !== 201) throw new Error(`House setup failed: ${createHouse.statusCode}`);
   const houseId = createHouse.json<{ house: { id: string } }>().house.id;
-  // Setup: add member via repository directly (bypasses service block for test setup)
+  // Setup: direct addition is blocked since #91 (POST /v1/house/members now
+  // answers 409 house_invite_required), so commit membership via the
+  // repository and exercise the pending barrier through the getState retry
+  // path. The 503/retry-after/code assertions below are unchanged.
   await houseRepository.addExistingMember({ adminUserId: adminId, email: `${memberId}@example.com`, now: new Date() });
   failNextMemberMigration = true;
 
