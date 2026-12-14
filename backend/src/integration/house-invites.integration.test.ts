@@ -56,11 +56,16 @@ runIntegration('PostgreSQL house invitations (phase 2)', () => {
     if (database === null) throw new Error('Integration database is not configured');
     const { syncRepository, service, admin, member } = await setup();
     const suffix = randomUUID();
-    const itemId = `invite-item-${suffix}`;
+    const itemId = `invite-entry-${suffix}`;
+    const timestamp = new Date().toISOString();
     await syncRepository.applyMutation(member.id, {
-      mutationId: randomUUID(), deviceId: `invite-device-${suffix}`, entityType: 'pantry_item', entityId: itemId,
-      operation: 'upsert', payload: { id: itemId, label: 'Lenticchie', known: true },
-      clientUpdatedAt: new Date().toISOString(), syncScope: `account:${member.id}`,
+      mutationId: randomUUID(), deviceId: `invite-device-${suffix}`, entityType: 'dinner_entry', entityId: itemId,
+      operation: 'upsert',
+      payload: {
+        id: itemId, date: timestamp.slice(0, 10), text: 'Diario prima della casa', servings: null,
+        note: null, recipes: [], authorId: 'forged-author', createdAt: timestamp, updatedAt: timestamp,
+      },
+      clientUpdatedAt: timestamp, syncScope: `account:${member.id}`,
     });
 
     const houseId = (await service.createHouse(admin.id, 'Casa inviti')).state.house!.id;
@@ -71,7 +76,7 @@ runIntegration('PostgreSQL house invitations (phase 2)', () => {
     expect(await service.listIncomingInvites(member.id)).toMatchObject([{ id: invite.id, houseName: 'Casa inviti' }]);
     const membershipsBefore = await database.db.select().from(houseMemberships).where(eq(houseMemberships.userId, member.id));
     expect(membershipsBefore).toEqual([]);
-    await expect(syncRepository.readEntity(admin.id, 'pantry_item', itemId)).resolves.toBeNull();
+    await expect(syncRepository.readEntity(admin.id, 'dinner_entry', itemId)).resolves.toBeNull();
     const [pendingRow] = await database.db.select().from(houseInvites).where(eq(houseInvites.id, invite.id));
     expect(pendingRow.status).toBe('pending');
 
@@ -84,8 +89,9 @@ runIntegration('PostgreSQL house invitations (phase 2)', () => {
     expect(acceptedRow).toMatchObject({ status: 'accepted', respondedByUserId: member.id });
     expect(acceptedRow.respondedAt).not.toBeNull();
     // Personal shared data migrated to the house scope on acceptance.
-    await expect(syncRepository.readEntity(admin.id, 'pantry_item', itemId)).resolves.toMatchObject({
-      payload: expect.objectContaining({ id: itemId, label: 'Lenticchie' }),
+    await expect(syncRepository.readEntity(admin.id, 'dinner_entry', itemId)).resolves.toMatchObject({
+      syncScope: `house:${houseId}`,
+      payload: expect.objectContaining({ id: itemId, text: 'Diario prima della casa', authorId: member.id }),
     });
 
     // Double acceptance stays idempotent while still a member.

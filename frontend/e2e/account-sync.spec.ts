@@ -273,6 +273,7 @@ test('verified users explicitly import the local pantry into the account', async
 test('two verified accounts share the house pantry while member authorization stays isolated', async ({ browser, page }) => {
   let houseCreated = true;
   let memberAdded = false;
+  let inviteCreated = false;
   let bVerified = false;
   let nextServerSequence = 1;
   const sharedChanges: Array<{ serverSequence: number; deviceId: string; syncScope: string; entityType: string; entityId: string; operation: string; payload: unknown }> = [{
@@ -352,6 +353,29 @@ test('two verified accounts share the house pantry while member authorization st
       memberAdded = true;
       await route.fulfill({ status: 200, json: { member: houseState(member.id).members[1] } });
     });
+    const pendingInvite = {
+      id: 'invite-e2e', houseId: 'house-e2e', email: member.email, invitedByUserId: admin.id,
+      status: 'pending', createdAt: '2026-09-24T10:00:00.000Z', expiresAt: '2026-10-01T10:00:00.000Z', respondedAt: null,
+    };
+    await target.route('**/v1/house/invites', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({ status: 200, json: { invites: inviteCreated && !memberAdded ? [pendingInvite] : [] } });
+        return;
+      }
+      if (user.id !== admin.id) {
+        await route.fulfill({ status: 403, json: { code: 'house_admin_required', message: 'House admin permission is required' } });
+        return;
+      }
+      inviteCreated = true;
+      await route.fulfill({ status: 201, json: { invite: pendingInvite } });
+    });
+    await target.route('**/v1/house/invites/incoming', async (route) => {
+      await route.fulfill({ status: 200, json: { invites: inviteCreated && !memberAdded ? [{ ...pendingInvite, houseName: 'Casa E2E' }] : [] } });
+    });
+    await target.route('**/v1/house/invites/*/respond', async (route) => {
+      memberAdded = true;
+      await route.fulfill({ status: 200, json: { invite: { ...pendingInvite, status: 'accepted' } } });
+    });
     await target.route('**/v1/house/pantry/merge', async (route) => {
       const body = route.request().postDataJSON() as { deviceId?: string; lots?: Array<Record<string, unknown>>; stapleIds?: string[] };
       mergeRequests.push({ userId: user.id, lots: body.lots ?? [], stapleIds: body.stapleIds ?? [] });
@@ -382,14 +406,16 @@ test('two verified accounts share the house pantry while member authorization st
   await configureApi(page, admin, () => true);
   await page.goto('/house');
   await expect(page.getByRole('heading', { name: 'Casa E2E' })).toBeVisible();
-  // Since #91 direct addition is disabled in the UI: the admin sees the
-  // notice immediately and the form is disabled. Membership for the sharing
-  // scenario below is therefore set up out-of-band (the invitation flow is
-  // phase 2); downstream sharing/isolation assertions are unchanged.
-  await expect(page.getByText(/l’aggiunta diretta è disabilitata in attesa del flusso inviti/i)).toBeVisible();
-  await expect(page.getByLabel('Email della persona')).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Aggiungi persona' })).toBeDisabled();
-  memberAdded = true;
+  // Since #96 the admin invites by email from the active invitation form and
+  // no membership exists until the invitee accepts (acceptance exercised
+  // below in the member context; downstream sharing/isolation assertions
+  // are unchanged).
+  await expect(page.getByRole('heading', { name: 'Invita persona' })).toBeVisible();
+  await expect(page.getByLabel('Email della persona')).toBeEnabled();
+  await page.getByLabel('Email della persona').fill(member.email);
+  await page.getByRole('button', { name: 'Invia invito' }).click();
+  await expect(page.getByRole('heading', { name: 'Inviti in attesa' })).toBeVisible();
+  await expect(page.getByText(member.email)).toBeVisible();
 
   const memberContext = await browser.newContext();
   const memberPage = await memberContext.newPage();
@@ -435,6 +461,11 @@ test('two verified accounts share the house pantry while member authorization st
   await expect(memberPage.getByRole('heading', { name: 'Casa E2E' })).toBeVisible();
   await expect(memberPage.getByText('Il tuo ruolo: Membro')).toBeVisible();
   await expect(memberPage.getByRole('heading', { name: 'Aggiungi persona' })).toHaveCount(0);
+  // The invitee accepts the pending invitation explicitly from the app.
+  await expect(memberPage.getByRole('heading', { name: 'Inviti ricevuti' })).toBeVisible();
+  memberPage.on('dialog', (dialog) => { void dialog.accept(); });
+  await memberPage.getByRole('button', { name: 'Accetta invito' }).click();
+  await expect(memberPage.getByRole('heading', { name: 'Inviti ricevuti' })).toHaveCount(0);
 
   assertOfflineBackendClean(memberPage);
   await memberContext.close();

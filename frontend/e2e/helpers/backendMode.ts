@@ -130,6 +130,8 @@ export const installOfflineBackend = async (page: Page, options: OfflineBackendO
       responses: new Map<string, OfflineApiResponse>([
         ['GET /v1/auth/session', { status: 200, json: { authenticated: false } }],
         ['GET /v1/push', { json: { enabled: false, publicKey: null, preferencesConfigured: false, preferences: { enabled: false, fridayTime: '19:00', timeZone: 'Europe/Rome' }, effectiveTimeZone: 'Europe/Rome' } }],
+        ['GET /v1/house/invites', { json: { invites: [] } }],
+        ['GET /v1/house/invites/incoming', { json: { invites: [] } }],
       ]),
       serviceWorkers: options.serviceWorkers ?? 'block',
       attachedPages: new WeakSet<Page>(),
