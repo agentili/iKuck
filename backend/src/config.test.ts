@@ -17,7 +17,7 @@ describe('loadConfig', () => {
 
   it('accepts production configuration without an additional secret', () => {
     expect(loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:secret@database:5432/ikuck',
       REDIS_URL: 'redis://cache:6379',
       APP_ORIGIN: 'https://ikuck.example',
@@ -26,7 +26,7 @@ describe('loadConfig', () => {
 
   it('maps the SMTP variables onto the existing email provider contract', () => {
     expect(loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
@@ -47,7 +47,7 @@ describe('loadConfig', () => {
 
   it('accepts a named sender address and rejects an unusable one', () => {
     const base = {
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
@@ -61,7 +61,7 @@ describe('loadConfig', () => {
 
   it('defaults the SMTP port to 587 and rejects unusable ports', () => {
     const base = {
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
@@ -83,16 +83,66 @@ describe('loadConfig', () => {
       TRUST_PROXY: '10.0.0.10, 10.0.0.11/32',
     })).toMatchObject({ trustProxy: ['10.0.0.10', '10.0.0.11/32'] });
     expect(loadConfig({
-      NODE_ENV: 'production',
-      DATABASE_URL: 'postgres://ikuck:secret@postgres:5432/ikuck',
+      NODE_ENV: 'development',
+      DATABASE_URL: 'postgres://ikuck:test-password@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
     }).trustProxy).toBeUndefined();
   });
 
+  it('rejects TRUST_PROXY values that are not explicit IP addresses or CIDR ranges (#95)', () => {
+    const base = { NODE_ENV: 'development' };
+    for (const TRUST_PROXY of [
+      '*',
+      'true',
+      'false',
+      '0.0.0.0/0',
+      '::/0',
+      'not-a-proxy',
+      'loopback',
+      '256.0.0.1',
+      '10.0.0.0/33',
+      '2001:db8::/129',
+      '10.0.0.1/',
+      '/24',
+      '10.0.0.1, garbage',
+      '10.0.0.1, *',
+    ]) {
+      expect(() => loadConfig({ ...base, TRUST_PROXY }), TRUST_PROXY).toThrow(/TRUST_PROXY/);
+    }
+  });
+
+  it('accepts single IPv6 proxies and mixed IPv4/IPv6 CIDR lists', () => {
+    expect(loadConfig({ NODE_ENV: 'development', TRUST_PROXY: '2001:db8::1' }).trustProxy).toBe('2001:db8::1');
+    expect(loadConfig({ NODE_ENV: 'development', TRUST_PROXY: '2001:db8::/32, 10.0.0.10' }).trustProxy)
+      .toEqual(['2001:db8::/32', '10.0.0.10']);
+  });
+
+  it('requires TRUST_PROXY in production and fails fast without it (#95)', () => {
+    const base = {
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
+      REDIS_URL: 'redis://redis:6379',
+      APP_ORIGIN: 'https://app.ikuck.it',
+    };
+    expect(() => loadConfig(base)).toThrow(/TRUST_PROXY/);
+    expect(loadConfig({ ...base, TRUST_PROXY: '172.30.95.10' }).trustProxy).toBe('172.30.95.10');
+  });
+
+  it('defaults TRUST_PROXY to the fixed Caddy edge IP on every Compose service that loads config (#95)', async () => {
+    for (const file of ['../../deploy/docker-compose.production.yml', '../../deploy/docker-compose.standalone.yml']) {
+      const compose = await readFile(new URL(file, import.meta.url), 'utf8');
+      const forwarding = compose.match(/TRUST_PROXY:\s*\$\{TRUST_PROXY:-172\.30\.95\.10\}/g) ?? [];
+      // api + push-worker + image-worker all load the production config.
+      expect(forwarding.length, file).toBeGreaterThanOrEqual(3);
+      expect(compose).toContain('ipv4_address: 172.30.95.10');
+      expect(compose).toContain('subnet: 172.30.95.0/24');
+    }
+  });
+
   it('parses the configurable sync clock skew tolerance in seconds', () => {
     expect(loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:secret@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
@@ -102,7 +152,7 @@ describe('loadConfig', () => {
 
   it('parses distinct provider timeouts and rejects unsafe values', () => {
     expect(loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:secret@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
@@ -114,7 +164,7 @@ describe('loadConfig', () => {
     });
 
     expect(() => loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
@@ -122,7 +172,7 @@ describe('loadConfig', () => {
     })).toThrow();
 
     expect(loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
@@ -131,7 +181,7 @@ describe('loadConfig', () => {
 
   it('selects Gemini configuration for recipe generation', () => {
     expect(loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it:30443',
@@ -149,7 +199,7 @@ describe('loadConfig', () => {
 
   it('treats blank optional provider settings as absent', () => {
     const config = loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
@@ -174,7 +224,7 @@ describe('loadConfig', () => {
 
   it('keeps the provider configuration limited to the documented ADR-001 keys', () => {
     const config = loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
       REDIS_URL: 'redis://redis:6379',
       APP_ORIGIN: 'https://app.ikuck.it',
@@ -198,7 +248,7 @@ describe('loadConfig', () => {
   });
 
   it('keeps the S2S dinner context API disabled unless explicitly enabled', () => {
-    const base = { NODE_ENV: 'production', DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck', REDIS_URL: 'redis://redis:6379', APP_ORIGIN: 'https://app.ikuck.it' };
+    const base = { NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10', DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck', REDIS_URL: 'redis://redis:6379', APP_ORIGIN: 'https://app.ikuck.it' };
     expect(loadConfig(base).s2sDinnerContextEnabled).toBe(false);
     expect(loadConfig({ ...base, S2S_DINNER_CONTEXT_ENABLED: 'true' }).s2sDinnerContextEnabled).toBe(true);
     expect(() => loadConfig({ ...base, S2S_DINNER_CONTEXT_ENABLED: 'yes' })).toThrow();
@@ -262,7 +312,7 @@ describe('loadConfig', () => {
 
   it('parses the AI generation daily limit and kill-switch from the environment', () => {
     expect(loadConfig({
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@database:5432/ikuck',
       REDIS_URL: 'redis://cache:6379',
       APP_ORIGIN: 'https://ikuck.example',
@@ -273,7 +323,7 @@ describe('loadConfig', () => {
 
   it('rejects invalid AI generation limits and kill-switch values at startup (fail-fast)', () => {
     const base = {
-      NODE_ENV: 'production',
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
       DATABASE_URL: 'postgres://ikuck:***@database:5432/ikuck',
       REDIS_URL: 'redis://cache:6379',
       APP_ORIGIN: 'https://ikuck.example',
