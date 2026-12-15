@@ -12,7 +12,7 @@ Copia `deploy/.env.example` in `deploy/.env` sul VPS e sostituisci tutti i place
 | `POSTGRES_DB` | sì | nome database |
 | `POSTGRES_USER` | sì | utente database |
 | `POSTGRES_PASSWORD` | sì | password nuova, senza caratteri riservati da URL (`@`, `:`, `/`, `?`, `#`) |
-| `TRUST_PROXY` | no, default Compose | IP o CIDR dei soli proxy fidati che possono fornire l'IP client via `X-Forwarded-For`. Il Compose production/standalone fornisce di default l'IP fisso di Caddy sulla rete `edge`; in production l'avvio fallisce se il valore è assente o invalido. Lista separata da virgole se un ulteriore proxy fidato sta davanti a Caddy: vanno elencati tutti gli hop fidati. Mai `*`, `true` o un range `/0`: ogni client potrebbe falsificare il proprio IP e aggirare i rate-limit per IP. |
+| `TRUST_PROXY` | no, default Compose | IP o CIDR dei soli proxy fidati che possono fornire l'IP client via `X-Forwarded-For`. Il Compose production/standalone fornisce di default l'IP fisso di Caddy sulla rete `edge`; in production l'avvio fallisce se il valore è assente o invalido. Lista separata da virgole se un ulteriore proxy fidato sta davanti a Caddy: vanno elencati tutti gli hop fidati. Mai `*`, `true` o un range `/0`: ogni client potrebbe falsificare il proprio IP e aggirare i rate-limit per IP. Se il valore è già impostato nel file env di deploy, sostituisce il default Compose: vedi la nota sui deployment esistenti sotto. |
 | `GOOGLE_CLIENT_ID` | no | client ID Web per Google Identity Services |
 | `RECIPE_PROVIDER` | no | `openai` (default) oppure `gemini` |
 | `GEMINI_API_KEY` | no | abilita il provider ricette Gemini |
@@ -32,6 +32,14 @@ Copia `deploy/.env.example` in `deploy/.env` sul VPS e sostituisci tutti i place
 | `PUSH_VAPID_SUBJECT` | con push | contatto `mailto:` o URL HTTPS |
 
 In assenza delle variabili provider, il provider corrispondente resta disabilitato e l'app deve continuare a funzionare per gli ospiti. Non inserire normalmente `DATABASE_URL` o `REDIS_URL` nell'env production: Compose li costruisce con gli host privati `postgres` e `redis`. Se vengono presenti in un file operativo, il validator accetta solo quegli host.
+
+### TRUST_PROXY nei deployment esistenti
+
+Nota di aggiornamento per chi ha già `TRUST_PROXY` impostato nel file env di deploy: un valore già presente **sostituisce** il default Compose (`172.30.95.10`, IP fisso di Caddy sulla rete `edge`) invece di aggiungervisi. All'aggiornamento va quindi verificato che il valore esistente includa `172.30.95.10`, più eventuali ulteriori hop fidati davanti a Caddy in una lista separata da virgole (esempio generico: `TRUST_PROXY=172.30.95.10,203.0.113.10`).
+
+Se l'IP edge manca, il fail-fast non scatta quando il valore è sintatticamente valido: la connessione da Caddy non è fidata, l'API ignora `X-Forwarded-For` e i rate-limit auth per IP tornano in silenzio a un unico contatore condiviso (l'IP di Caddy per tutti i client). Controllare il valore nel file env di deploy prima di riavviare o aggiornare lo stack.
+
+Se un ulteriore proxy sta davanti a Caddy, aggiungerlo a `TRUST_PROXY` non basta: anche Caddy deve fidarsi di quel proxy (opzione `trusted_proxies` nella sua configurazione), perché la catena `X-Forwarded-For` del client arrivi all'API. Senza, l'API vede l'IP del proxy esterno per tutti i client. La configurazione di quel proxy esterno resta fuori scope da questa guida, ma questo requisito va tenuto presente prima di affidarsi ai rate-limit per IP in tale topologia.
 
 ## Validazione prima del deploy
 
