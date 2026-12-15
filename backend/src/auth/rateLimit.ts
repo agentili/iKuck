@@ -8,6 +8,8 @@ export const AUTH_RATE_LIMITS = {
   resendVerification: { windowSeconds: 60 * 60, ipLimit: 10, emailLimit: 5 },
   requestPasswordReset: { windowSeconds: 60 * 60, ipLimit: 10, emailLimit: 5 },
   houseAddMember: { windowSeconds: 60 * 60, ipLimit: 20, emailLimit: 5, actorLimit: 10 },
+  houseInvite: { windowSeconds: 60 * 60, ipLimit: 20, emailLimit: 5, actorLimit: 10 },
+  houseInviteRespond: { windowSeconds: 60 * 60, ipLimit: 30, emailLimit: 10, actorLimit: 20 },
   bringConnect: { windowSeconds: 15 * 60, ipLimit: 30, emailLimit: 10, actorLimit: 10 },
   bringRead: { windowSeconds: 60, ipLimit: 300, emailLimit: 120, actorLimit: 120 },
   bringWrite: { windowSeconds: 60, ipLimit: 120, emailLimit: 60, actorLimit: 60 },

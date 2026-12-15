@@ -1,23 +1,33 @@
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
-import type { HouseRole, HouseState } from '@ikuck/shared/contracts';
+import type { HouseInvite, HouseRole, HouseState, IncomingHouseInvite } from '@ikuck/shared/contracts';
 import type { ApiRequest } from '../api/apiClient';
 import {
   addHouseMember,
   changeHouseMemberRole,
   createHouse,
+  createHouseInvite,
   fetchHouseState,
+  fetchIncomingHouseInvites,
+  fetchOutgoingHouseInvites,
   importPersonalHouseData,
   leaveHouse,
   removeHouseMember,
+  respondToHouseInvite,
+  revokeHouseInvite,
 } from './houseApi';
 
 export interface HouseStoreState {
   state: HouseState | null;
+  outgoingInvites: HouseInvite[];
+  incomingInvites: IncomingHouseInvite[];
   isLoading: boolean;
   error: unknown | null;
   refresh: () => Promise<HouseState | null>;
   create: (name: string, csrfToken: string) => Promise<HouseState>;
   addMember: (email: string, csrfToken: string) => Promise<void>;
+  createInvite: (email: string, csrfToken: string) => Promise<void>;
+  respondToInvite: (inviteId: string, action: 'accept' | 'decline', csrfToken: string) => Promise<void>;
+  revokeInvite: (inviteId: string, csrfToken: string) => Promise<void>;
   importPersonalData: (csrfToken: string) => Promise<void>;
   changeRole: (userId: string, role: HouseRole, csrfToken: string) => Promise<void>;
   removeMember: (userId: string, csrfToken: string) => Promise<void>;
@@ -47,11 +57,26 @@ export const createHouseStore = ({ request }: HouseStoreOptions = {}): HouseStor
   const refresh = async (): Promise<HouseState | null> => run(async () => {
     const next = await fetchHouseState(request);
     set({ state: next });
+    // Invites are ancillary to the house state: a failed invite fetch must not
+    // mask a successful state refresh (e.g. offline right after acceptance).
+    let outgoingInvites: HouseInvite[] = [];
+    let incomingInvites: IncomingHouseInvite[] = [];
+    try {
+      const outgoing = await fetchOutgoingHouseInvites(request);
+      outgoingInvites = outgoing.invites ?? [];
+    } catch { outgoingInvites = []; }
+    try {
+      const incoming = await fetchIncomingHouseInvites(request);
+      incomingInvites = incoming.invites ?? [];
+    } catch { incomingInvites = []; }
+    set({ outgoingInvites, incomingInvites });
     return next;
   });
 
   return {
     state: null,
+    outgoingInvites: [],
+    incomingInvites: [],
     isLoading: false,
     error: null,
     refresh,
@@ -62,6 +87,18 @@ export const createHouseStore = ({ request }: HouseStoreOptions = {}): HouseStor
     }),
     addMember: (email, csrfToken) => run(async () => {
       await addHouseMember(email, csrfToken, request);
+      await refresh();
+    }),
+    createInvite: (email, csrfToken) => run(async () => {
+      await createHouseInvite(email, csrfToken, request);
+      await refresh();
+    }),
+    respondToInvite: (inviteId, action, csrfToken) => run(async () => {
+      await respondToHouseInvite(inviteId, action, csrfToken, request);
+      await refresh();
+    }),
+    revokeInvite: (inviteId, csrfToken) => run(async () => {
+      await revokeHouseInvite(inviteId, csrfToken, request);
       await refresh();
     }),
     importPersonalData: (csrfToken) => run(async () => {
@@ -78,9 +115,9 @@ export const createHouseStore = ({ request }: HouseStoreOptions = {}): HouseStor
     }),
     leave: (csrfToken) => run(async () => {
       await leaveHouse(csrfToken, request);
-      set({ state: null });
+      set({ state: null, outgoingInvites: [], incomingInvites: [] });
     }),
-    clear: () => set({ state: null, error: null }),
+    clear: () => set({ state: null, outgoingInvites: [], incomingInvites: [], error: null }),
   };
 });
 

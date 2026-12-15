@@ -337,4 +337,114 @@ describe('house routes', () => {
     expect(existingResponse.statusCode).toBe(403);
     expect(existingResponse.json()).toMatchObject({ code: 'house_admin_required' });
   });
+
+  it('runs the full invitation flow over HTTP: invite, incoming list, acceptance, membership', async () => {
+    const repository = createMemoryHouseRepository([
+      { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
+      { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
+    ]);
+    const adminApp = createApp({
+      database: { ping: async () => undefined },
+      cache: { ping: async () => undefined },
+      house: { service: createHouseService({ repository }), authService: authFor('admin-1', 'admin@example.com'), appOrigin: origin, rateLimiter: noOpRateLimiter },
+    });
+    const memberApp = createApp({
+      database: { ping: async () => undefined },
+      cache: { ping: async () => undefined },
+      house: { service: createHouseService({ repository }), authService: authFor('member-1', 'member@example.com'), appOrigin: origin, rateLimiter: noOpRateLimiter },
+    });
+    await adminApp.inject({ method: 'POST', url: '/v1/house', headers, payload: { name: 'Casa' } });
+
+    const inviteResponse = await adminApp.inject({
+      method: 'POST',
+      url: '/v1/house/invites',
+      headers,
+      payload: { email: ' MEMBER@EXAMPLE.COM ' },
+    });
+    expect(inviteResponse.statusCode).toBe(201);
+    expect(inviteResponse.json()).toMatchObject({ invite: { status: 'pending', email: 'member@example.com' } });
+    const inviteId = inviteResponse.json().invite.id as string;
+
+    // No membership before acceptance
+    const memberState = await memberApp.inject({ method: 'GET', url: '/v1/house', headers });
+    expect(memberState.json()).toBeNull();
+    const adminStateBefore = await adminApp.inject({ method: 'GET', url: '/v1/house', headers });
+    expect(adminStateBefore.json().members).toHaveLength(1);
+
+    const incoming = await memberApp.inject({ method: 'GET', url: '/v1/house/invites/incoming', headers });
+    expect(incoming.statusCode).toBe(200);
+    expect(incoming.json().invites).toMatchObject([{ id: inviteId, houseName: 'Casa', status: 'pending' }]);
+
+    const outgoing = await adminApp.inject({ method: 'GET', url: '/v1/house/invites', headers });
+    expect(outgoing.json().invites).toMatchObject([{ id: inviteId, email: 'member@example.com' }]);
+
+    const acceptResponse = await memberApp.inject({
+      method: 'POST',
+      url: `/v1/house/invites/${inviteId}/respond`,
+      headers,
+      payload: { action: 'accept' },
+    });
+    expect(acceptResponse.statusCode).toBe(200);
+    expect(acceptResponse.json()).toMatchObject({ invite: { status: 'accepted' } });
+
+    const adminStateAfter = await adminApp.inject({ method: 'GET', url: '/v1/house', headers });
+    expect(adminStateAfter.json().members).toHaveLength(2);
+    const outgoingAfter = await adminApp.inject({ method: 'GET', url: '/v1/house/invites', headers });
+    expect(outgoingAfter.json().invites).toEqual([]);
+  });
+
+  it('hides invites from other accounts and honours revoke over HTTP', async () => {
+    const repository = createMemoryHouseRepository([
+      { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
+      { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
+      { id: 'other-1', email: 'other@example.com', displayName: 'Other', emailVerifiedAt: new Date() },
+    ]);
+    const adminApp = createApp({
+      database: { ping: async () => undefined },
+      cache: { ping: async () => undefined },
+      house: { service: createHouseService({ repository }), authService: authFor('admin-1', 'admin@example.com'), appOrigin: origin, rateLimiter: noOpRateLimiter },
+    });
+    const memberApp = createApp({
+      database: { ping: async () => undefined },
+      cache: { ping: async () => undefined },
+      house: { service: createHouseService({ repository }), authService: authFor('member-1', 'member@example.com'), appOrigin: origin, rateLimiter: noOpRateLimiter },
+    });
+    const otherApp = createApp({
+      database: { ping: async () => undefined },
+      cache: { ping: async () => undefined },
+      house: { service: createHouseService({ repository }), authService: authFor('other-1', 'other@example.com'), appOrigin: origin, rateLimiter: noOpRateLimiter },
+    });
+    await adminApp.inject({ method: 'POST', url: '/v1/house', headers, payload: { name: 'Casa' } });
+    const inviteResponse = await adminApp.inject({
+      method: 'POST',
+      url: '/v1/house/invites',
+      headers,
+      payload: { email: 'member@example.com' },
+    });
+    const inviteId = inviteResponse.json().invite.id as string;
+
+    // A different account cannot see or answer the invite
+    const otherIncoming = await otherApp.inject({ method: 'GET', url: '/v1/house/invites/incoming', headers });
+    expect(otherIncoming.json().invites).toEqual([]);
+    const otherAccept = await otherApp.inject({
+      method: 'POST',
+      url: `/v1/house/invites/${inviteId}/respond`,
+      headers,
+      payload: { action: 'accept' },
+    });
+    expect(otherAccept.statusCode).toBe(404);
+    expect(otherAccept.json()).toMatchObject({ code: 'house_invite_not_found' });
+
+    const revokeResponse = await adminApp.inject({ method: 'DELETE', url: `/v1/house/invites/${inviteId}`, headers });
+    expect(revokeResponse.statusCode).toBe(204);
+    const acceptAfterRevoke = await memberApp.inject({
+      method: 'POST',
+      url: `/v1/house/invites/${inviteId}/respond`,
+      headers,
+      payload: { action: 'accept' },
+    });
+    expect(acceptAfterRevoke.statusCode).toBe(409);
+    expect(acceptAfterRevoke.json()).toMatchObject({ code: 'house_invite_not_pending' });
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+  });
 });

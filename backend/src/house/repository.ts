@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { APP_TIME_ZONE } from '@ikuck/shared/contracts';
-import type { HouseMember, HouseRole, HouseState, HouseSummary, HouseTimeZoneState } from '@ikuck/shared/contracts';
+import type { HouseInvite, HouseInviteStatus, HouseMember, HouseRole, HouseState, HouseSummary, HouseTimeZoneState, IncomingHouseInvite } from '@ikuck/shared/contracts';
 import type { ApplicationDatabase } from '../db/client.js';
-import { dinnerConsumptionReceipts, houseMemberships, houses, processedSyncMutations, s2sServiceCredentials, s2sServiceGrants, syncItems, userProfiles, users } from '../db/schema.js';
+import { dinnerConsumptionReceipts, houseInvites, houseMemberships, houses, processedSyncMutations, s2sServiceCredentials, s2sServiceGrants, syncItems, userProfiles, users } from '../db/schema.js';
 import type { HouseRole as ValidatedHouseRole } from './validation.js';
 
 export interface HouseUserRecord {
@@ -32,12 +32,48 @@ export interface HouseMembershipRecord {
   updatedAt: Date;
 }
 
+export interface HouseInviteRecord {
+  id: string;
+  houseId: string;
+  email: string;
+  invitedByUserId: string | null;
+  status: HouseInviteStatus;
+  expiresAt: Date;
+  respondedAt: Date | null;
+  respondedByUserId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type RespondToInviteResult =
+  | { kind: 'accepted'; invite: HouseInviteRecord }
+  | { kind: 'already_accepted'; invite: HouseInviteRecord }
+  | { kind: 'declined'; invite: HouseInviteRecord }
+  | { kind: 'not_found' }
+  | { kind: 'expired' }
+  | { kind: 'not_pending' }
+  | { kind: 'email_not_verified' }
+  | { kind: 'already_member' }
+  | { kind: 'already_in_house' };
+
 export interface HouseRepository {
   createHouse: (input: { name: string; userId: string; now: Date }) => Promise<{ house: HouseRecord; membership: HouseMembershipRecord }>;
   getStateForUser: (userId: string) => Promise<HouseState | null>;
   getMembershipForUser: (userId: string) => Promise<HouseMembershipRecord | null>;
   getTimeZoneForUser: (userId: string) => Promise<{ kind: 'ok'; state: HouseTimeZoneState } | { kind: 'membership_required' }>;
   findUserByEmail: (email: string) => Promise<HouseUserRecord | null>;
+  findUserById: (userId: string) => Promise<HouseUserRecord | null>;
+  createInvite: (input: { houseId: string; email: string; invitedByUserId: string; now: Date; expiresAt: Date }) => Promise<
+    | { kind: 'created'; invite: HouseInviteRecord }
+    | { kind: 'admin_required' }
+    | { kind: 'already_member' }
+    | { kind: 'already_in_house' }
+    | { kind: 'house_not_found' }
+  >;
+  listPendingInvitesForHouse: (houseId: string, now: Date) => Promise<HouseInviteRecord[]>;
+  listIncomingInvites: (email: string, now: Date) => Promise<Array<HouseInviteRecord & { houseName: string }>>;
+  respondToInvite: (input: { inviteId: string; userId: string; action: 'accept' | 'decline'; now: Date }) => Promise<RespondToInviteResult>;
+  revokeInvite: (input: { adminUserId: string; inviteId: string; now: Date }) => Promise<'revoked' | 'not_found' | 'not_pending' | 'expired' | 'admin_required'>;
   addExistingMember: (input: { adminUserId: string; email: string; now: Date }) => Promise<
     | { kind: 'added'; member: HouseMember }
     | { kind: 'admin_required' }
@@ -101,6 +137,35 @@ const toState = (house: HouseRecord, membership: HouseMembershipRecord, members:
   members,
 });
 
+const toInviteRecord = (invite: typeof houseInvites.$inferSelect): HouseInviteRecord => ({
+  id: invite.id,
+  houseId: invite.houseId,
+  email: invite.email,
+  invitedByUserId: invite.invitedByUserId,
+  status: invite.status as HouseInviteStatus,
+  expiresAt: invite.expiresAt,
+  respondedAt: invite.respondedAt,
+  respondedByUserId: invite.respondedByUserId,
+  createdAt: invite.createdAt,
+  updatedAt: invite.updatedAt,
+});
+
+export const toHouseInvite = (invite: HouseInviteRecord): HouseInvite => ({
+  id: invite.id,
+  houseId: invite.houseId,
+  email: invite.email,
+  invitedByUserId: invite.invitedByUserId,
+  status: invite.status,
+  createdAt: invite.createdAt.toISOString(),
+  expiresAt: invite.expiresAt.toISOString(),
+  respondedAt: invite.respondedAt?.toISOString() ?? null,
+});
+
+export const toIncomingHouseInvite = (invite: HouseInviteRecord & { houseName: string }): IncomingHouseInvite => ({
+  ...toHouseInvite(invite),
+  houseName: invite.houseName,
+});
+
 const createKeyedLock = () => {
   const tails = new Map<string, Promise<void>>();
   return async <T>(key: string, operation: () => Promise<T>): Promise<T> => {
@@ -127,7 +192,18 @@ export const createMemoryHouseRepository = (seedUsers: readonly SeedHouseUser[] 
   const housesById = new Map<string, HouseRecord>();
   const membershipsByUser = new Map<string, HouseMembershipRecord>();
   const membershipsByHouse = new Map<string, HouseMembershipRecord[]>();
+  const invitesById = new Map<string, HouseInviteRecord>();
+  let inviteCounter = 0;
   const withHouseLock = createKeyedLock();
+
+  const expireInviteIfNeeded = (invite: HouseInviteRecord, now: Date): boolean => {
+    if (invite.status === 'pending' && invite.expiresAt.getTime() <= now.getTime()) {
+      invite.status = 'expired';
+      invite.updatedAt = now;
+      return true;
+    }
+    return false;
+  };
 
   const seedUser = (user: SeedHouseUser): void => {
     usersById.set(user.id, user);
@@ -184,6 +260,115 @@ export const createMemoryHouseRepository = (seedUsers: readonly SeedHouseUser[] 
       });
     },
     findUserByEmail: async (email) => usersByEmail.get(email.trim().toLowerCase()) ?? null,
+    findUserById: async (userId) => usersById.get(userId) ?? null,
+
+    createInvite: async ({ houseId, email, invitedByUserId, now, expiresAt }) => {
+      if (!housesById.has(houseId)) return { kind: 'house_not_found' as const };
+      const adminMembership = membershipsByUser.get(invitedByUserId);
+      if (adminMembership?.houseId !== houseId || adminMembership.role !== 'admin') return { kind: 'admin_required' as const };
+      const normalizedEmail = email.trim().toLowerCase();
+      const target = usersByEmail.get(normalizedEmail);
+      if (target !== undefined) {
+        const existingMembership = membershipsByUser.get(target.id);
+        if (existingMembership !== undefined) {
+          return existingMembership.houseId === houseId
+            ? { kind: 'already_member' as const }
+            : { kind: 'already_in_house' as const };
+        }
+      }
+      for (const invite of invitesById.values()) {
+        if (invite.houseId === houseId && invite.email === normalizedEmail && invite.status === 'pending') {
+          if (!expireInviteIfNeeded(invite, now)) return { kind: 'created' as const, invite };
+        }
+      }
+      inviteCounter += 1;
+      const invite: HouseInviteRecord = {
+        id: `invite-${inviteCounter}`,
+        houseId,
+        email: normalizedEmail,
+        invitedByUserId,
+        status: 'pending',
+        expiresAt,
+        respondedAt: null,
+        respondedByUserId: null,
+        createdAt: now,
+        updatedAt: now,
+      };
+      invitesById.set(invite.id, invite);
+      return { kind: 'created' as const, invite };
+    },
+
+    listPendingInvitesForHouse: async (houseId, now) => [...invitesById.values()]
+      .filter((invite) => invite.houseId === houseId && invite.status === 'pending' && !expireInviteIfNeeded(invite, now))
+      .sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime()),
+
+    listIncomingInvites: async (email, now) => {
+      const normalizedEmail = email.trim().toLowerCase();
+      return [...invitesById.values()]
+        .filter((invite) => invite.email === normalizedEmail && invite.status === 'pending' && !expireInviteIfNeeded(invite, now))
+        .sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime())
+        .map((invite) => ({ ...invite, houseName: housesById.get(invite.houseId)?.name ?? '' }))
+        .filter((invite) => housesById.has(invite.houseId));
+    },
+
+    respondToInvite: async ({ inviteId, userId, action, now }) => {
+      const invite = invitesById.get(inviteId);
+      if (invite === undefined) return { kind: 'not_found' as const };
+      const user = usersById.get(userId);
+      if (user === undefined || user.email.trim().toLowerCase() !== invite.email) return { kind: 'not_found' as const };
+      if (expireInviteIfNeeded(invite, now)) return { kind: 'expired' as const };
+      if (invite.status === 'accepted' && action === 'accept' && invite.respondedByUserId === userId) {
+        const membership = membershipsByUser.get(userId);
+        if (membership?.houseId === invite.houseId) return { kind: 'already_accepted' as const, invite };
+        return { kind: 'not_pending' as const };
+      }
+      if (invite.status !== 'pending') return { kind: 'not_pending' as const };
+      if (action === 'decline') {
+        invite.status = 'declined';
+        invite.respondedAt = now;
+        invite.respondedByUserId = userId;
+        invite.updatedAt = now;
+        return { kind: 'declined' as const, invite };
+      }
+      if (user.emailVerifiedAt === null) return { kind: 'email_not_verified' as const };
+      const existingMembership = membershipsByUser.get(userId);
+      if (existingMembership !== undefined) {
+        return existingMembership.houseId === invite.houseId
+          ? { kind: 'already_member' as const }
+          : { kind: 'already_in_house' as const };
+      }
+      if (!housesById.has(invite.houseId)) return { kind: 'not_found' as const };
+      const membership: HouseMembershipRecord = {
+        id: `membership-${membershipsByUser.size + 1}`,
+        houseId: invite.houseId,
+        userId,
+        role: 'member',
+        joinedAt: now,
+        updatedAt: now,
+      };
+      membershipsByUser.set(userId, membership);
+      membershipsByHouse.set(invite.houseId, [...(membershipsByHouse.get(invite.houseId) ?? []), membership]);
+      invite.status = 'accepted';
+      invite.respondedAt = now;
+      invite.respondedByUserId = userId;
+      invite.updatedAt = now;
+      return { kind: 'accepted' as const, invite };
+    },
+
+    revokeInvite: async ({ adminUserId, inviteId, now }) => {
+      const invite = invitesById.get(inviteId);
+      if (invite === undefined) return 'not_found' as const;
+      const adminMembership = membershipsByUser.get(adminUserId);
+      if (adminMembership?.houseId !== invite.houseId || adminMembership.role !== 'admin') return 'admin_required' as const;
+      if (expireInviteIfNeeded(invite, now)) return 'expired' as const;
+      if (invite.status === 'revoked') return 'revoked' as const;
+      if (invite.status !== 'pending') return 'not_pending' as const;
+      invite.status = 'revoked';
+      invite.respondedAt = now;
+      invite.respondedByUserId = adminUserId;
+      invite.updatedAt = now;
+      return 'revoked' as const;
+    },
 
     addExistingMember: async ({ adminUserId, email, now }) => {
       const adminMembership = membershipsByUser.get(adminUserId);
@@ -313,6 +498,148 @@ export const createDrizzleHouseRepository = (database: ApplicationDatabase['db']
         emailVerifiedAt: target.user.emailVerifiedAt,
       };
     },
+    findUserById: async (userId) => {
+      const [target] = await database.select({ user: users, profile: userProfiles })
+        .from(users)
+        .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
+        .where(eq(users.id, userId))
+        .limit(1);
+      if (target === undefined) return null;
+      return {
+        id: target.user.id,
+        email: target.user.email,
+        displayName: target.profile?.displayName ?? null,
+        emailVerifiedAt: target.user.emailVerifiedAt,
+      };
+    },
+    createInvite: async ({ houseId, email, invitedByUserId, now, expiresAt }) => database.transaction(async (transaction) => {
+      const houseRows = await transaction.execute(sql`SELECT id FROM ${houses} WHERE id = ${houseId} FOR UPDATE`);
+      if (houseRows.length === 0) return { kind: 'house_not_found' as const };
+      const [admin] = await transaction.select().from(houseMemberships)
+        .where(and(eq(houseMemberships.userId, invitedByUserId), eq(houseMemberships.houseId, houseId)))
+        .limit(1);
+      if (admin?.role !== 'admin') return { kind: 'admin_required' as const };
+      const normalizedEmail = email.trim().toLowerCase();
+      const [target] = await transaction.select({ id: users.id }).from(users)
+        .where(sql`lower(${users.email}) = ${normalizedEmail}`)
+        .limit(1);
+      if (target !== undefined) {
+        const [existing] = await transaction.select().from(houseMemberships).where(eq(houseMemberships.userId, target.id)).limit(1);
+        if (existing !== undefined) {
+          return existing.houseId === houseId
+            ? { kind: 'already_member' as const }
+            : { kind: 'already_in_house' as const };
+        }
+      }
+      const [pending] = await transaction.select().from(houseInvites)
+        .where(and(eq(houseInvites.houseId, houseId), eq(houseInvites.email, normalizedEmail), eq(houseInvites.status, 'pending')))
+        .orderBy(asc(houseInvites.createdAt))
+        .limit(1);
+      if (pending !== undefined) {
+        if (pending.expiresAt.getTime() > now.getTime()) return { kind: 'created' as const, invite: toInviteRecord(pending) };
+        await transaction.update(houseInvites).set({ status: 'expired', updatedAt: now }).where(eq(houseInvites.id, pending.id));
+      }
+      const [invite] = await transaction.insert(houseInvites).values({
+        houseId,
+        email: normalizedEmail,
+        invitedByUserId,
+        status: 'pending',
+        expiresAt,
+        createdAt: now,
+        updatedAt: now,
+      }).returning();
+      return { kind: 'created' as const, invite: toInviteRecord(invite) };
+    }),
+    listPendingInvitesForHouse: async (houseId, now) => {
+      const rows = await database.select().from(houseInvites)
+        .where(and(eq(houseInvites.houseId, houseId), eq(houseInvites.status, 'pending')))
+        .orderBy(asc(houseInvites.createdAt));
+      return rows.map(toInviteRecord).filter((invite) => invite.expiresAt.getTime() > now.getTime());
+    },
+    listIncomingInvites: async (email, now) => {
+      const normalizedEmail = email.trim().toLowerCase();
+      const rows = await database.select({ invite: houseInvites, house: houses })
+        .from(houseInvites)
+        .innerJoin(houses, eq(houses.id, houseInvites.houseId))
+        .where(and(eq(houseInvites.email, normalizedEmail), eq(houseInvites.status, 'pending')))
+        .orderBy(asc(houseInvites.createdAt));
+      return rows
+        .map((row) => ({ ...toInviteRecord(row.invite), houseName: row.house.name }))
+        .filter((invite) => invite.expiresAt.getTime() > now.getTime());
+    },
+    respondToInvite: async ({ inviteId, userId, action, now }) => database.transaction(async (transaction) => {
+      const [initial] = await transaction.select({ houseId: houseInvites.houseId }).from(houseInvites)
+        .where(eq(houseInvites.id, inviteId)).limit(1);
+      if (initial === undefined) return { kind: 'not_found' as const };
+      const houseRows = await transaction.execute(sql`SELECT id FROM ${houses} WHERE id = ${initial.houseId} FOR UPDATE`);
+      if (houseRows.length === 0) return { kind: 'not_found' as const };
+      const [locked] = await transaction.select().from(houseInvites)
+        .where(eq(houseInvites.id, inviteId)).for('update').limit(1);
+      if (locked === undefined) return { kind: 'not_found' as const };
+      const invite = toInviteRecord(locked);
+      const [user] = await transaction.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (user === undefined || user.email.trim().toLowerCase() !== invite.email) return { kind: 'not_found' as const };
+      if (invite.status === 'pending' && invite.expiresAt.getTime() <= now.getTime()) {
+        await transaction.update(houseInvites).set({ status: 'expired', updatedAt: now }).where(eq(houseInvites.id, invite.id));
+        return { kind: 'expired' as const };
+      }
+      if (invite.status === 'accepted' && action === 'accept' && invite.respondedByUserId === userId) {
+        const [membership] = await transaction.select().from(houseMemberships).where(eq(houseMemberships.userId, userId)).limit(1);
+        return membership?.houseId === invite.houseId
+          ? { kind: 'already_accepted' as const, invite }
+          : { kind: 'not_pending' as const };
+      }
+      if (invite.status !== 'pending') return { kind: 'not_pending' as const };
+      if (action === 'decline') {
+        const [updated] = await transaction.update(houseInvites)
+          .set({ status: 'declined', respondedAt: now, respondedByUserId: userId, updatedAt: now })
+          .where(eq(houseInvites.id, invite.id)).returning();
+        return { kind: 'declined' as const, invite: toInviteRecord(updated) };
+      }
+      if (user.emailVerifiedAt === null) return { kind: 'email_not_verified' as const };
+      const [existing] = await transaction.select().from(houseMemberships).where(eq(houseMemberships.userId, userId)).limit(1);
+      if (existing !== undefined) {
+        return existing.houseId === invite.houseId
+          ? { kind: 'already_member' as const }
+          : { kind: 'already_in_house' as const };
+      }
+      await transaction.insert(houseMemberships).values({
+        houseId: invite.houseId,
+        userId,
+        role: 'member',
+        joinedAt: now,
+        updatedAt: now,
+      });
+      const [updated] = await transaction.update(houseInvites)
+        .set({ status: 'accepted', respondedAt: now, respondedByUserId: userId, updatedAt: now })
+        .where(eq(houseInvites.id, invite.id)).returning();
+      return { kind: 'accepted' as const, invite: toInviteRecord(updated) };
+    }),
+    revokeInvite: async ({ adminUserId, inviteId, now }) => database.transaction(async (transaction) => {
+      const [initial] = await transaction.select({ houseId: houseInvites.houseId }).from(houseInvites)
+        .where(eq(houseInvites.id, inviteId)).limit(1);
+      if (initial === undefined) return 'not_found' as const;
+      const houseRows = await transaction.execute(sql`SELECT id FROM ${houses} WHERE id = ${initial.houseId} FOR UPDATE`);
+      if (houseRows.length === 0) return 'not_found' as const;
+      const [admin] = await transaction.select().from(houseMemberships)
+        .where(and(eq(houseMemberships.userId, adminUserId), eq(houseMemberships.houseId, initial.houseId)))
+        .limit(1);
+      if (admin?.role !== 'admin') return 'admin_required' as const;
+      const [locked] = await transaction.select().from(houseInvites)
+        .where(eq(houseInvites.id, inviteId)).for('update').limit(1);
+      if (locked === undefined) return 'not_found' as const;
+      const invite = toInviteRecord(locked);
+      if (invite.status === 'pending' && invite.expiresAt.getTime() <= now.getTime()) {
+        await transaction.update(houseInvites).set({ status: 'expired', updatedAt: now }).where(eq(houseInvites.id, invite.id));
+        return 'expired' as const;
+      }
+      if (invite.status === 'revoked') return 'revoked' as const;
+      if (invite.status !== 'pending') return 'not_pending' as const;
+      await transaction.update(houseInvites)
+        .set({ status: 'revoked', respondedAt: now, respondedByUserId: adminUserId, updatedAt: now })
+        .where(eq(houseInvites.id, invite.id));
+      return 'revoked' as const;
+    }),
     getTimeZoneForUser: async (userId) => database.transaction(async (transaction) => {
       await transaction.execute(sql`SELECT id FROM ${users} WHERE id = ${userId} FOR SHARE`);
       const [membership] = await transaction.select({ houseId: houseMemberships.houseId })

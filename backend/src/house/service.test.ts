@@ -295,3 +295,182 @@ describe('house service', () => {
     await expect(service.addMember('member-1', 'admin@example.com')).rejects.toMatchObject({ code: 'house_admin_required' });
   });
 });
+
+describe('house invites (phase 2)', () => {
+  const seedUsers = () => [
+    { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date('2026-01-01T00:00:00Z') },
+    { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date('2026-01-01T00:00:00Z') },
+    { id: 'other-1', email: 'other@example.com', displayName: 'Other', emailVerifiedAt: new Date('2026-01-01T00:00:00Z') },
+  ];
+
+  it('creates no membership and no migration before acceptance, then migrates only after explicit acceptance', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    const migrateUserSharedDataToHouse = vi.fn<SyncRepository['migrateUserSharedDataToHouse']>().mockResolvedValue(undefined);
+    const syncRepository = { migrateUserSharedDataToHouse } as unknown as SyncRepository;
+    const service = createHouseService({ repository, syncRepository });
+    await service.createHouse('admin-1', 'Casa');
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledTimes(1); // creator only
+
+    const invite = await service.createInvite('admin-1', 'member@example.com');
+    expect(invite).toMatchObject({ status: 'pending', email: 'member@example.com', houseId: 'house-1' });
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledTimes(1);
+    await expect(service.listIncomingInvites('member-1')).resolves.toMatchObject([{ id: invite.id, houseName: 'Casa', status: 'pending' }]);
+    await expect(service.listOutgoingInvites('admin-1')).resolves.toMatchObject([{ id: invite.id, email: 'member@example.com' }]);
+
+    const accepted = await service.respondToInvite('member-1', invite.id, 'accept');
+    expect(accepted.status).toBe('accepted');
+    await expect(repository.getMembershipForUser('member-1')).resolves.toMatchObject({ houseId: 'house-1', role: 'member' });
+    expect(migrateUserSharedDataToHouse).toHaveBeenCalledWith('member-1', 'house-1');
+    await expect(service.listIncomingInvites('member-1')).resolves.toEqual([]);
+    await expect(service.listOutgoingInvites('admin-1')).resolves.toEqual([]);
+  });
+
+  it('normalizes the invited email and reuses a pending invite idempotently', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa');
+
+    const first = await service.createInvite('admin-1', ' MEMBER@EXAMPLE.COM ');
+    const second = await service.createInvite('admin-1', 'member@example.com');
+
+    expect(first.email).toBe('member@example.com');
+    expect(second.id).toBe(first.id);
+    await expect(service.listOutgoingInvites('admin-1')).resolves.toHaveLength(1);
+  });
+
+  it('supports inviting an unregistered email, acceptable after registration and verification', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa');
+
+    const invite = await service.createInvite('admin-1', 'future@example.com');
+    expect(invite.status).toBe('pending');
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+
+    repository.seedUser({ id: 'future-1', email: 'Future@Example.com', displayName: 'Future', emailVerifiedAt: new Date() });
+    await expect(service.listIncomingInvites('future-1')).resolves.toMatchObject([{ id: invite.id }]);
+    await service.respondToInvite('future-1', invite.id, 'accept');
+    await expect(repository.getMembershipForUser('future-1')).resolves.toMatchObject({ houseId: 'house-1' });
+  });
+
+  it('rejects acceptance by a different account and by an unverified email owner', async () => {
+    const repository = createMemoryHouseRepository([
+      ...seedUsers(),
+      { id: 'unverified-1', email: 'unverified@example.com', displayName: 'Unverified', emailVerifiedAt: null },
+    ]);
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa');
+    const invite = await service.createInvite('admin-1', 'member@example.com');
+
+    await expect(service.respondToInvite('other-1', invite.id, 'accept')).rejects.toMatchObject({ code: 'house_invite_not_found', status: 404 });
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+
+    const unverifiedInvite = await service.createInvite('admin-1', 'unverified@example.com');
+    await expect(service.respondToInvite('unverified-1', unverifiedInvite.id, 'accept')).rejects.toMatchObject({ code: 'house_email_not_verified', status: 409 });
+    await expect(repository.getMembershipForUser('unverified-1')).resolves.toBeNull();
+  });
+
+  it('decline is terminal and creates no membership', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa');
+    const invite = await service.createInvite('admin-1', 'member@example.com');
+
+    const declined = await service.respondToInvite('member-1', invite.id, 'decline');
+    expect(declined.status).toBe('declined');
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+    await expect(service.respondToInvite('member-1', invite.id, 'accept')).rejects.toMatchObject({ code: 'house_invite_not_pending', status: 409 });
+  });
+
+  it('revoke is admin-only, terminal, and idempotent', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa');
+    const invite = await service.createInvite('admin-1', 'member@example.com');
+
+    await expect(service.revokeInvite('member-1', invite.id)).rejects.toMatchObject({ code: 'house_admin_required', status: 403 });
+    await service.revokeInvite('admin-1', invite.id);
+    await service.revokeInvite('admin-1', invite.id); // idempotent
+    await expect(service.respondToInvite('member-1', invite.id, 'accept')).rejects.toMatchObject({ code: 'house_invite_not_pending' });
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+  });
+
+  it('expired invites cannot be accepted and can be re-issued', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    let now = new Date('2026-01-01T00:00:00Z');
+    const service = createHouseService({ repository, clock: () => now });
+    await service.createHouse('admin-1', 'Casa');
+    const invite = await service.createInvite('admin-1', 'member@example.com');
+
+    now = new Date('2026-01-09T00:00:00Z'); // 8 days later, past the 7-day expiry
+    await expect(service.respondToInvite('member-1', invite.id, 'accept')).rejects.toMatchObject({ code: 'house_invite_expired', status: 409 });
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+    await expect(service.listOutgoingInvites('admin-1')).resolves.toEqual([]);
+
+    const reissued = await service.createInvite('admin-1', 'member@example.com');
+    expect(reissued.id).not.toBe(invite.id);
+    expect(reissued.status).toBe('pending');
+    await service.respondToInvite('member-1', reissued.id, 'accept');
+    await expect(repository.getMembershipForUser('member-1')).resolves.toMatchObject({ houseId: 'house-1' });
+  });
+
+  it('keeps admin and membership-conflict ordering on invite creation', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa A');
+    await service.createHouse('other-1', 'Casa B');
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
+
+    await expect(service.createInvite('member-1', 'other@example.com')).rejects.toMatchObject({ code: 'house_admin_required', status: 403 });
+    await expect(service.createInvite('admin-1', 'member@example.com')).rejects.toMatchObject({ code: 'house_user_already_member', status: 409 });
+    await expect(service.createInvite('admin-1', 'other@example.com')).rejects.toMatchObject({ code: 'house_user_already_in_house', status: 409 });
+    await expect(service.listOutgoingInvites('admin-1')).resolves.toEqual([]);
+  });
+
+  it('double acceptance is idempotent while member, but not after leaving', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa');
+    const invite = await service.createInvite('admin-1', 'member@example.com');
+
+    await service.respondToInvite('member-1', invite.id, 'accept');
+    await service.respondToInvite('member-1', invite.id, 'accept');
+    await expect(service.getState('admin-1')).resolves.toMatchObject({ members: [{ userId: 'admin-1' }, { userId: 'member-1' }] });
+
+    await service.leaveHouse('member-1');
+    await expect(service.respondToInvite('member-1', invite.id, 'accept')).rejects.toMatchObject({ code: 'house_invite_not_pending' });
+    await expect(repository.getMembershipForUser('member-1')).resolves.toBeNull();
+  });
+
+  it('serialises accept vs revoke on the same invite with exactly one winner', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa');
+    const invite = await service.createInvite('admin-1', 'member@example.com');
+
+    const outcomes = await Promise.allSettled([
+      service.respondToInvite('member-1', invite.id, 'accept'),
+      service.revokeInvite('admin-1', invite.id),
+    ]);
+    const fulfilled = outcomes.filter((outcome) => outcome.status === 'fulfilled');
+    expect(fulfilled).toHaveLength(1);
+    const member = await repository.getMembershipForUser('member-1');
+    // Consistent final state: member iff acceptance won, no pending invite otherwise.
+    if (member !== null) {
+      await expect(service.listOutgoingInvites('admin-1')).resolves.toEqual([]);
+    } else {
+      await expect(service.listIncomingInvites('member-1')).resolves.toEqual([]);
+    }
+  });
+
+  it('rejects acceptance when the invitee joined another house in the meantime', async () => {
+    const repository = createMemoryHouseRepository(seedUsers());
+    const service = createHouseService({ repository });
+    await service.createHouse('admin-1', 'Casa A');
+    const invite = await service.createInvite('admin-1', 'member@example.com');
+
+    await service.createHouse('member-1', 'Casa B');
+    await expect(service.respondToInvite('member-1', invite.id, 'accept')).rejects.toMatchObject({ code: 'house_user_already_in_house', status: 409 });
+  });
+});

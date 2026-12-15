@@ -104,6 +104,27 @@ export const houseMigrationPending = pgTable('house_migration_pending', {
   userUnique: uniqueIndex('house_migration_pending_user_id_unique').on(table.userId),
 }));
 
+// Invitations are addressed to a normalized email and can only be answered
+// in-app by the authenticated owner of that verified email. No public link or
+// token is issued, so no token hash is stored; respondedBy/respondedAt are
+// the audit trail for accept/decline/revoke transitions.
+export const houseInvites = pgTable('house_invites', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  houseId: uuid('house_id').notNull().references(() => houses.id, { onDelete: 'cascade' }),
+  email: text('email').notNull(),
+  invitedByUserId: uuid('invited_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+  status: text('status').notNull().default('pending'),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  respondedAt: timestamp('responded_at', { withTimezone: true }),
+  respondedByUserId: uuid('responded_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  houseIndex: index('house_invites_house_index').on(table.houseId),
+  emailIndex: index('house_invites_email_index').on(table.email),
+  statusCheck: check('house_invites_status_check', sql`${table.status} in ('pending', 'accepted', 'declined', 'expired', 'revoked')`),
+}));
+
 export const pantryCandidates = pgTable('pantry_candidates', {
   id: uuid('id').defaultRandom().primaryKey(),
   houseId: uuid('house_id').notNull().references(() => houses.id, { onDelete: 'cascade' }),

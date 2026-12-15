@@ -41,6 +41,10 @@ export type AuthErrorCode =
   | 'house_user_already_member'
   | 'house_user_already_in_house'
   | 'house_invite_required'
+  | 'house_invite_not_found'
+  | 'house_invite_expired'
+  | 'house_invite_not_pending'
+  | 'house_email_not_verified'
   | 'dinner_entry_not_found'
   | 'dinner_recipe_conflict'
   | 'dinner_scope_mismatch';
