@@ -12,6 +12,7 @@ Copia `deploy/.env.example` in `deploy/.env` sul VPS e sostituisci tutti i place
 | `POSTGRES_DB` | sì | nome database |
 | `POSTGRES_USER` | sì | utente database |
 | `POSTGRES_PASSWORD` | sì | password nuova, senza caratteri riservati da URL (`@`, `:`, `/`, `?`, `#`) |
+| `TRUST_PROXY` | no, default Compose | IP o CIDR dei soli proxy fidati che possono fornire l'IP client via `X-Forwarded-For`. Il Compose production/standalone fornisce di default l'IP fisso di Caddy sulla rete `edge`; in production l'avvio fallisce se il valore è assente o invalido. Lista separata da virgole se un ulteriore proxy fidato sta davanti a Caddy: vanno elencati tutti gli hop fidati. Mai `*`, `true` o un range `/0`: ogni client potrebbe falsificare il proprio IP e aggirare i rate-limit per IP. |
 | `GOOGLE_CLIENT_ID` | no | client ID Web per Google Identity Services |
 | `RECIPE_PROVIDER` | no | `openai` (default) oppure `gemini` |
 | `GEMINI_API_KEY` | no | abilita il provider ricette Gemini |

@@ -7,6 +7,7 @@ x-default-logging: &default-logging
 services:
   postgres:
     image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
+    networks: [backend]
     restart: unless-stopped
     cpus: "0.75"
     mem_limit: 512m
@@ -26,6 +27,7 @@ services:
 
   redis:
     image: redis:7-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf
+    networks: [backend]
     restart: unless-stopped
     cpus: "0.50"
     mem_limit: 256m
@@ -43,6 +45,10 @@ services:
     build:
       context: ..
       dockerfile: backend/Dockerfile
+    networks:
+      backend:
+      edge:
+        ipv4_address: 172.30.95.11
     restart: unless-stopped
     cpus: "1.00"
     mem_limit: 512m
@@ -81,7 +87,10 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       REDIS_URL: redis://redis:6379
       S2S_DINNER_CONTEXT_ENABLED: ${S2S_DINNER_CONTEXT_ENABLED:-false}
-      TRUST_PROXY: ${TRUST_PROXY:-}
+      # Only the Caddy container on the edge network may provide the client IP
+      # via X-Forwarded-For (#95). If another trusted proxy fronts Caddy,
+      # append its IP here (comma-separated); never use a wildcard or /0.
+      TRUST_PROXY: ${TRUST_PROXY:-172.30.95.10}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -109,6 +118,7 @@ services:
     build:
       context: ..
       dockerfile: backend/Dockerfile
+    networks: [backend]
     restart: unless-stopped
     cpus: "0.50"
     mem_limit: 256m
@@ -134,12 +144,14 @@ services:
       PUSH_VAPID_PUBLIC_KEY: ${PUSH_VAPID_PUBLIC_KEY:-}
       PUSH_VAPID_PRIVATE_KEY: ${PUSH_VAPID_PRIVATE_KEY:-}
       PUSH_VAPID_SUBJECT: ${PUSH_VAPID_SUBJECT:-}
+      TRUST_PROXY: ${TRUST_PROXY:-172.30.95.10}
 
   image-worker:
     stop_grace_period: 30s
     build:
       context: ..
       dockerfile: backend/Dockerfile
+    networks: [backend]
     restart: unless-stopped
     cpus: "0.50"
     mem_limit: 256m
@@ -170,6 +182,7 @@ services:
       RECIPE_PROVIDER: ${RECIPE_PROVIDER:-openai}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      TRUST_PROXY: ${TRUST_PROXY:-172.30.95.10}
 
   caddy:
     build:
@@ -178,6 +191,12 @@ services:
       args:
         VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
         VITE_BUILD_ID: ${VITE_BUILD_ID:-local}
+    # Reach the API only over the fixed-address edge network, so its address
+    # is the single TRUST_PROXY value; stay on `default` for published ports.
+    networks:
+      edge:
+        ipv4_address: 172.30.95.10
+      default:
     restart: unless-stopped
     cpus: "0.50"
     mem_limit: 128m
@@ -199,3 +218,14 @@ volumes:
   standalone-caddy-data:
   standalone-postgres-data:
   standalone-redis-data:
+
+networks:
+  default:
+  backend:
+  # Fixed subnet so Caddy can keep the stable edge address trusted by the
+  # API (#95). If this subnet is already in use on the host, change it here
+  # together with both ipv4_address values and the TRUST_PROXY default.
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.95.0/24

@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { z } from 'zod';
 import { BRING_LIST_ID_MAX_LENGTH } from '@ikuck/shared/bring';
 import {
@@ -84,6 +85,36 @@ export const parseBringAllowedListIds = (value: string | undefined): string[] | 
   return entries.some((entry) => entry.length > BRING_LIST_ID_MAX_LENGTH) ? null : entries;
 };
 
+// `TRUST_PROXY` (issue #95) names the only reverse proxies whose
+// `X-Forwarded-For` may be believed. Every entry must be an explicit IP
+// address or CIDR range; wildcards, booleans, hostnames and open ranges
+// (`/0`) would silently turn Fastify's `trustProxy` into "trust everyone",
+// letting any client spoof its IP and evade the per-IP rate limits.
+// Returns the parsed entries, or `null` when any entry is invalid.
+export const parseTrustProxyEntries = (value: string | undefined): string[] | null => {
+  if (value === undefined) return [];
+  const entries = value.split(',').map((entry) => entry.trim()).filter((entry) => entry.length > 0);
+  for (const entry of entries) {
+    const lowered = entry.toLowerCase();
+    if (['*', 'true', 'false', 'all', 'any', '0.0.0.0', '::'].includes(lowered)) return null;
+    const slash = entry.indexOf('/');
+    if (slash === -1) {
+      if (isIP(entry) === 0) return null;
+      continue;
+    }
+    if (entry.indexOf('/', slash + 1) !== -1) return null;
+    const address = entry.slice(0, slash);
+    const prefixText = entry.slice(slash + 1);
+    const family = isIP(address);
+    if (family === 0 || !/^\d+$/.test(prefixText)) return null;
+    const prefix = Number(prefixText);
+    const maxPrefix = family === 4 ? 32 : 128;
+    // A `/0` range trusts every source: never a valid trusted proxy.
+    if (prefix < 1 || prefix > maxPrefix) return null;
+  }
+  return entries;
+};
+
 const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   RECIPE_PROVIDER: z.enum(['openai', 'gemini']).default('openai'),
@@ -162,6 +193,24 @@ const environmentSchema = z.object({
       message: `Bring allowed list ids must be at most ${BRING_ALLOWED_LIST_IDS_MAX_ENTRIES} comma-separated ids of 1-${BRING_LIST_ID_MAX_LENGTH} characters`,
     });
   }
+  const trustProxyEntries = parseTrustProxyEntries(value.TRUST_PROXY);
+  if (trustProxyEntries === null) {
+    context.addIssue({
+      code: 'custom',
+      path: ['TRUST_PROXY'],
+      message: 'TRUST_PROXY must be a comma-separated list of trusted proxy IP addresses or CIDR ranges; wildcard, boolean, hostname and /0 values are not allowed',
+    });
+  } else if (value.NODE_ENV === 'production' && trustProxyEntries.length === 0) {
+    // Fail fast rather than warn: in production the API sits behind the
+    // Compose Caddy proxy, which supplies a safe default. An absent value
+    // means an operator override removed it, and silently collapsing every
+    // client onto the proxy IP would break per-IP rate limiting.
+    context.addIssue({
+      code: 'custom',
+      path: ['TRUST_PROXY'],
+      message: 'TRUST_PROXY is required in production: set it to the trusted reverse-proxy IP or CIDR (never * or an open range)',
+    });
+  }
 });
 
 export const loadConfig = (environment: NodeJS.ProcessEnv): AppConfig => {
@@ -170,7 +219,7 @@ export const loadConfig = (environment: NodeJS.ProcessEnv): AppConfig => {
     ? { ...developmentDefaults, ...environment, NODE_ENV: nodeEnvironment }
     : environment;
   const parsed = environmentSchema.parse(source);
-  const configuredProxies = parsed.TRUST_PROXY?.split(',').map((value) => value.trim()).filter(Boolean);
+  const configuredProxies = parseTrustProxyEntries(parsed.TRUST_PROXY) ?? [];
   const trustProxy = configuredProxies === undefined || configuredProxies.length === 0
     ? undefined
     : configuredProxies.length === 1

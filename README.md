@@ -113,6 +113,8 @@ powershell -ExecutionPolicy Bypass -File scripts/validate-production-config.ps1 
 docker compose --env-file deploy/.env -f deploy/docker-compose.production.yml config
 ```
 
+`TRUST_PROXY` indica i soli proxy fidati (IP o CIDR) da cui l'API accetta l'IP client in `X-Forwarded-For` per i rate-limit auth: nei Compose production/standalone il default è l'IP fisso di Caddy sulla rete `edge`, un'eventuale ulteriore proxy fidato davanti a Caddy va aggiunto alla lista, e valori wildcard/`/0` o assenti in production bloccano l'avvio. Dettagli nella [guida production readiness](docs/production-readiness.md).
+
 Le variabili `RESEND_API_KEY`, `RESEND_FROM_EMAIL` e `OPENAI_API_KEY` sono opzionali: ogni provider resta disabilitato finché non sono configurate le credenziali richieste. `GOOGLE_CLIENT_ID` è un identificativo pubblico ma deve comunque essere valorizzato solo nell'env locale del deployment o nel secret manager, mai insieme a chiavi provider o password nel repository.
 
 Per una prova standalone su un mini PC Linux nella rete locale, usa la guida [deploy standalone su mini PC](docs/standalone-mini-pc.md) e la composizione `deploy/docker-compose.standalone.yml`. L’accesso avviene via HTTP su `http://IP_DEL_MINI_PC:8080`, senza esporre direttamente API, PostgreSQL o Redis.
