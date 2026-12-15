@@ -41,6 +41,12 @@ const emailUnavailableReason = (providers: ProviderConfig): ProviderUnavailableR
     : 'adapter_not_enabled'
 );
 
+// True only when `createProviders` would select the real SMTP adapter.
+// Used for the explicit production startup warning when email is not
+// configured: guests and Google sign-in keep working, so startup must not
+// fail solely because email is absent (see docs/production-readiness.md).
+export const isSmtpEmailConfigured = (providers: ProviderConfig): boolean => isSmtpConfigured(providers);
+
 export const createProviders = (
   config: Pick<AppConfig, 'providers'>,
   options: ProviderFactoryOptions = {},

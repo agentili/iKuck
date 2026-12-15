@@ -91,6 +91,7 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
+      SMTP_TIMEOUT_MS: ${SMTP_TIMEOUT_MS:-10000}
       S2S_DINNER_CONTEXT_ENABLED: ${S2S_DINNER_CONTEXT_ENABLED:-false}
       # Only the Caddy container on the edge network may provide the client IP
       # via X-Forwarded-For (#95). If another trusted proxy fronts Caddy,

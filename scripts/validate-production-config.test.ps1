@@ -12,9 +12,12 @@ APP_DOMAIN=app.ikuck.it
 POSTGRES_DB=ikuck
 POSTGRES_USER=ikuck
 POSTGRES_PASSWORD=local-safe-password-123
-RESEND_API_KEY=
-RESEND_FROM_EMAIL=
-
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+EMAIL_FROM=
+SMTP_TIMEOUT_MS=10000
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-5.5
 '@
@@ -70,7 +73,19 @@ OPENAI_MODEL=gpt-5.5
     Assert-Valid -Name 'valid HTTPS deployment domain' -Content $validConfig
     Assert-Invalid -Name 'unchanged example database password' -Content ($validConfig -replace "(?m)^POSTGRES_PASSWORD=.*$", 'POSTGRES_PASSWORD=replace-with-a-unique-long-database-password')
     Assert-Invalid -Name 'missing database user' -Content ($validConfig -replace "(?m)^POSTGRES_USER=.*\r?\n", '')
-    Assert-Invalid -Name 'provider key in committed sample file' -FileName '.env.example' -Content ($validConfig -replace "(?m)^RESEND_API_KEY=.*$", 'RESEND_API_KEY=re_live_provider_secret')
+    Assert-Invalid -Name 'provider key in committed sample file' -FileName '.env.example' -Content ($validConfig -replace "(?m)^SMTP_PASS=.*$", 'SMTP_PASS=sample-secret-value')
+    Assert-Valid -Name 'email disabled without SMTP (guest/Google only)' -Content ($validConfig + "`nPUSH_ENABLED=false")
+    $smtpConfig = $validConfig -replace "(?m)^SMTP_HOST=.*$", 'SMTP_HOST=smtp.example.test' -replace "(?m)^EMAIL_FROM=.*$", 'EMAIL_FROM=noreply@app.example.test' -replace "(?m)^SMTP_PORT=.*$", 'SMTP_PORT=465'
+    Assert-Valid -Name 'unauthenticated SMTP relay configuration' -Content $smtpConfig
+    Assert-Valid -Name 'authenticated SMTP configuration' -Content ($smtpConfig + "`nSMTP_USER=smtp-user`nSMTP_PASS=app-secret")
+    Assert-Valid -Name 'named SMTP sender configuration' -Content ($smtpConfig -replace "(?m)^EMAIL_FROM=.*$", 'EMAIL_FROM=iKuck <noreply@app.example.test>')
+    Assert-Invalid -Name 'SMTP host without sender' -Content ($validConfig -replace "(?m)^SMTP_HOST=.*$", 'SMTP_HOST=smtp.example.test')
+    Assert-Invalid -Name 'SMTP sender without host' -Content ($validConfig -replace "(?m)^EMAIL_FROM=.*$", 'EMAIL_FROM=noreply@app.example.test')
+    Assert-Invalid -Name 'invalid SMTP sender' -Content ($smtpConfig -replace "(?m)^EMAIL_FROM=.*$", 'EMAIL_FROM=not-an-email')
+    Assert-Invalid -Name 'SMTP user without password' -Content ($smtpConfig + "`nSMTP_USER=smtp-user")
+    Assert-Invalid -Name 'SMTP password without user' -Content ($smtpConfig + "`nSMTP_PASS=app-secret")
+    Assert-Invalid -Name 'invalid SMTP port' -Content ($smtpConfig -replace "(?m)^SMTP_PORT=.*$", 'SMTP_PORT=70000')
+    Assert-Invalid -Name 'invalid SMTP timeout' -Content ($smtpConfig -replace "(?m)^SMTP_TIMEOUT_MS=.*$", 'SMTP_TIMEOUT_MS=99')
     Assert-Invalid -Name 'database URL outside private Compose network' -Content ($validConfig + "`nDATABASE_URL=postgres://ikuck:password@db.example.com:5432/ikuck")
     Assert-Invalid -Name 'invalid production domain' -Content ($validConfig -replace "(?m)^APP_DOMAIN=.*$", 'APP_DOMAIN=http://localhost:8080')
 }

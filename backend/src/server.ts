@@ -14,7 +14,7 @@ import { createCache } from './cache/client.js';
 import { loadConfig } from './config.js';
 import { createDatabase, createRecoveringDatabase } from './db/client.js';
 import { createDrizzleAuthRepository } from './auth/repository.js';
-import { createProviders } from './providers/factory.js';
+import { createProviders, isSmtpEmailConfigured } from './providers/factory.js';
 import { createDrizzleProfileRepository } from './profile/repository.js';
 import { createDrizzleSyncRepository } from './sync/index.js';
 import { createDrizzleHouseRepository } from './house/repository.js';
@@ -171,6 +171,14 @@ export const start = async () => {
   );
   await app.register(imageRoutes(database.db, auth, config.appOrigin));
   googleLog = (details, message) => { app.log.error(details, message); };
+
+  // Explicit warning, not fail-fast: in production without SMTP the app must
+  // keep serving guests (and Google sign-in), but email/password registration,
+  // verification resend and password reset fail with `provider_unavailable`.
+  // Operators must see that at startup instead of discovering it per-request.
+  if (config.nodeEnvironment === 'production' && !isSmtpEmailConfigured(config.providers)) {
+    app.log.warn('Email provider is not configured: set SMTP_HOST and EMAIL_FROM (SMTP_USER/SMTP_PASS together or both absent) to enable email/password registration, verification and password reset; guest use and Google sign-in are unaffected');
+  }
 
   const shutdown = async () => {
     await closeServerResources(

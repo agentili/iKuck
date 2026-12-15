@@ -17,8 +17,12 @@ Copia `deploy/.env.example` in `deploy/.env` sul VPS e sostituisci tutti i place
 | `RECIPE_PROVIDER` | no | `openai` (default) oppure `gemini` |
 | `GEMINI_API_KEY` | no | abilita il provider ricette Gemini |
 | `GEMINI_MODEL` | no | modello Gemini scelto nel piano disponibile |
-| `RESEND_API_KEY` | no | abilita l'invio email solo insieme a un mittente |
-| `RESEND_FROM_EMAIL` | no | mittente verificato Resend; `RESEND_FROM` resta accettato per compatibilità |
+| `SMTP_HOST` | con email | host SMTP; abilita l'invio email solo insieme a `EMAIL_FROM` |
+| `SMTP_PORT` | no | default `587` (intervallo `1`-`65535`); `465` = TLS implicito, le altre porte richiedono STARTTLS |
+| `SMTP_USER` | no | credenziale SMTP; da impostare solo insieme a `SMTP_PASS` (vedi sotto) |
+| `SMTP_PASS` | no | password/secret SMTP; solo server, mai Git; da impostare solo insieme a `SMTP_USER` |
+| `EMAIL_FROM` | con email | mittente: indirizzo semplice oppure forma `Nome <indirizzo>`; insieme a `SMTP_HOST` abilita l'invio |
+| `SMTP_TIMEOUT_MS` | no | timeout SMTP in millisecondi (connessione, greeting, socket); default `10000`, valori accettati `100`-`120000` |
 | `OPENAI_API_KEY` | no | abilita le ricette AI private |
 | `OPENAI_MODEL` | no | modello OpenAI, default `gpt-5.5` |
 | `RECIPE_IMAGES_ENABLED` | no | `false` per default; `true` abilita le immagini e richiede tutte le variabili seguenti |
@@ -31,7 +35,7 @@ Copia `deploy/.env.example` in `deploy/.env` sul VPS e sostituisci tutti i place
 | `PUSH_VAPID_PRIVATE_KEY` | con push | chiave privata VAPID; solo server, mai Git |
 | `PUSH_VAPID_SUBJECT` | con push | contatto `mailto:` o URL HTTPS |
 
-In assenza delle variabili provider, il provider corrispondente resta disabilitato e l'app deve continuare a funzionare per gli ospiti. Non inserire normalmente `DATABASE_URL` o `REDIS_URL` nell'env production: Compose li costruisce con gli host privati `postgres` e `redis`. Se vengono presenti in un file operativo, il validator accetta solo quegli host.
+In assenza delle variabili provider, il provider corrispondente resta disabilitato e l'app deve continuare a funzionare per gli ospiti. Per l'email in production senza configurazione SMTP completa gli ospiti e il login Google funzionano, ma registrazione email/password, re-invio verifica e reset password rispondono `503 provider_unavailable` (l'API emette un warning esplicito all'avvio): vedi la sezione [Email/SMTP](#emailsmtp-comportamento-e-checklist-post-deploy) sotto. Non inserire normalmente `DATABASE_URL` o `REDIS_URL` nell'env production: Compose li costruisce con gli host privati `postgres` e `redis`. Se vengono presenti in un file operativo, il validator accetta solo quegli host.
 
 ### TRUST_PROXY nei deployment esistenti
 
@@ -40,6 +44,26 @@ Nota di aggiornamento per chi ha già `TRUST_PROXY` impostato nel file env di de
 Se l'IP edge manca, il fail-fast non scatta quando il valore è sintatticamente valido: la connessione da Caddy non è fidata, l'API ignora `X-Forwarded-For` e i rate-limit auth per IP tornano in silenzio a un unico contatore condiviso (l'IP di Caddy per tutti i client). Controllare il valore nel file env di deploy prima di riavviare o aggiornare lo stack.
 
 Se un ulteriore proxy sta davanti a Caddy, aggiungerlo a `TRUST_PROXY` non basta: anche Caddy deve fidarsi di quel proxy (opzione `trusted_proxies` nella sua configurazione), perché la catena `X-Forwarded-For` del client arrivi all'API. Senza, l'API vede l'IP del proxy esterno per tutti i client. La configurazione di quel proxy esterno resta fuori scope da questa guida, ma questo requisito va tenuto presente prima di affidarsi ai rate-limit per IP in tale topologia.
+
+## Email/SMTP: comportamento e checklist post-deploy
+
+L'invio usa SMTP diretto (ADR-001, `backend/src/providers/smtp.ts`): non esiste alcun provider HTTP per l'email. Variabili residue di vecchi provider (ad esempio `RESEND_*`) presenti in un env operativo non hanno alcun effetto e vanno rimosse. I Compose production e standalone inoltrano all'API tutte e sei le variabili `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `SMTP_TIMEOUT_MS`; `compose.dev.yml` non le inoltra perché in `NODE_ENV=development` l'API auto-verifica i nuovi account e non invia mai email.
+
+Configurazione minima per i flussi email/password: `SMTP_HOST` ed `EMAIL_FROM` entrambi impostati (`EMAIL_FROM` accetta un indirizzo semplice o la forma `Nome <indirizzo>`). `SMTP_USER` e `SMTP_PASS` vanno impostati insieme oppure lasciati entrambi vuoti (relay non autenticato): una sola delle due blocca l'avvio. `SMTP_PORT` fuori dall'intervallo `1`-`65535`, `SMTP_TIMEOUT_MS` fuori da `100`-`120000` e `EMAIL_FROM` malformato bloccano ugualmente l'avvio. TLS sempre obbligatorio: implicito sulla porta `465`, STARTTLS su ogni altra porta.
+
+Comportamenti per ambiente:
+
+- **`NODE_ENV=development`** (sviluppo locale, `compose.dev.yml`, standalone con il default `NODE_ENV=development`): la registrazione crea l'account già verificato e il login ripara un eventuale account non verificato; nessuna email viene inviata e SMTP non serve. Questo ambiente non valida la configurazione SMTP reale.
+- **Production con SMTP completo**: la registrazione crea un account non verificato e un token di verifica valido 24 ore, invia il link `${APP_ORIGIN}/verify-email?token=...` e risponde `202` con `verification_required`. Il login prima della verifica risponde `403 email_not_verified`; la verifica consuma il token, il re-invio crea un nuovo token. La richiesta di reset password risponde sempre in modo generico (anche per email inesistenti); per un utente esistente invia il link `${APP_ORIGIN}/reset-password?token=...` valido 1 ora, e il reset completa consumando il token e revocando tutte le sessioni. Il login Google con email verificata da Google non richiede SMTP.
+- **Production senza SMTP completo** (host o mittente assenti): l'API si avvia — gli ospiti e il login Google restano disponibili — ma all'avvio emette il warning esplicito `Email provider is not configured...` nei log dell'API. La registrazione crea prima account e token e poi tenta l'invio: la risposta è `503 provider_unavailable`, ma l'account non verificato esiste già (ripetere la registrazione con la stessa email risponde `409 email_already_registered`); dopo aver configurato SMTP, usare il re-invio verifica per ricevere un nuovo link. Lo stesso vale per il reset di un utente esistente (token creato, risposta `503`); per email inesistenti o già verificate re-invio e reset non inviano nulla e rispondono in modo generico. Le credenziali SMTP spaiate sono invece un errore di configurazione: l'avvio fallisce subito, e il validator le segnala prima del deploy.
+
+Checklist di verifica post-deploy (non registrare valori SMTP, indirizzi, token o header nei report):
+
+1. `scripts/validate-production-config.ps1` supera la verifica sull'env di deploy e `docker compose config` mostra le variabili SMTP inoltrate (redigere i valori in ogni output salvato).
+2. Se l'email è prevista, i log di avvio dell'API non contengono il warning `Email provider is not configured...`.
+3. Con un account e un indirizzo email usa-e-getta: registrazione, ricezione dell'email di verifica, click sul link e login riuscito.
+4. Re-invio verifica e richiesta di reset password per lo stesso account usa-e-getta: link ricevuti, reset completato e sessione precedente revocata.
+5. Nei log dell'API non compaiono token di verifica/reset, password o credenziali SMTP.
 
 ## Validazione prima del deploy
 
@@ -130,9 +154,9 @@ Per il rollback delle immagini dopo la migrazione `0020`, ferma il worker e ricr
 
 ## Provider e smoke test
 
-Gli smoke test reali di Resend e OpenAI sono opt-in e non fanno parte di `npm test`. Devono usare un account, un indirizzo email e dati ricetta usa-e-getta. Non salvare nei report chiavi, token, link di verifica/reset, prompt o contenuti di ricette private. La nutrizione del catalogo resta una stima statica locale e non richiede provider o smoke test di rete.
+Gli smoke test reali dei provider non fanno parte di `npm test` e per l'email SMTP non esiste un runner automatico nel repository: la verifica è la checklist manuale della sezione [Email/SMTP](#emailsmtp-comportamento-e-checklist-post-deploy), da eseguire con un account e un indirizzo email usa-e-getta. Non salvare nei report chiavi, token, link di verifica/reset, prompt o contenuti di ricette private. La nutrizione del catalogo resta una stima statica locale e non richiede provider o smoke test di rete.
 
-Questa guida documenta il contratto e il deployment; il runner degli smoke test e la verifica contro servizi PostgreSQL/Redis usa-e-getta restano attività successive del piano production readiness.
+Questa guida documenta il contratto e il deployment; la verifica contro servizi PostgreSQL/Redis usa-e-getta resta attività successiva del piano production readiness.
 
 ## Verifica browser production
 
