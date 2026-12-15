@@ -33,7 +33,11 @@ OPENAI_MODEL=gpt-5.5
         $previousErrorActionPreference = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
         try {
-            $output = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $validatorPath -EnvFile $envFile 2>&1 | Out-String
+            $powerShellPath = (Get-Process -Id $PID).Path
+            if ([string]::IsNullOrWhiteSpace($powerShellPath)) {
+                $powerShellPath = if (Get-Command pwsh -ErrorAction SilentlyContinue) { 'pwsh' } else { 'powershell.exe' }
+            }
+            $output = & $powerShellPath -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $validatorPath -EnvFile $envFile 2>&1 | Out-String
         }
         finally {
             $ErrorActionPreference = $previousErrorActionPreference
