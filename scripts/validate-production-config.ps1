@@ -140,7 +140,7 @@ if ($null -ne $postgresPassword -and $postgresPassword -match '[@:/?#]') {
 }
 
 $sampleFile = [System.IO.Path]::GetFileName($resolvedEnvFile) -match '(?i)\.example$|\.sample$'
-foreach ($providerSecretName in @('RESEND_API_KEY', 'OPENAI_API_KEY', 'PUSH_VAPID_PRIVATE_KEY')) {
+foreach ($providerSecretName in @('SMTP_PASS', 'OPENAI_API_KEY', 'PUSH_VAPID_PRIVATE_KEY')) {
     $providerSecret = Get-Value -Values $values -Name $providerSecretName
     if ($sampleFile -and -not [string]::IsNullOrWhiteSpace($providerSecret)) {
         Add-ValidationError "$providerSecretName must be empty in a committed sample file"
@@ -160,17 +160,33 @@ if ($pushEnabled -eq 'true') {
     if ($subject -notmatch '^(mailto:[^@\s]+@[^@\s]+|https://[^\s]+)$') { Add-ValidationError 'PUSH_VAPID_SUBJECT must use mailto or HTTPS' }
 }
 
-$resendKey = Get-Value -Values $values -Name 'RESEND_API_KEY'
-$resendFromEmail = Get-Value -Values $values -Name 'RESEND_FROM_EMAIL'
-$legacyResendFrom = Get-Value -Values $values -Name 'RESEND_FROM'
-if (-not [string]::IsNullOrWhiteSpace($resendKey) -and [string]::IsNullOrWhiteSpace($resendFromEmail) -and [string]::IsNullOrWhiteSpace($legacyResendFrom)) {
-    Add-ValidationError 'RESEND_API_KEY requires RESEND_FROM_EMAIL (or legacy RESEND_FROM)'
+# Email/SMTP (ADR-001): optional as a whole, but every part that is set must
+# be coherent, mirroring backend/src/config.ts and providers/factory.ts.
+# SMTP_HOST and EMAIL_FROM enable delivery only together; SMTP_USER and
+# SMTP_PASS must be paired. Absence of SMTP is allowed here (guest/Google-only
+# deployments): the API emits an explicit production startup warning instead.
+$smtpHost = Get-Value -Values $values -Name 'SMTP_HOST'
+$smtpPort = Get-Value -Values $values -Name 'SMTP_PORT'
+$smtpUser = Get-Value -Values $values -Name 'SMTP_USER'
+$smtpPass = Get-Value -Values $values -Name 'SMTP_PASS'
+$emailFrom = Get-Value -Values $values -Name 'EMAIL_FROM'
+$smtpTimeoutMs = Get-Value -Values $values -Name 'SMTP_TIMEOUT_MS'
+if ((-not [string]::IsNullOrWhiteSpace($smtpHost)) -ne (-not [string]::IsNullOrWhiteSpace($emailFrom))) {
+    Add-ValidationError 'SMTP_HOST and EMAIL_FROM must be set together to enable email delivery'
 }
-if (-not [string]::IsNullOrWhiteSpace($resendFromEmail) -and $resendFromEmail -notmatch '^[^\s@]+@[^\s@]+\.[^\s@]+$') {
-    Add-ValidationError 'RESEND_FROM_EMAIL must be a valid sender address'
+if (-not [string]::IsNullOrWhiteSpace($emailFrom) -and $emailFrom -notmatch '^([^<>]*<[^<>\s@]+@[^<>\s@]+\.[^<>\s]+>|[^<>\s@]+@[^<>\s@]+\.[^<>\s]+)$') {
+    Add-ValidationError 'EMAIL_FROM must be a valid sender address'
 }
-if (-not [string]::IsNullOrWhiteSpace($legacyResendFrom) -and $legacyResendFrom -notmatch '^[^\s@]+@[^\s@]+\.[^\s@]+$') {
-    Add-ValidationError 'RESEND_FROM must be a valid sender address'
+if ((-not [string]::IsNullOrWhiteSpace($smtpUser)) -ne (-not [string]::IsNullOrWhiteSpace($smtpPass))) {
+    Add-ValidationError 'SMTP_USER and SMTP_PASS must be set together (or both left empty)'
+}
+$parsedPort = 0
+if (-not [string]::IsNullOrWhiteSpace($smtpPort) -and (-not [int]::TryParse($smtpPort, [ref]$parsedPort) -or $parsedPort -lt 1 -or $parsedPort -gt 65535)) {
+    Add-ValidationError 'SMTP_PORT must be an integer between 1 and 65535'
+}
+$parsedTimeout = 0
+if (-not [string]::IsNullOrWhiteSpace($smtpTimeoutMs) -and (-not [int]::TryParse($smtpTimeoutMs, [ref]$parsedTimeout) -or $parsedTimeout -lt 100 -or $parsedTimeout -gt 120000)) {
+    Add-ValidationError 'SMTP_TIMEOUT_MS must be an integer between 100 and 120000'
 }
 
 Test-PrivateServiceUrl -Values $values -Name 'DATABASE_URL' -ExpectedHost 'postgres' -AllowedSchemes @('postgres', 'postgresql')

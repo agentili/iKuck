@@ -59,6 +59,22 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...base, EMAIL_FROM: 'not-an-email' })).toThrow();
   });
 
+  it('rejects unpaired SMTP credentials instead of silently disabling email (#100)', () => {
+    const base = {
+      NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',
+      DATABASE_URL: 'postgres://ikuck:***@postgres:5432/ikuck',
+      REDIS_URL: 'redis://redis:6379',
+      APP_ORIGIN: 'https://app.ikuck.it',
+      SMTP_HOST: 'smtp.example',
+      EMAIL_FROM: 'noreply@app.ikuck.it',
+    };
+
+    expect(() => loadConfig({ ...base, SMTP_USER: 'smtp-user' })).toThrow(/SMTP_USER and SMTP_PASS/);
+    expect(() => loadConfig({ ...base, SMTP_PASS: 'app-pass' })).toThrow(/SMTP_USER and SMTP_PASS/);
+    expect(loadConfig({ ...base, SMTP_USER: '', SMTP_PASS: '' }).providers.smtpUser).toBeUndefined();
+    expect(loadConfig(base).providers.smtpHost).toBe('smtp.example');
+  });
+
   it('defaults the SMTP port to 587 and rejects unusable ports', () => {
     const base = {
       NODE_ENV: 'production', TRUST_PROXY: '172.30.95.10',

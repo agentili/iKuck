@@ -183,6 +183,12 @@ const environmentSchema = z.object({
     if (!value.PUSH_VAPID_PRIVATE_KEY || !/^[A-Za-z0-9_-]{43}$/.test(value.PUSH_VAPID_PRIVATE_KEY)) context.addIssue({ code: 'custom', path: ['PUSH_VAPID_PRIVATE_KEY'], message: 'Valid VAPID private key is required' });
     if (!value.PUSH_VAPID_SUBJECT || !/^(mailto:[^@\s]+@[^@\s]+|https:\/\/[^\s]+)$/.test(value.PUSH_VAPID_SUBJECT)) context.addIssue({ code: 'custom', path: ['PUSH_VAPID_SUBJECT'], message: 'VAPID subject must be mailto or HTTPS' });
   }
+  // SMTP auth is all-or-nothing: a lone SMTP_USER or SMTP_PASS would leave
+  // the email provider silently unavailable (registration/reset returning
+  // `provider_unavailable` at request time), so fail fast here instead.
+  if ((value.SMTP_USER === undefined) !== (value.SMTP_PASS === undefined)) {
+    context.addIssue({ code: 'custom', path: ['SMTP_USER'], message: 'SMTP_USER and SMTP_PASS must be set together (or both left empty)' });
+  }
   if (value.BRING_ENABLED === 'true' && value.BRING_TOKEN_ENCRYPTION_KEY === undefined) {
     context.addIssue({ code: 'custom', path: ['BRING_TOKEN_ENCRYPTION_KEY'], message: 'Bring encryption key is required when Bring is enabled' });
   }

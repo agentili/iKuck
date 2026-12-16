@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createProviders } from './factory.js';
+import { createProviders, isSmtpEmailConfigured } from './factory.js';
 import type { SmtpTransportFactory } from './smtp.js';
 
 describe('createProviders', () => {
@@ -118,6 +118,23 @@ describe('createProviders', () => {
       .rejects.toMatchObject({ code: 'provider_unavailable', reason: 'missing_configuration' });
 
     expect(createTransport).not.toHaveBeenCalled();
+  });
+
+  it('reports SMTP email as configured only when the SMTP adapter would be selected (#100)', () => {
+    // Gates the explicit production startup warning in server.ts.
+    expect(isSmtpEmailConfigured({})).toBe(false);
+    expect(isSmtpEmailConfigured({ smtpHost: 'smtp.example' })).toBe(false);
+    expect(isSmtpEmailConfigured({ emailFrom: 'no-reply@ikuck.example' })).toBe(false);
+    expect(isSmtpEmailConfigured({
+      smtpHost: 'smtp.example', emailFrom: 'no-reply@ikuck.example', smtpUser: 'smtp-user',
+    })).toBe(false);
+    expect(isSmtpEmailConfigured({
+      smtpHost: 'smtp.example', emailFrom: 'no-reply@ikuck.example',
+    })).toBe(true);
+    expect(isSmtpEmailConfigured({
+      smtpHost: 'smtp.example', smtpUser: 'smtp-user', smtpPass: 'app-pass',
+      emailFrom: 'no-reply@ikuck.example',
+    })).toBe(true);
   });
 
   it('selects the SMTP adapter when host, sender and credentials are configured', async () => {
