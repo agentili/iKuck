@@ -15,6 +15,7 @@
     "test:e2e:a11y": "playwright test e2e/accessibility.spec.ts --project=accessibility-chromium",
     "test:e2e:live": "node ./e2e/run-live-e2e.mjs",
     "test:e2e:production": "playwright test --project=production-chromium",
+    "tokens:generate": "node ../scripts/generate-design-tokens.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
