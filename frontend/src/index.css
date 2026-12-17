@@ -254,14 +254,12 @@ details:not([open]) > :not(summary) {
 }
 
 .ik-recipe-hero {
-  --ik-recipe-category: #fcd34d;
   border-radius: var(--ik-radius-feature);
   background: var(--ik-ink);
   box-shadow: var(--ik-shadow-surface);
 }
 
 html[data-theme='dark'] .ik-recipe-hero {
-  --ik-recipe-category: #725000;
 }
 
 .ik-ai-panel {

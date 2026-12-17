@@ -1,256 +1,657 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-  "$description": "iKuck — single source of truth for design tokens. All CSS custom properties are generated from this file.",
-  "color": {
-    "$type": "color",
-    "primary": {
-      "$value": { "colorSpace": "srgb", "components": [0.094, 0.188, 0.157], "hex": "#183028" }
-    },
-    "porcelain": {
-      "$value": { "colorSpace": "srgb", "components": [0.98, 0.984, 0.969], "hex": "#fafbf7" }
-    },
-    "basil": {
-      "$value": { "colorSpace": "srgb", "components": [0.141, 0.478, 0.29], "hex": "#247a4a" }
-    },
-    "basilDark": {
-      "$value": { "colorSpace": "srgb", "components": [0.086, 0.361, 0.208], "hex": "#165c35" }
-    },
-    "sage": {
-      "$value": { "colorSpace": "srgb", "components": [0.882, 0.925, 0.894], "hex": "#e1ece4" }
-    },
-    "mist": {
-      "$value": { "colorSpace": "srgb", "components": [0.945, 0.953, 0.929], "hex": "#f1f3ed" }
-    },
-    "tomato": {
-      "$value": { "colorSpace": "srgb", "components": [0.725, 0.22, 0.165], "hex": "#b9382a" }
-    },
-    "yolk": {
-      "$value": { "colorSpace": "srgb", "components": [0.949, 0.745, 0.243], "hex": "#f2be3e" }
-    },
-    "inkMuted": {
-      "$value": { "colorSpace": "srgb", "components": [0.322, 0.4, 0.357], "hex": "#52665b" }
-    }
-  },
+  "$description": "iKuck \u2014 single source of truth for design tokens. All CSS custom properties are generated from this file.",
   "spacing": {
     "$type": "dimension",
-    "xs": { "$value": { "value": 4, "unit": "px" } },
-    "sm": { "$value": { "value": 8, "unit": "px" } },
-    "md": { "$value": { "value": 16, "unit": "px" } },
-    "lg": { "$value": { "value": 24, "unit": "px" } },
-    "xl": { "$value": { "value": 32, "unit": "px" } }
+    "xs": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    }
   },
   "rounded": {
     "$type": "dimension",
-    "control": { "$value": { "value": 12, "unit": "px" } },
-    "panel": { "$value": { "value": 20, "unit": "px" } },
-    "feature": { "$value": { "value": 28, "unit": "px" } }
+    "control": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "panel": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "feature": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    }
   },
   "typography": {
     "h1": {
       "$type": "typography",
-      "$value": { "fontFamily": "Instrument Sans Variable, system-ui, sans-serif", "fontSize": { "value": 3.75, "unit": "rem" }, "fontWeight": 800, "letterSpacing": { "value": -0.03, "unit": "em" } }
+      "$value": {
+        "fontFamily": "Instrument Sans Variable, system-ui, sans-serif",
+        "fontSize": {
+          "value": 3.75,
+          "unit": "rem"
+        },
+        "fontWeight": 800,
+        "letterSpacing": {
+          "value": -0.03,
+          "unit": "em"
+        }
+      }
     },
     "h2": {
       "$type": "typography",
-      "$value": { "fontFamily": "Instrument Sans Variable, system-ui, sans-serif", "fontSize": { "value": 2, "unit": "rem" }, "fontWeight": 800, "letterSpacing": { "value": -0.02, "unit": "em" } }
+      "$value": {
+        "fontFamily": "Instrument Sans Variable, system-ui, sans-serif",
+        "fontSize": {
+          "value": 2,
+          "unit": "rem"
+        },
+        "fontWeight": 800,
+        "letterSpacing": {
+          "value": -0.02,
+          "unit": "em"
+        }
+      }
     },
     "body-md": {
       "$type": "typography",
-      "$value": { "fontFamily": "Instrument Sans Variable, system-ui, sans-serif", "fontSize": { "value": 1, "unit": "rem" }, "fontWeight": 450 }
+      "$value": {
+        "fontFamily": "Instrument Sans Variable, system-ui, sans-serif",
+        "fontSize": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "fontWeight": 450
+      }
     }
   },
   "semantic": {
     "$type": "object",
     "$value": {
       "ik": {
-        "porcelain": { "$value": "#f4f1ea" },
-        "surface": { "$value": "#ffffff" },
-        "ink": { "$value": "#18211c" },
-        "inkMuted": { "$value": "#59625c" },
-        "basil": { "$value": "#2a7a4e" },
-        "basilDark": { "$value": "#1d5c39" },
-        "sage": { "$value": "#e2ece3" },
-        "mist": { "$value": "#ebe7de" },
-        "yolk": { "$value": "#f2be3e" },
-        "yolkSoft": { "$value": "#fff3cb" },
-        "tomato": { "$value": "#b9382a" },
-        "tomatoSoft": { "$value": "#fde9e5" },
-        "border": { "$value": "#e1dcd1" },
-        "borderStrong": { "$value": "#c3bcad" },
-        "radiusControl": { "$value": "14px" },
-        "radiusPanel": { "$value": "22px" },
-        "radiusPill": { "$value": "999px" },
-        "radiusFeature": { "$value": "28px" },
-        "space1": { "$value": "0.25rem" },
-        "space2": { "$value": "0.5rem" },
-        "space3": { "$value": "0.75rem" },
-        "space4": { "$value": "1rem" },
-        "space5": { "$value": "1.5rem" },
-        "space6": { "$value": "2rem" },
-        "shadowSurface": { "$value": "0 18px 40px -18px rgb(24 33 28 / 0.28)" },
-        "shadowLift": { "$value": "0 24px 48px -20px rgb(24 33 28 / 0.35)" },
-        "focus": { "$value": "#a87900" },
-        "onYolk": { "$value": "#18211c" },
-        "yolkHover": { "$value": "#f8cf69" },
-        "warnInk": { "$value": "#8a5700" },
-        "accentBorder": { "$value": "#e0b348" },
-        "accentBorder2": { "$value": "#dcae40" },
-        "shadowCard": { "$value": "none" },
-        "shadowNavigation": { "$value": "none" },
-        "overlay": { "$value": "rgb(24 33 28 / 0.55)" },
-        "navHeight": { "$value": "4.5rem" },
-        "headerHeight": { "$value": "60px" },
-        "railWidth": { "$value": "15rem" },
-        "layoutContentMaxWidth": { "$value": "72rem" },
-        "layoutContentMaxWidthDesktop": { "$value": "80rem" },
-        "layoutGridGap": { "$value": "1rem" },
-        "layoutGridGapDesktop": { "$value": "1.5rem" },
-        "appColumn": { "$value": "48rem" },
-        "fontSans": { "$value": "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif" },
-        "fontDisplay": { "$value": "'Instrument Serif', 'Iowan Old Style', Georgia, serif" },
-        "recipeCategory": { "$value": "#8a5700" }
+        "porcelain": {
+          "$value": "#f4f1ea"
+        },
+        "surface": {
+          "$value": "#ffffff"
+        },
+        "ink": {
+          "$value": "#18211c"
+        },
+        "inkMuted": {
+          "$value": "#59625c"
+        },
+        "basil": {
+          "$value": "#2a7a4e"
+        },
+        "basilDark": {
+          "$value": "#1d5c39"
+        },
+        "sage": {
+          "$value": "#e2ece3"
+        },
+        "mist": {
+          "$value": "#ebe7de"
+        },
+        "yolk": {
+          "$value": "#f2be3e"
+        },
+        "yolkSoft": {
+          "$value": "#fff3cb"
+        },
+        "tomato": {
+          "$value": "#b9382a"
+        },
+        "tomatoSoft": {
+          "$value": "#fde9e5"
+        },
+        "border": {
+          "$value": "#e1dcd1"
+        },
+        "borderStrong": {
+          "$value": "#c3bcad"
+        },
+        "radiusControl": {
+          "$value": "14px"
+        },
+        "radiusPanel": {
+          "$value": "22px"
+        },
+        "radiusPill": {
+          "$value": "999px"
+        },
+        "radiusFeature": {
+          "$value": "28px"
+        },
+        "space1": {
+          "$value": "0.25rem"
+        },
+        "space2": {
+          "$value": "0.5rem"
+        },
+        "space3": {
+          "$value": "0.75rem"
+        },
+        "space4": {
+          "$value": "1rem"
+        },
+        "space5": {
+          "$value": "1.5rem"
+        },
+        "space6": {
+          "$value": "2rem"
+        },
+        "shadowSurface": {
+          "$value": "0 18px 40px -18px rgb(24 33 28 / 0.28)"
+        },
+        "shadowLift": {
+          "$value": "0 24px 48px -20px rgb(24 33 28 / 0.35)"
+        },
+        "focus": {
+          "$value": "#a87900"
+        },
+        "onYolk": {
+          "$value": "#18211c"
+        },
+        "yolkHover": {
+          "$value": "#f8cf69"
+        },
+        "warnInk": {
+          "$value": "#8a5700"
+        },
+        "accentBorder": {
+          "$value": "#e0b348"
+        },
+        "accentBorder2": {
+          "$value": "#dcae40"
+        },
+        "shadowCard": {
+          "$value": "none"
+        },
+        "shadowNavigation": {
+          "$value": "none"
+        },
+        "overlay": {
+          "$value": "rgb(24 33 28 / 0.55)"
+        },
+        "navHeight": {
+          "$value": "4.5rem"
+        },
+        "headerHeight": {
+          "$value": "60px"
+        },
+        "railWidth": {
+          "$value": "15rem"
+        },
+        "layoutContentMaxWidth": {
+          "$value": "72rem"
+        },
+        "layoutContentMaxWidthDesktop": {
+          "$value": "80rem"
+        },
+        "layoutGridGap": {
+          "$value": "1rem"
+        },
+        "layoutGridGapDesktop": {
+          "$value": "1.5rem"
+        },
+        "appColumn": {
+          "$value": "48rem"
+        },
+        "fontSans": {
+          "$value": "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif"
+        },
+        "fontDisplay": {
+          "$value": "'Instrument Serif', 'Iowan Old Style', Georgia, serif"
+        },
+        "recipeCategory": {
+          "$value": "#fcd34d"
+        }
       },
       "ikDark": {
-        "porcelain": { "$value": "#0e1210" },
-        "surface": { "$value": "#161b18" },
-        "ink": { "$value": "#ecefea" },
-        "inkMuted": { "$value": "#a0aaa3" },
-        "basil": { "$value": "#5cc68a" },
-        "basilDark": { "$value": "#49ae76" },
-        "sage": { "$value": "#1b2720" },
-        "mist": { "$value": "#131815" },
-        "yolk": { "$value": "#f2be3e" },
-        "yolkSoft": { "$value": "#3a2f0e" },
-        "tomato": { "$value": "#ff8a7a" },
-        "tomatoSoft": { "$value": "#3a1512" },
-        "border": { "$value": "#252d28" },
-        "borderStrong": { "$value": "#3a453e" },
-        "focus": { "$value": "#f5c451" },
-        "onYolk": { "$value": "#18211c" },
-        "yolkHover": { "$value": "#f6d47e" },
-        "warnInk": { "$value": "#f2ca7a" },
-        "accentBorder": { "$value": "#8a6a1e" },
-        "accentBorder2": { "$value": "#8a6a1e" },
-        "shadowSurface": { "$value": "0 18px 40px -18px rgb(0 0 0 / 0.7)" },
-        "shadowLift": { "$value": "0 24px 48px -20px rgb(0 0 0 / 0.8)" },
-        "overlay": { "$value": "rgb(0 0 0 / 0.72)" },
-        "recipeCategory": { "$value": "#725000" }
+        "porcelain": {
+          "$value": "#0e1210"
+        },
+        "surface": {
+          "$value": "#161b18"
+        },
+        "ink": {
+          "$value": "#ecefea"
+        },
+        "inkMuted": {
+          "$value": "#a0aaa3"
+        },
+        "basil": {
+          "$value": "#5cc68a"
+        },
+        "basilDark": {
+          "$value": "#49ae76"
+        },
+        "sage": {
+          "$value": "#1b2720"
+        },
+        "mist": {
+          "$value": "#131815"
+        },
+        "yolk": {
+          "$value": "#f2be3e"
+        },
+        "yolkSoft": {
+          "$value": "#3a2f0e"
+        },
+        "tomato": {
+          "$value": "#ff8a7a"
+        },
+        "tomatoSoft": {
+          "$value": "#3a1512"
+        },
+        "border": {
+          "$value": "#252d28"
+        },
+        "borderStrong": {
+          "$value": "#3a453e"
+        },
+        "focus": {
+          "$value": "#f5c451"
+        },
+        "onYolk": {
+          "$value": "#18211c"
+        },
+        "yolkHover": {
+          "$value": "#f6d47e"
+        },
+        "warnInk": {
+          "$value": "#f2ca7a"
+        },
+        "accentBorder": {
+          "$value": "#8a6a1e"
+        },
+        "accentBorder2": {
+          "$value": "#8a6a1e"
+        },
+        "shadowSurface": {
+          "$value": "0 18px 40px -18px rgb(0 0 0 / 0.7)"
+        },
+        "shadowLift": {
+          "$value": "0 24px 48px -20px rgb(0 0 0 / 0.8)"
+        },
+        "overlay": {
+          "$value": "rgb(0 0 0 / 0.72)"
+        },
+        "recipeCategory": {
+          "$value": "#725000"
+        }
       },
       "tk": {
-        "white": { "$value": "255 255 255" },
-        "gray50": { "$value": "235 231 222" },
-        "gray100": { "$value": "226 236 227" },
-        "gray200": { "$value": "225 220 209" },
-        "gray300": { "$value": "195 188 173" },
-        "gray400": { "$value": "89 98 92" },
-        "gray500": { "$value": "89 98 92" },
-        "gray600": { "$value": "89 98 92" },
-        "gray700": { "$value": "24 33 28" },
-        "gray800": { "$value": "24 33 28" },
-        "gray900": { "$value": "24 33 28" },
-        "gray950": { "$value": "24 33 28" },
-        "emerald50": { "$value": "226 236 227" },
-        "emerald100": { "$value": "226 236 227" },
-        "emerald200": { "$value": "226 236 227" },
-        "emerald300": { "$value": "42 122 78" },
-        "emerald500": { "$value": "42 122 78" },
-        "emerald600": { "$value": "42 122 78" },
-        "emerald700": { "$value": "29 92 57" },
-        "emerald800": { "$value": "29 92 57" },
-        "emerald900": { "$value": "29 92 57" },
-        "emerald950": { "$value": "24 33 28" },
-        "amber50": { "$value": "255 243 203" },
-        "amber100": { "$value": "255 243 203" },
-        "amber200": { "$value": "224 179 72" },
-        "amber300": { "$value": "242 190 62" },
-        "amber400": { "$value": "248 207 105" },
-        "amber500": { "$value": "242 190 62" },
-        "amber700": { "$value": "138 87 0" },
-        "amber800": { "$value": "138 87 0" },
-        "amber900": { "$value": "138 87 0" },
-        "amber950": { "$value": "138 87 0" },
-        "rose50": { "$value": "253 233 229" },
-        "rose100": { "$value": "253 233 229" },
-        "rose200": { "$value": "253 233 229" },
-        "rose300": { "$value": "253 233 229" },
-        "rose600": { "$value": "185 56 42" },
-        "rose700": { "$value": "185 56 42" },
-        "rose800": { "$value": "185 56 42" },
-        "rose900": { "$value": "185 56 42" },
-        "rose950": { "$value": "185 56 42" },
-        "red50": { "$value": "253 233 229" },
-        "red100": { "$value": "253 233 229" },
-        "red200": { "$value": "253 233 229" },
-        "red300": { "$value": "253 233 229" },
-        "red700": { "$value": "185 56 42" },
-        "red800": { "$value": "185 56 42" },
-        "red900": { "$value": "185 56 42" },
-        "red950": { "$value": "185 56 42" },
-        "porcelain": { "$value": "244 241 234" },
-        "ink": { "$value": "24 33 28" },
-        "basil": { "$value": "42 122 78" },
-        "sage": { "$value": "226 236 227" },
-        "tomato": { "$value": "185 56 42" },
-        "yolk": { "$value": "242 190 62" }
+        "white": {
+          "$value": "255 255 255"
+        },
+        "gray50": {
+          "$value": "235 231 222"
+        },
+        "gray100": {
+          "$value": "226 236 227"
+        },
+        "gray200": {
+          "$value": "225 220 209"
+        },
+        "gray300": {
+          "$value": "195 188 173"
+        },
+        "gray400": {
+          "$value": "89 98 92"
+        },
+        "gray500": {
+          "$value": "89 98 92"
+        },
+        "gray600": {
+          "$value": "89 98 92"
+        },
+        "gray700": {
+          "$value": "24 33 28"
+        },
+        "gray800": {
+          "$value": "24 33 28"
+        },
+        "gray900": {
+          "$value": "24 33 28"
+        },
+        "gray950": {
+          "$value": "24 33 28"
+        },
+        "emerald50": {
+          "$value": "226 236 227"
+        },
+        "emerald100": {
+          "$value": "226 236 227"
+        },
+        "emerald200": {
+          "$value": "226 236 227"
+        },
+        "emerald300": {
+          "$value": "42 122 78"
+        },
+        "emerald500": {
+          "$value": "42 122 78"
+        },
+        "emerald600": {
+          "$value": "42 122 78"
+        },
+        "emerald700": {
+          "$value": "29 92 57"
+        },
+        "emerald800": {
+          "$value": "29 92 57"
+        },
+        "emerald900": {
+          "$value": "29 92 57"
+        },
+        "emerald950": {
+          "$value": "24 33 28"
+        },
+        "amber50": {
+          "$value": "255 243 203"
+        },
+        "amber100": {
+          "$value": "255 243 203"
+        },
+        "amber200": {
+          "$value": "224 179 72"
+        },
+        "amber300": {
+          "$value": "242 190 62"
+        },
+        "amber400": {
+          "$value": "248 207 105"
+        },
+        "amber500": {
+          "$value": "242 190 62"
+        },
+        "amber700": {
+          "$value": "138 87 0"
+        },
+        "amber800": {
+          "$value": "138 87 0"
+        },
+        "amber900": {
+          "$value": "138 87 0"
+        },
+        "amber950": {
+          "$value": "138 87 0"
+        },
+        "rose50": {
+          "$value": "253 233 229"
+        },
+        "rose100": {
+          "$value": "253 233 229"
+        },
+        "rose200": {
+          "$value": "253 233 229"
+        },
+        "rose300": {
+          "$value": "253 233 229"
+        },
+        "rose600": {
+          "$value": "185 56 42"
+        },
+        "rose700": {
+          "$value": "185 56 42"
+        },
+        "rose800": {
+          "$value": "185 56 42"
+        },
+        "rose900": {
+          "$value": "185 56 42"
+        },
+        "rose950": {
+          "$value": "185 56 42"
+        },
+        "red50": {
+          "$value": "253 233 229"
+        },
+        "red100": {
+          "$value": "253 233 229"
+        },
+        "red200": {
+          "$value": "253 233 229"
+        },
+        "red300": {
+          "$value": "253 233 229"
+        },
+        "red700": {
+          "$value": "185 56 42"
+        },
+        "red800": {
+          "$value": "185 56 42"
+        },
+        "red900": {
+          "$value": "185 56 42"
+        },
+        "red950": {
+          "$value": "185 56 42"
+        },
+        "porcelain": {
+          "$value": "244 241 234"
+        },
+        "ink": {
+          "$value": "24 33 28"
+        },
+        "basil": {
+          "$value": "42 122 78"
+        },
+        "sage": {
+          "$value": "226 236 227"
+        },
+        "tomato": {
+          "$value": "185 56 42"
+        },
+        "yolk": {
+          "$value": "242 190 62"
+        }
       },
       "tkDark": {
-        "white": { "$value": "22 27 24" },
-        "gray50": { "$value": "19 24 21" },
-        "gray100": { "$value": "27 39 32" },
-        "gray200": { "$value": "37 45 40" },
-        "gray300": { "$value": "58 69 62" },
-        "gray400": { "$value": "160 170 163" },
-        "gray500": { "$value": "160 170 163" },
-        "gray600": { "$value": "160 170 163" },
-        "gray700": { "$value": "236 239 234" },
-        "gray800": { "$value": "236 239 234" },
-        "gray900": { "$value": "236 239 234" },
-        "gray950": { "$value": "236 239 234" },
-        "emerald50": { "$value": "27 39 32" },
-        "emerald100": { "$value": "27 39 32" },
-        "emerald200": { "$value": "27 39 32" },
-        "emerald300": { "$value": "92 198 138" },
-        "emerald500": { "$value": "92 198 138" },
-        "emerald600": { "$value": "92 198 138" },
-        "emerald700": { "$value": "73 174 118" },
-        "emerald800": { "$value": "73 174 118" },
-        "emerald900": { "$value": "73 174 118" },
-        "emerald950": { "$value": "236 239 234" },
-        "amber50": { "$value": "58 47 14" },
-        "amber100": { "$value": "58 47 14" },
-        "amber200": { "$value": "138 106 30" },
-        "amber300": { "$value": "242 190 62" },
-        "amber400": { "$value": "246 212 126" },
-        "amber500": { "$value": "242 190 62" },
-        "amber700": { "$value": "242 202 122" },
-        "amber800": { "$value": "242 202 122" },
-        "amber900": { "$value": "242 202 122" },
-        "amber950": { "$value": "242 202 122" },
-        "rose50": { "$value": "58 21 18" },
-        "rose100": { "$value": "58 21 18" },
-        "rose200": { "$value": "58 21 18" },
-        "rose300": { "$value": "58 21 18" },
-        "rose600": { "$value": "255 138 122" },
-        "rose700": { "$value": "255 138 122" },
-        "rose800": { "$value": "255 138 122" },
-        "rose900": { "$value": "255 138 122" },
-        "rose950": { "$value": "255 138 122" },
-        "red50": { "$value": "58 21 18" },
-        "red100": { "$value": "58 21 18" },
-        "red200": { "$value": "58 21 18" },
-        "red300": { "$value": "58 21 18" },
-        "red700": { "$value": "255 138 122" },
-        "red800": { "$value": "255 138 122" },
-        "red900": { "$value": "255 138 122" },
-        "red950": { "$value": "255 138 122" },
-        "porcelain": { "$value": "14 18 16" },
-        "ink": { "$value": "236 239 234" },
-        "basil": { "$value": "92 198 138" },
-        "sage": { "$value": "27 39 32" },
-        "tomato": { "$value": "255 138 122" },
-        "yolk": { "$value": "242 190 62" }
+        "white": {
+          "$value": "22 27 24"
+        },
+        "gray50": {
+          "$value": "19 24 21"
+        },
+        "gray100": {
+          "$value": "27 39 32"
+        },
+        "gray200": {
+          "$value": "37 45 40"
+        },
+        "gray300": {
+          "$value": "58 69 62"
+        },
+        "gray400": {
+          "$value": "160 170 163"
+        },
+        "gray500": {
+          "$value": "160 170 163"
+        },
+        "gray600": {
+          "$value": "160 170 163"
+        },
+        "gray700": {
+          "$value": "236 239 234"
+        },
+        "gray800": {
+          "$value": "236 239 234"
+        },
+        "gray900": {
+          "$value": "236 239 234"
+        },
+        "gray950": {
+          "$value": "236 239 234"
+        },
+        "emerald50": {
+          "$value": "27 39 32"
+        },
+        "emerald100": {
+          "$value": "27 39 32"
+        },
+        "emerald200": {
+          "$value": "27 39 32"
+        },
+        "emerald300": {
+          "$value": "92 198 138"
+        },
+        "emerald500": {
+          "$value": "92 198 138"
+        },
+        "emerald600": {
+          "$value": "92 198 138"
+        },
+        "emerald700": {
+          "$value": "73 174 118"
+        },
+        "emerald800": {
+          "$value": "73 174 118"
+        },
+        "emerald900": {
+          "$value": "73 174 118"
+        },
+        "emerald950": {
+          "$value": "236 239 234"
+        },
+        "amber50": {
+          "$value": "58 47 14"
+        },
+        "amber100": {
+          "$value": "58 47 14"
+        },
+        "amber200": {
+          "$value": "138 106 30"
+        },
+        "amber300": {
+          "$value": "242 190 62"
+        },
+        "amber400": {
+          "$value": "246 212 126"
+        },
+        "amber500": {
+          "$value": "242 190 62"
+        },
+        "amber700": {
+          "$value": "242 202 122"
+        },
+        "amber800": {
+          "$value": "242 202 122"
+        },
+        "amber900": {
+          "$value": "242 202 122"
+        },
+        "amber950": {
+          "$value": "242 202 122"
+        },
+        "rose50": {
+          "$value": "58 21 18"
+        },
+        "rose100": {
+          "$value": "58 21 18"
+        },
+        "rose200": {
+          "$value": "58 21 18"
+        },
+        "rose300": {
+          "$value": "58 21 18"
+        },
+        "rose600": {
+          "$value": "255 138 122"
+        },
+        "rose700": {
+          "$value": "255 138 122"
+        },
+        "rose800": {
+          "$value": "255 138 122"
+        },
+        "rose900": {
+          "$value": "255 138 122"
+        },
+        "rose950": {
+          "$value": "255 138 122"
+        },
+        "red50": {
+          "$value": "58 21 18"
+        },
+        "red100": {
+          "$value": "58 21 18"
+        },
+        "red200": {
+          "$value": "58 21 18"
+        },
+        "red300": {
+          "$value": "58 21 18"
+        },
+        "red700": {
+          "$value": "255 138 122"
+        },
+        "red800": {
+          "$value": "255 138 122"
+        },
+        "red900": {
+          "$value": "255 138 122"
+        },
+        "red950": {
+          "$value": "255 138 122"
+        },
+        "porcelain": {
+          "$value": "14 18 16"
+        },
+        "ink": {
+          "$value": "236 239 234"
+        },
+        "basil": {
+          "$value": "92 198 138"
+        },
+        "sage": {
+          "$value": "27 39 32"
+        },
+        "tomato": {
+          "$value": "255 138 122"
+        },
+        "yolk": {
+          "$value": "242 190 62"
+        }
       },
-      "easeOut": { "$value": "cubic-bezier(0.22, 1, 0.36, 1)" }
+      "easeOut": {
+        "$value": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
     }
   },
   "palettes": {
@@ -260,300 +661,740 @@
         "label": "Basilico",
         "description": "Verde e naturale",
         "light": {
-          "page": { "$value": "#f4f1ea" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#18211c" },
-          "mutedInk": { "$value": "#59625c" },
-          "accent": { "$value": "#2a7a4e" },
-          "accentDark": { "$value": "#1d5c39" },
-          "soft": { "$value": "#e2ece3" },
-          "mist": { "$value": "#ebe7de" },
-          "border": { "$value": "#e1dcd1" },
-          "borderStrong": { "$value": "#c3bcad" },
-          "focus": { "$value": "#a87900" }
+          "page": {
+            "$value": "#f4f1ea"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#18211c"
+          },
+          "mutedInk": {
+            "$value": "#59625c"
+          },
+          "accent": {
+            "$value": "#2a7a4e"
+          },
+          "accentDark": {
+            "$value": "#1d5c39"
+          },
+          "soft": {
+            "$value": "#e2ece3"
+          },
+          "mist": {
+            "$value": "#ebe7de"
+          },
+          "border": {
+            "$value": "#e1dcd1"
+          },
+          "borderStrong": {
+            "$value": "#c3bcad"
+          },
+          "focus": {
+            "$value": "#a87900"
+          }
         },
         "dark": {
-          "page": { "$value": "#0e1210" },
-          "surface": { "$value": "#161b18" },
-          "ink": { "$value": "#ecefea" },
-          "mutedInk": { "$value": "#a0aaa3" },
-          "accent": { "$value": "#5cc68a" },
-          "accentDark": { "$value": "#49ae76" },
-          "soft": { "$value": "#1b2720" },
-          "mist": { "$value": "#131815" },
-          "border": { "$value": "#252d28" },
-          "borderStrong": { "$value": "#3a453e" },
-          "focus": { "$value": "#f5c451" }
+          "page": {
+            "$value": "#0e1210"
+          },
+          "surface": {
+            "$value": "#161b18"
+          },
+          "ink": {
+            "$value": "#ecefea"
+          },
+          "mutedInk": {
+            "$value": "#a0aaa3"
+          },
+          "accent": {
+            "$value": "#5cc68a"
+          },
+          "accentDark": {
+            "$value": "#49ae76"
+          },
+          "soft": {
+            "$value": "#1b2720"
+          },
+          "mist": {
+            "$value": "#131815"
+          },
+          "border": {
+            "$value": "#252d28"
+          },
+          "borderStrong": {
+            "$value": "#3a453e"
+          },
+          "focus": {
+            "$value": "#f5c451"
+          }
         }
       },
       "oceano": {
         "label": "Oceano",
         "description": "Blu e aria fresca",
         "light": {
-          "page": { "$value": "#f5fafc" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#19313e" },
-          "mutedInk": { "$value": "#536b78" },
-          "accent": { "$value": "#276285" },
-          "accentDark": { "$value": "#1e4c69" },
-          "soft": { "$value": "#e1eef4" },
-          "mist": { "$value": "#eff5f8" },
-          "border": { "$value": "#c7dce6" },
-          "borderStrong": { "$value": "#8eafc0" },
-          "focus": { "$value": "#875400" }
+          "page": {
+            "$value": "#f5fafc"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#19313e"
+          },
+          "mutedInk": {
+            "$value": "#536b78"
+          },
+          "accent": {
+            "$value": "#276285"
+          },
+          "accentDark": {
+            "$value": "#1e4c69"
+          },
+          "soft": {
+            "$value": "#e1eef4"
+          },
+          "mist": {
+            "$value": "#eff5f8"
+          },
+          "border": {
+            "$value": "#c7dce6"
+          },
+          "borderStrong": {
+            "$value": "#8eafc0"
+          },
+          "focus": {
+            "$value": "#875400"
+          }
         },
         "dark": {
-          "page": { "$value": "#10191e" },
-          "surface": { "$value": "#172229" },
-          "ink": { "$value": "#e8f0f3" },
-          "mutedInk": { "$value": "#a3b7c0" },
-          "accent": { "$value": "#62b5d8" },
-          "accentDark": { "$value": "#4b9fbe" },
-          "soft": { "$value": "#1b2c35" },
-          "mist": { "$value": "#19262d" },
-          "border": { "$value": "#30434d" },
-          "borderStrong": { "$value": "#496574" },
-          "focus": { "$value": "#f1c25b" }
+          "page": {
+            "$value": "#10191e"
+          },
+          "surface": {
+            "$value": "#172229"
+          },
+          "ink": {
+            "$value": "#e8f0f3"
+          },
+          "mutedInk": {
+            "$value": "#a3b7c0"
+          },
+          "accent": {
+            "$value": "#62b5d8"
+          },
+          "accentDark": {
+            "$value": "#4b9fbe"
+          },
+          "soft": {
+            "$value": "#1b2c35"
+          },
+          "mist": {
+            "$value": "#19262d"
+          },
+          "border": {
+            "$value": "#30434d"
+          },
+          "borderStrong": {
+            "$value": "#496574"
+          },
+          "focus": {
+            "$value": "#f1c25b"
+          }
         }
       },
       "lavanda": {
         "label": "Lavanda",
         "description": "Viola e quiete",
         "light": {
-          "page": { "$value": "#faf8fc" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#30253d" },
-          "mutedInk": { "$value": "#685d74" },
-          "accent": { "$value": "#7151a1" },
-          "accentDark": { "$value": "#55347f" },
-          "soft": { "$value": "#ede5f5" },
-          "mist": { "$value": "#f5f0f8" },
-          "border": { "$value": "#d8cce5" },
-          "borderStrong": { "$value": "#ab97bd" },
-          "focus": { "$value": "#815400" }
+          "page": {
+            "$value": "#faf8fc"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#30253d"
+          },
+          "mutedInk": {
+            "$value": "#685d74"
+          },
+          "accent": {
+            "$value": "#7151a1"
+          },
+          "accentDark": {
+            "$value": "#55347f"
+          },
+          "soft": {
+            "$value": "#ede5f5"
+          },
+          "mist": {
+            "$value": "#f5f0f8"
+          },
+          "border": {
+            "$value": "#d8cce5"
+          },
+          "borderStrong": {
+            "$value": "#ab97bd"
+          },
+          "focus": {
+            "$value": "#815400"
+          }
         },
         "dark": {
-          "page": { "$value": "#19151e" },
-          "surface": { "$value": "#221d29" },
-          "ink": { "$value": "#f0ebf5" },
-          "mutedInk": { "$value": "#b5a9c0" },
-          "accent": { "$value": "#b49ae0" },
-          "accentDark": { "$value": "#9877cd" },
-          "soft": { "$value": "#2c2437" },
-          "mist": { "$value": "#241f2a" },
-          "border": { "$value": "#41364e" },
-          "borderStrong": { "$value": "#635371" },
-          "focus": { "$value": "#f4c15c" }
+          "page": {
+            "$value": "#19151e"
+          },
+          "surface": {
+            "$value": "#221d29"
+          },
+          "ink": {
+            "$value": "#f0ebf5"
+          },
+          "mutedInk": {
+            "$value": "#b5a9c0"
+          },
+          "accent": {
+            "$value": "#b49ae0"
+          },
+          "accentDark": {
+            "$value": "#9877cd"
+          },
+          "soft": {
+            "$value": "#2c2437"
+          },
+          "mist": {
+            "$value": "#241f2a"
+          },
+          "border": {
+            "$value": "#41364e"
+          },
+          "borderStrong": {
+            "$value": "#635371"
+          },
+          "focus": {
+            "$value": "#f4c15c"
+          }
         }
       },
       "pesca": {
         "label": "Pesca",
         "description": "Corallo e calore",
         "light": {
-          "page": { "$value": "#fcf8f5" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#3b2a27" },
-          "mutedInk": { "$value": "#735e58" },
-          "accent": { "$value": "#aa4f3b" },
-          "accentDark": { "$value": "#833a2a" },
-          "soft": { "$value": "#f7e5df" },
-          "mist": { "$value": "#f8f1ed" },
-          "border": { "$value": "#e6cdc4" },
-          "borderStrong": { "$value": "#bd978a" },
-          "focus": { "$value": "#754500" }
+          "page": {
+            "$value": "#fcf8f5"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#3b2a27"
+          },
+          "mutedInk": {
+            "$value": "#735e58"
+          },
+          "accent": {
+            "$value": "#aa4f3b"
+          },
+          "accentDark": {
+            "$value": "#833a2a"
+          },
+          "soft": {
+            "$value": "#f7e5df"
+          },
+          "mist": {
+            "$value": "#f8f1ed"
+          },
+          "border": {
+            "$value": "#e6cdc4"
+          },
+          "borderStrong": {
+            "$value": "#bd978a"
+          },
+          "focus": {
+            "$value": "#754500"
+          }
         },
         "dark": {
-          "page": { "$value": "#1e1513" },
-          "surface": { "$value": "#291d1a" },
-          "ink": { "$value": "#f5ece9" },
-          "mutedInk": { "$value": "#c0aaa3" },
-          "accent": { "$value": "#f18b74" },
-          "accentDark": { "$value": "#d66c53" },
-          "soft": { "$value": "#38231f" },
-          "mist": { "$value": "#2b201d" },
-          "border": { "$value": "#4b332d" },
-          "borderStrong": { "$value": "#755148" },
-          "focus": { "$value": "#f2c45b" }
+          "page": {
+            "$value": "#1e1513"
+          },
+          "surface": {
+            "$value": "#291d1a"
+          },
+          "ink": {
+            "$value": "#f5ece9"
+          },
+          "mutedInk": {
+            "$value": "#c0aaa3"
+          },
+          "accent": {
+            "$value": "#f18b74"
+          },
+          "accentDark": {
+            "$value": "#d66c53"
+          },
+          "soft": {
+            "$value": "#38231f"
+          },
+          "mist": {
+            "$value": "#2b201d"
+          },
+          "border": {
+            "$value": "#4b332d"
+          },
+          "borderStrong": {
+            "$value": "#755148"
+          },
+          "focus": {
+            "$value": "#f2c45b"
+          }
         }
       },
       "terracotta": {
         "label": "Terracotta",
         "description": "Terra e spezie",
         "light": {
-          "page": { "$value": "#fbf7f3" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#382b25" },
-          "mutedInk": { "$value": "#6f5c50" },
-          "accent": { "$value": "#9c5136" },
-          "accentDark": { "$value": "#763c29" },
-          "soft": { "$value": "#f3e3d9" },
-          "mist": { "$value": "#f5eee7" },
-          "border": { "$value": "#dfcbbd" },
-          "borderStrong": { "$value": "#b89a84" },
-          "focus": { "$value": "#6e4800" }
+          "page": {
+            "$value": "#fbf7f3"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#382b25"
+          },
+          "mutedInk": {
+            "$value": "#6f5c50"
+          },
+          "accent": {
+            "$value": "#9c5136"
+          },
+          "accentDark": {
+            "$value": "#763c29"
+          },
+          "soft": {
+            "$value": "#f3e3d9"
+          },
+          "mist": {
+            "$value": "#f5eee7"
+          },
+          "border": {
+            "$value": "#dfcbbd"
+          },
+          "borderStrong": {
+            "$value": "#b89a84"
+          },
+          "focus": {
+            "$value": "#6e4800"
+          }
         },
         "dark": {
-          "page": { "$value": "#1d1713" },
-          "surface": { "$value": "#282019" },
-          "ink": { "$value": "#f4eee9" },
-          "mutedInk": { "$value": "#bcaea2" },
-          "accent": { "$value": "#e69a74" },
-          "accentDark": { "$value": "#cc7953" },
-          "soft": { "$value": "#36271f" },
-          "mist": { "$value": "#2a221c" },
-          "border": { "$value": "#48392e" },
-          "borderStrong": { "$value": "#715643" },
-          "focus": { "$value": "#f1c35b" }
+          "page": {
+            "$value": "#1d1713"
+          },
+          "surface": {
+            "$value": "#282019"
+          },
+          "ink": {
+            "$value": "#f4eee9"
+          },
+          "mutedInk": {
+            "$value": "#bcaea2"
+          },
+          "accent": {
+            "$value": "#e69a74"
+          },
+          "accentDark": {
+            "$value": "#cc7953"
+          },
+          "soft": {
+            "$value": "#36271f"
+          },
+          "mist": {
+            "$value": "#2a221c"
+          },
+          "border": {
+            "$value": "#48392e"
+          },
+          "borderStrong": {
+            "$value": "#715643"
+          },
+          "focus": {
+            "$value": "#f1c35b"
+          }
         }
       },
       "limone": {
         "label": "Limone",
         "description": "Oliva e luce",
         "light": {
-          "page": { "$value": "#fafaf2" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#30321f" },
-          "mutedInk": { "$value": "#65664f" },
-          "accent": { "$value": "#657313" },
-          "accentDark": { "$value": "#4c570d" },
-          "soft": { "$value": "#edf0d6" },
-          "mist": { "$value": "#f3f4e9" },
-          "border": { "$value": "#d9ddbd" },
-          "borderStrong": { "$value": "#a9b17e" },
-          "focus": { "$value": "#754b00" }
+          "page": {
+            "$value": "#fafaf2"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#30321f"
+          },
+          "mutedInk": {
+            "$value": "#65664f"
+          },
+          "accent": {
+            "$value": "#657313"
+          },
+          "accentDark": {
+            "$value": "#4c570d"
+          },
+          "soft": {
+            "$value": "#edf0d6"
+          },
+          "mist": {
+            "$value": "#f3f4e9"
+          },
+          "border": {
+            "$value": "#d9ddbd"
+          },
+          "borderStrong": {
+            "$value": "#a9b17e"
+          },
+          "focus": {
+            "$value": "#754b00"
+          }
         },
         "dark": {
-          "page": { "$value": "#191a12" },
-          "surface": { "$value": "#23251a" },
-          "ink": { "$value": "#f0f1e6" },
-          "mutedInk": { "$value": "#b1b49a" },
-          "accent": { "$value": "#c5d66d" },
-          "accentDark": { "$value": "#a9bf48" },
-          "soft": { "$value": "#2b2e1b" },
-          "mist": { "$value": "#222418" },
-          "border": { "$value": "#41452b" },
-          "borderStrong": { "$value": "#626a3e" },
-          "focus": { "$value": "#f3c257" }
+          "page": {
+            "$value": "#191a12"
+          },
+          "surface": {
+            "$value": "#23251a"
+          },
+          "ink": {
+            "$value": "#f0f1e6"
+          },
+          "mutedInk": {
+            "$value": "#b1b49a"
+          },
+          "accent": {
+            "$value": "#c5d66d"
+          },
+          "accentDark": {
+            "$value": "#a9bf48"
+          },
+          "soft": {
+            "$value": "#2b2e1b"
+          },
+          "mist": {
+            "$value": "#222418"
+          },
+          "border": {
+            "$value": "#41452b"
+          },
+          "borderStrong": {
+            "$value": "#626a3e"
+          },
+          "focus": {
+            "$value": "#f3c257"
+          }
         }
       },
       "salvia": {
         "label": "Salvia",
         "description": "Verde eucalipto",
         "light": {
-          "page": { "$value": "#f6faf7" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#24372e" },
-          "mutedInk": { "$value": "#576e61" },
-          "accent": { "$value": "#47715f" },
-          "accentDark": { "$value": "#315443" },
-          "soft": { "$value": "#e4eee8" },
-          "mist": { "$value": "#eef4f0" },
-          "border": { "$value": "#cbdcd1" },
-          "borderStrong": { "$value": "#95b09e" },
-          "focus": { "$value": "#845000" }
+          "page": {
+            "$value": "#f6faf7"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#24372e"
+          },
+          "mutedInk": {
+            "$value": "#576e61"
+          },
+          "accent": {
+            "$value": "#47715f"
+          },
+          "accentDark": {
+            "$value": "#315443"
+          },
+          "soft": {
+            "$value": "#e4eee8"
+          },
+          "mist": {
+            "$value": "#eef4f0"
+          },
+          "border": {
+            "$value": "#cbdcd1"
+          },
+          "borderStrong": {
+            "$value": "#95b09e"
+          },
+          "focus": {
+            "$value": "#845000"
+          }
         },
         "dark": {
-          "page": { "$value": "#121a16" },
-          "surface": { "$value": "#1a241e" },
-          "ink": { "$value": "#eaf2ed" },
-          "mutedInk": { "$value": "#a5b8ac" },
-          "accent": { "$value": "#83c7a3" },
-          "accentDark": { "$value": "#64a981" },
-          "soft": { "$value": "#203128" },
-          "mist": { "$value": "#1c2821" },
-          "border": { "$value": "#304238" },
-          "borderStrong": { "$value": "#4c6656" },
-          "focus": { "$value": "#f2c15a" }
+          "page": {
+            "$value": "#121a16"
+          },
+          "surface": {
+            "$value": "#1a241e"
+          },
+          "ink": {
+            "$value": "#eaf2ed"
+          },
+          "mutedInk": {
+            "$value": "#a5b8ac"
+          },
+          "accent": {
+            "$value": "#83c7a3"
+          },
+          "accentDark": {
+            "$value": "#64a981"
+          },
+          "soft": {
+            "$value": "#203128"
+          },
+          "mist": {
+            "$value": "#1c2821"
+          },
+          "border": {
+            "$value": "#304238"
+          },
+          "borderStrong": {
+            "$value": "#4c6656"
+          },
+          "focus": {
+            "$value": "#f2c15a"
+          }
         }
       },
       "rosa": {
         "label": "Rosa",
         "description": "Rosa e prugna",
         "light": {
-          "page": { "$value": "#fcf7fa" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#392632" },
-          "mutedInk": { "$value": "#705c6c" },
-          "accent": { "$value": "#a44472" },
-          "accentDark": { "$value": "#7d3157" },
-          "soft": { "$value": "#f5e3ed" },
-          "mist": { "$value": "#f8f0f5" },
-          "border": { "$value": "#e4cad8" },
-          "borderStrong": { "$value": "#bb91a8" },
-          "focus": { "$value": "#815000" }
+          "page": {
+            "$value": "#fcf7fa"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#392632"
+          },
+          "mutedInk": {
+            "$value": "#705c6c"
+          },
+          "accent": {
+            "$value": "#a44472"
+          },
+          "accentDark": {
+            "$value": "#7d3157"
+          },
+          "soft": {
+            "$value": "#f5e3ed"
+          },
+          "mist": {
+            "$value": "#f8f0f5"
+          },
+          "border": {
+            "$value": "#e4cad8"
+          },
+          "borderStrong": {
+            "$value": "#bb91a8"
+          },
+          "focus": {
+            "$value": "#815000"
+          }
         },
         "dark": {
-          "page": { "$value": "#1d141a" },
-          "surface": { "$value": "#281c23" },
-          "ink": { "$value": "#f4eaf0" },
-          "mutedInk": { "$value": "#c0a7b6" },
-          "accent": { "$value": "#e391bb" },
-          "accentDark": { "$value": "#cf6d9d" },
-          "soft": { "$value": "#36212e" },
-          "mist": { "$value": "#2a1d25" },
-          "border": { "$value": "#49313f" },
-          "borderStrong": { "$value": "#704c60" },
-          "focus": { "$value": "#f1c15a" }
+          "page": {
+            "$value": "#1d141a"
+          },
+          "surface": {
+            "$value": "#281c23"
+          },
+          "ink": {
+            "$value": "#f4eaf0"
+          },
+          "mutedInk": {
+            "$value": "#c0a7b6"
+          },
+          "accent": {
+            "$value": "#e391bb"
+          },
+          "accentDark": {
+            "$value": "#cf6d9d"
+          },
+          "soft": {
+            "$value": "#36212e"
+          },
+          "mist": {
+            "$value": "#2a1d25"
+          },
+          "border": {
+            "$value": "#49313f"
+          },
+          "borderStrong": {
+            "$value": "#704c60"
+          },
+          "focus": {
+            "$value": "#f1c15a"
+          }
         }
       },
       "caffe": {
-        "label": "Caffè",
+        "label": "Caff\u00e8",
         "description": "Cacao e crema",
         "light": {
-          "page": { "$value": "#faf8f5" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#342a22" },
-          "mutedInk": { "$value": "#6c5f53" },
-          "accent": { "$value": "#6d4a31" },
-          "accentDark": { "$value": "#523822" },
-          "soft": { "$value": "#eee5dc" },
-          "mist": { "$value": "#f4f0eb" },
-          "border": { "$value": "#dbd0c4" },
-          "borderStrong": { "$value": "#aa9785" },
-          "focus": { "$value": "#765000" }
+          "page": {
+            "$value": "#faf8f5"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#342a22"
+          },
+          "mutedInk": {
+            "$value": "#6c5f53"
+          },
+          "accent": {
+            "$value": "#6d4a31"
+          },
+          "accentDark": {
+            "$value": "#523822"
+          },
+          "soft": {
+            "$value": "#eee5dc"
+          },
+          "mist": {
+            "$value": "#f4f0eb"
+          },
+          "border": {
+            "$value": "#dbd0c4"
+          },
+          "borderStrong": {
+            "$value": "#aa9785"
+          },
+          "focus": {
+            "$value": "#765000"
+          }
         },
         "dark": {
-          "page": { "$value": "#1b1713" },
-          "surface": { "$value": "#262019" },
-          "ink": { "$value": "#f2ede7" },
-          "mutedInk": { "$value": "#b9ada0" },
-          "accent": { "$value": "#d7b08c" },
-          "accentDark": { "$value": "#bd936b" },
-          "soft": { "$value": "#32271f" },
-          "mist": { "$value": "#25201a" },
-          "border": { "$value": "#44382c" },
-          "borderStrong": { "$value": "#695642" },
-          "focus": { "$value": "#f0c15a" }
+          "page": {
+            "$value": "#1b1713"
+          },
+          "surface": {
+            "$value": "#262019"
+          },
+          "ink": {
+            "$value": "#f2ede7"
+          },
+          "mutedInk": {
+            "$value": "#b9ada0"
+          },
+          "accent": {
+            "$value": "#d7b08c"
+          },
+          "accentDark": {
+            "$value": "#bd936b"
+          },
+          "soft": {
+            "$value": "#32271f"
+          },
+          "mist": {
+            "$value": "#25201a"
+          },
+          "border": {
+            "$value": "#44382c"
+          },
+          "borderStrong": {
+            "$value": "#695642"
+          },
+          "focus": {
+            "$value": "#f0c15a"
+          }
         }
       },
       "laguna": {
         "label": "Laguna",
         "description": "Turchese e acqua",
         "light": {
-          "page": { "$value": "#f3faf8" },
-          "surface": { "$value": "#ffffff" },
-          "ink": { "$value": "#1c3432" },
-          "mutedInk": { "$value": "#526d69" },
-          "accent": { "$value": "#18756e" },
-          "accentDark": { "$value": "#115952" },
-          "soft": { "$value": "#dbefeb" },
-          "mist": { "$value": "#edf6f3" },
-          "border": { "$value": "#c2ded8" },
-          "borderStrong": { "$value": "#89b5ab" },
-          "focus": { "$value": "#795000" }
+          "page": {
+            "$value": "#f3faf8"
+          },
+          "surface": {
+            "$value": "#ffffff"
+          },
+          "ink": {
+            "$value": "#1c3432"
+          },
+          "mutedInk": {
+            "$value": "#526d69"
+          },
+          "accent": {
+            "$value": "#18756e"
+          },
+          "accentDark": {
+            "$value": "#115952"
+          },
+          "soft": {
+            "$value": "#dbefeb"
+          },
+          "mist": {
+            "$value": "#edf6f3"
+          },
+          "border": {
+            "$value": "#c2ded8"
+          },
+          "borderStrong": {
+            "$value": "#89b5ab"
+          },
+          "focus": {
+            "$value": "#795000"
+          }
         },
         "dark": {
-          "page": { "$value": "#101a19" },
-          "surface": { "$value": "#172422" },
-          "ink": { "$value": "#e8f2f0" },
-          "mutedInk": { "$value": "#a0bab5" },
-          "accent": { "$value": "#69c5b9" },
-          "accentDark": { "$value": "#4ba69a" },
-          "soft": { "$value": "#1c302d" },
-          "mist": { "$value": "#192724" },
-          "border": { "$value": "#2f4541" },
-          "borderStrong": { "$value": "#496a64" },
-          "focus": { "$value": "#f1c15a" }
+          "page": {
+            "$value": "#101a19"
+          },
+          "surface": {
+            "$value": "#172422"
+          },
+          "ink": {
+            "$value": "#e8f2f0"
+          },
+          "mutedInk": {
+            "$value": "#a0bab5"
+          },
+          "accent": {
+            "$value": "#69c5b9"
+          },
+          "accentDark": {
+            "$value": "#4ba69a"
+          },
+          "soft": {
+            "$value": "#1c302d"
+          },
+          "mist": {
+            "$value": "#192724"
+          },
+          "border": {
+            "$value": "#2f4541"
+          },
+          "borderStrong": {
+            "$value": "#496a64"
+          },
+          "focus": {
+            "$value": "#f1c15a"
+          }
         }
       }
     }
