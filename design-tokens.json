@@ -108,7 +108,7 @@
         "appColumn": { "$value": "48rem" },
         "fontSans": { "$value": "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif" },
         "fontDisplay": { "$value": "'Instrument Serif', 'Iowan Old Style', Georgia, serif" },
-        "recipeCategory": { "$value": "#fcd34d" }
+        "recipeCategory": { "$value": "#8a5700" }
       },
       "ikDark": {
         "porcelain": { "$value": "#0e1210" },
@@ -138,10 +138,10 @@
       },
       "tk": {
         "white": { "$value": "255 255 255" },
-        "gray50": { "$value": "226 236 227" },
+        "gray50": { "$value": "235 231 222" },
         "gray100": { "$value": "226 236 227" },
-        "gray200": { "$value": "235 231 222" },
-        "gray300": { "$value": "89 98 92" },
+        "gray200": { "$value": "225 220 209" },
+        "gray300": { "$value": "195 188 173" },
         "gray400": { "$value": "89 98 92" },
         "gray500": { "$value": "89 98 92" },
         "gray600": { "$value": "89 98 92" },
@@ -195,10 +195,10 @@
       },
       "tkDark": {
         "white": { "$value": "22 27 24" },
-        "gray50": { "$value": "27 39 32" },
-        "gray100": { "$value": "19 24 21" },
-        "gray200": { "$value": "19 24 21" },
-        "gray300": { "$value": "160 170 163" },
+        "gray50": { "$value": "19 24 21" },
+        "gray100": { "$value": "27 39 32" },
+        "gray200": { "$value": "37 45 40" },
+        "gray300": { "$value": "58 69 62" },
         "gray400": { "$value": "160 170 163" },
         "gray500": { "$value": "160 170 163" },
         "gray600": { "$value": "160 170 163" },

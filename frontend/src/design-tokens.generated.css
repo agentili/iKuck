@@ -6,10 +6,10 @@
 :root {
   /* Tailwind compatibility names resolve only to the semantic palette. */
   --tk-white: 255 255 255;
-  --tk-gray-50: 226 236 227;
+  --tk-gray-50: 235 231 222;
   --tk-gray-100: 226 236 227;
-  --tk-gray-200: 235 231 222;
-  --tk-gray-300: 89 98 92;
+  --tk-gray-200: 225 220 209;
+  --tk-gray-300: 195 188 173;
   --tk-gray-400: 89 98 92;
   --tk-gray-500: 89 98 92;
   --tk-gray-600: 89 98 92;
@@ -105,17 +105,17 @@
   --ik-app-column: 48rem;
   --ik-font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
   --ik-font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-  --ik-recipe-category: #fcd34d;
+  --ik-recipe-category: #8a5700;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
   --tk-white: 22 27 24;
-  --tk-gray-50: 27 39 32;
-  --tk-gray-100: 19 24 21;
-  --tk-gray-200: 19 24 21;
-  --tk-gray-300: 160 170 163;
+  --tk-gray-50: 19 24 21;
+  --tk-gray-100: 27 39 32;
+  --tk-gray-200: 37 45 40;
+  --tk-gray-300: 58 69 62;
   --tk-gray-400: 160 170 163;
   --tk-gray-500: 160 170 163;
   --tk-gray-600: 160 170 163;

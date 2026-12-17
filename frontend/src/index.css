@@ -2,11 +2,11 @@
 @import '@fontsource/instrument-serif/400.css';
 @import '@fontsource/instrument-serif/400-italic.css';
 
+@import './design-tokens.generated.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import './design-tokens.generated.css';
 
 /* ---------------------------------------------------------------------------
    iKuck 2 — "Cucina editoriale".
