@@ -32,9 +32,9 @@ jobs:
       - name: Verify design tokens drift
         run: |
           npm run tokens:generate
-          if ! git diff --quiet frontend/src/design-tokens.generated.css; then
+          if ! git -C .. diff --quiet frontend/src/design-tokens.generated.css; then
             echo "::error::design-tokens.generated.css is out of sync with design-tokens.json"
-            git diff frontend/src/design-tokens.generated.css
+            git -C .. diff frontend/src/design-tokens.generated.css
             exit 1
           fi
       - name: Install Chromium
