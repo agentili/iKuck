@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import css from '../index.css?raw';
+import generatedCss from '../design-tokens.generated.css?raw';
 import tailwindConfig from '../../tailwind.config.js?raw';
 import { COLOR_PALETTES } from './colorPalette';
 
@@ -7,34 +8,34 @@ const sources = import.meta.glob('../**/*.{css,ts,tsx}', { eager: true, query: '
 
 describe('semantic UI tokens', () => {
   it('defines every custom ik token used in UI sources', () => {
-    const definitions = new Set([...css.matchAll(/(--ik-[\w-]+)\s*:/g)].map((match) => match[1]));
+    const definitions = new Set([...generatedCss.matchAll(/(--ik-[\w-]+)\s*:/g)].map((match) => match[1]));
     const used = new Set(Object.values(sources).flatMap((source) => [...source.matchAll(/var\((--ik-[\w-]+)/g)].map((match) => match[1])));
     expect([...used].filter((name) => !definitions.has(name))).toEqual([]);
   });
 
   it('maps Tailwind compatibility colors to the semantic palette in both themes', () => {
-    const semanticColors = new Set([...css.matchAll(/--ik-[\w-]+\s*:\s*(#[0-9a-f]{6})/gi)].map((match) => {
+    const semanticColors = new Set([...generatedCss.matchAll(/--ik-[\w-]+\s*:\s*(#[0-9a-f]{6})/gi)].map((match) => {
       const hex = match[1].slice(1);
       return `${Number.parseInt(hex.slice(0, 2), 16)} ${Number.parseInt(hex.slice(2, 4), 16)} ${Number.parseInt(hex.slice(4, 6), 16)}`;
     }));
-    const compatibilityColors = [...css.matchAll(/(--tk-[\w-]+)\s*:\s*([0-9]+\s+[0-9]+\s+[0-9]+)/g)];
+    const compatibilityColors = [...generatedCss.matchAll(/(--tk-[\w-]+)\s*:\s*([0-9]+\s+[0-9]+\s+[0-9]+)/g)];
     expect(compatibilityColors).not.toHaveLength(0);
     expect(compatibilityColors.filter(([, , value]) => !semanticColors.has(value)).map(([, name]) => name)).toEqual([]);
   });
 
   it('maps the Tailwind primary compatibility color to the documented ink role', () => {
-    expect(tailwindConfig).toContain(['DEFAULT: \'r', 'gb(var(--tk-ink) / <alpha-value>)\''].join(''));
+    expect(tailwindConfig).toContain(["DEFAULT: 'r", 'gb(var(--tk-ink) / <alpha-value>)'].join(''));
   });
 
   it('defines every selectable palette and routes shared semantic colors through it', () => {
     for (const palette of COLOR_PALETTES) {
-      expect(css).toContain(`:root[data-palette='${palette.value}']`);
-      expect(css).toContain(`html[data-theme='dark'][data-palette='${palette.value}']`);
+      expect(generatedCss).toContain(`:root[data-palette='${palette.value}']`);
+      expect(generatedCss).toContain(`html[data-theme='dark'][data-palette='${palette.value}']`);
     }
-    expect(css).toContain('html[data-palette][data-theme]');
-    expect(css).toContain('--ik-basil: var(--ik-palette-accent);');
-    expect(css).toContain('--ik-porcelain: var(--ik-palette-page);');
-    expect(css).toContain('--tk-emerald-700: var(--ik-palette-accent-dark-rgb);');
+    expect(generatedCss).toContain('html[data-palette][data-theme]');
+    expect(generatedCss).toContain('--ik-basil: var(--ik-palette-accent);');
+    expect(generatedCss).toContain('--ik-porcelain: var(--ik-palette-page);');
+    expect(generatedCss).toContain('--tk-emerald-700: var(--ik-palette-accent-dark-rgb);');
   });
 
   it('shares semantic overlay and surface primitives across modal variants', () => {
@@ -85,8 +86,8 @@ describe('semantic UI tokens', () => {
   });
 
   it('keeps the keyboard focus indicator at least 3:1 against the page in both themes', () => {
-    const lightRoot = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
-    const darkTheme = css.match(/html\[data-theme=['"]dark['"]\]\s*\{([^}]*)\}/)?.[1] ?? '';
+    const lightRoot = generatedCss.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
+    const darkTheme = generatedCss.match(/html\[data-theme=['"]dark['"]\]\s*\{([^}]*)\}/)?.[1] ?? '';
     const token = (declarations: string, name: string) => declarations.split(`${name}:`)[1]?.match(/#[\da-f]{6}/i)?.[0];
     const luminance = (hex: string) => {
       const channels = [1, 3, 5].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255);

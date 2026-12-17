@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import css from '../index.css?raw';
+import generatedCss from '../design-tokens.generated.css?raw';
 import * as colorPalette from './colorPalette';
 
 const white = String.fromCharCode(35, 102, 102, 102, 102, 102);
@@ -19,6 +19,20 @@ const contrast = (first: string, second: string): number => {
 const paletteTokens = (rule: string | undefined): Record<string, string> => Object.fromEntries(
   [...(rule ?? '').matchAll(/--ik-palette-([\w-]+):\s*(#[\da-f]{6})/gi)].map(([, name, value]) => [name, value]),
 );
+
+function makeLightRule(palette: string): RegExp {
+  const escaped = palette.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Pattern: :root[data-palette='palette'], .ik-palette-option[data-palette='palette'] { ... }
+  const pattern = `:root\\[data-palette='${escaped}'\\](?:[^{])*\\{([^}]*)\\}`;
+  return new RegExp(pattern);
+}
+
+function makeDarkRule(palette: string): RegExp {
+  const escaped = palette.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Pattern: html[data-theme='dark'][data-palette='palette'] { ... }
+  const pattern = `html\\[data-theme='dark'\\]\\[data-palette='${escaped}'\\]\\s*\\{([^}]*)\\}`;
+  return new RegExp(pattern);
+}
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -49,8 +63,8 @@ describe('device-only color palette preference', () => {
 
   it('keeps palette text, actions, and focus colors readable in both themes', () => {
     for (const palette of colorPalette.COLOR_PALETTES) {
-      const lightRule = css.match(new RegExp(`:root\\[data-palette='${palette.value}'\\][^{]*\\{([^}]*)\\}`))?.[1];
-      const darkRule = css.match(new RegExp(`html\\[data-theme='dark'\\]\\[data-palette='${palette.value}'\\]\\s*\\{([^}]*)\\}`))?.[1];
+      const lightRule = generatedCss.match(makeLightRule(palette.value))?.[1];
+      const darkRule = generatedCss.match(makeDarkRule(palette.value))?.[1];
       const light = paletteTokens(lightRule);
       const dark = paletteTokens(darkRule);
 
