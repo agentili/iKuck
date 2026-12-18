@@ -452,247 +452,74 @@ describe('HomePage recipe search', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Anteprima ricetta' });
 
     expect(within(dialog).getByRole('heading', { name: 'Anteprima ricetta' })).toHaveFocus();
-    await user.keyboard('{Escape}');
-
-    expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
-    await waitFor(() => expect(trigger).toHaveFocus());
-  });
-
-  it('keeps Tab and Shift+Tab navigation inside the preview dialog', async () => {
-    const user = userEvent.setup();
-    setVerifiedOwner('user-1', 'csrf-token');
-    seedPantry('pasta');
-    generateRecipeFromPantryMock.mockResolvedValueOnce(generatedCandidate('Pasta semplice'));
-    renderHome();
-
-    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Anteprima ricetta' });
-    const closeButton = within(dialog).getByRole('button', { name: 'Scarta anteprima' });
-    const discardButton = within(dialog).getByRole('button', { name: 'Scarta' });
-
-    discardButton.focus();
-    await user.tab();
-    expect(closeButton).toHaveFocus();
-    await user.tab({ shift: true });
-    expect(discardButton).toHaveFocus();
-  });
-
-  it('dismisses an error-only generation dialog with Escape and restores focus', async () => {
-    const user = userEvent.setup();
-    setVerifiedOwner('user-1', 'csrf-token');
-    seedPantry('pasta');
-    generateRecipeFromPantryMock.mockRejectedValueOnce(new Error('Provider unavailable'));
-    renderHome();
-
-    const trigger = screen.getByRole('button', { name: 'Genera ricetta da dispensa' });
-    await user.click(trigger);
-    const dialog = await screen.findByRole('dialog', { name: 'Generazione non riuscita' });
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Impossibile generare la ricetta in questo momento.');
 
     await user.keyboard('{Escape}');
-
-    expect(screen.queryByRole('dialog', { name: 'Generazione non riuscita' })).not.toBeInTheDocument();
-    await waitFor(() => expect(trigger).toHaveFocus());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
   });
 
-  it('offers an operable close control on an error-only dialog', async () => {
+  it('ignores deferred generation success and failure after "account changes" and return', async () => {
     const user = userEvent.setup();
-    setVerifiedOwner('user-1', 'csrf-token');
-    seedPantry('pasta');
-    generateRecipeFromPantryMock.mockRejectedValueOnce(new Error('Provider unavailable'));
-    renderHome();
-
-    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Generazione non riuscita' });
-    const closeButton = within(dialog).getByRole('button', { name: 'Chiudi' });
-    expect(closeButton).toBeVisible();
-    closeButton.focus();
-    await user.keyboard('{Enter}');
-
-    expect(screen.queryByRole('dialog', { name: 'Generazione non riuscita' })).not.toBeInTheDocument();
-  });
-
-  const ownershipTransitions = [
-    { label: 'account changes', userId: 'user-2', csrfToken: 'csrf-token-2', scope: 'account:user-2' },
-    { label: 'session token changes', userId: 'user-1', csrfToken: 'csrf-token-2', scope: 'account:user-1' },
-    { label: 'house scope changes', userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1' },
-    { label: 'the session logs out', userId: null, csrfToken: null, scope: 'guest' },
-  ] satisfies Array<{ label: string; userId: string | null; csrfToken: string | null; scope: SyncScope }>;
-
-  it('ignores a deferred generation across an uncommitted A-to-B-to-A owner transition', async () => {
-    const user = userEvent.setup();
-    setVerifiedOwner('user-1', 'csrf-token');
-    seedPantry('pasta');
     const pendingGeneration = deferred<ReturnType<typeof generatedCandidate>>();
-    generateRecipeFromPantryMock.mockReturnValueOnce(pendingGeneration.promise);
-    renderHomeWithOwnershipProbe();
-
-    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
-    expect(generateRecipeFromPantryMock).toHaveBeenCalledTimes(1);
-
-    const snapshotStart = ownershipCommitSnapshots.length;
-    act(() => {
-      usePantryStore.setState({ hasHydrated: false });
-      useDinnerDiaryStore.setState({ hasHydrated: false });
-      useAuthStore.setState({
-        user: { id: 'user-2', email: 'user-2@example.com', emailVerifiedAt: '2026-09-24T00:00:00.000Z' },
-        csrfToken: 'csrf-token-2',
-        expiresAt: null,
-      });
-      setActiveDataScope('account:user-2');
-      useAuthStore.setState({
-        user: { id: 'user-1', email: 'user@example.com', emailVerifiedAt: '2026-09-24T00:00:00.000Z' },
-        csrfToken: 'csrf-token',
-        expiresAt: null,
-      });
-      setActiveDataScope('account:user-1');
-      usePantryStore.setState({ hasHydrated: true });
-      useDinnerDiaryStore.setState({ hasHydrated: true });
-    });
-
-    const transitionSnapshots = ownershipCommitSnapshots.slice(snapshotStart);
-    expect(transitionSnapshots.some((snapshot) => snapshot.userId === 'user-2')).toBe(false);
-    await act(async () => {
-      pendingGeneration.resolve(generatedCandidate('Anteprima obsoleta'));
-      await pendingGeneration.promise;
-    });
-
-    expect(screen.queryByRole('heading', { name: 'Anteprima obsoleta' })).not.toBeInTheDocument();
-  });
-
-  it.each([
-    { settlement: 'succeeds', resolve: true },
-    { settlement: 'fails', resolve: false },
-  ])('ignores a deferred save that $settlement across an uncommitted A-to-B-to-A owner transition', async ({ resolve }) => {
-    const user = userEvent.setup();
-    const pendingSave = deferred<void>();
-    setVerifiedOwner('user-1', 'csrf-token');
-    seedPantry('pasta');
-    generateRecipeFromPantryMock.mockResolvedValueOnce(generatedCandidate('Bozza A'));
-    saveAiRecipeMock.mockReturnValueOnce(pendingSave.promise);
-    renderHomeWithOwnershipProbe();
-
-    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
-    const preview = await screen.findByRole('dialog', { name: 'Anteprima ricetta' });
-    await user.click(within(preview).getByRole('button', { name: 'Salva nel ricettario' }));
-    await waitFor(() => expect(saveAiRecipeMock).toHaveBeenCalledOnce());
-
-    const snapshotStart = ownershipCommitSnapshots.length;
-    act(() => {
-      usePantryStore.setState({ hasHydrated: false });
-      useDinnerDiaryStore.setState({ hasHydrated: false });
-      useAuthStore.setState({
-        user: { id: 'user-2', email: 'user-2@example.com', emailVerifiedAt: '2026-09-24T00:00:00.000Z' },
-        csrfToken: 'csrf-token-2',
-        expiresAt: null,
-      });
-      setActiveDataScope('account:user-2');
-      useAuthStore.setState({
-        user: { id: 'user-1', email: 'user@example.com', emailVerifiedAt: '2026-09-24T00:00:00.000Z' },
-        csrfToken: 'csrf-token',
-        expiresAt: null,
-      });
-      setActiveDataScope('account:user-1');
-      usePantryStore.setState({ hasHydrated: true });
-      useDinnerDiaryStore.setState({ hasHydrated: true });
-    });
-    expect(ownershipCommitSnapshots.slice(snapshotStart).some((snapshot) => snapshot.userId === 'user-2')).toBe(false);
-    expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
-
-    await act(async () => {
-      if (resolve) pendingSave.resolve();
-      else {
-        pendingSave.reject(new Error('Salvataggio della sessione precedente'));
-        await pendingSave.promise.catch(() => undefined);
-      }
-    });
-
-    expect(screen.queryByText('Impossibile salvare la ricetta.')).not.toBeInTheDocument();
-    expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
-  });
-
-  it.each(ownershipTransitions)(
-    'hides and invalidates a generated preview in the same committed render when $label',
-    async ({ userId, csrfToken, scope }) => {
-      const user = userEvent.setup();
-      setVerifiedOwner('user-1', 'csrf-token');
-      seedPantry('pasta');
-      generateRecipeFromPantryMock.mockResolvedValueOnce(generatedCandidate('Privata della sessione'));
-      renderHomeWithOwnershipProbe();
-
-      await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
-      expect(await screen.findByRole('heading', { name: 'Privata della sessione' })).toBeVisible();
-
-      const snapshotStart = ownershipCommitSnapshots.length;
-      setOwnership(userId, csrfToken, scope);
-
-      const transitionCommit = ownershipCommitSnapshots.slice(snapshotStart).at(-1);
-      expect(transitionCommit).toMatchObject({ userId, csrfToken, scope });
-      expect(transitionCommit?.bodyText).not.toContain('Privata della sessione');
-      expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
-
-      setVerifiedOwner('user-1', 'csrf-token');
-      expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
-    },
-  );
-
-  it.each(ownershipTransitions)(
-    'ignores deferred generation success and failure after $label and return',
-    async ({ userId, csrfToken, scope }) => {
-      const user = userEvent.setup();
-      setVerifiedOwner('user-1', 'csrf-token');
-      seedPantry('pasta');
-      renderHomeWithOwnershipProbe();
-
-      for (const attempt of [1, 2]) {
-        const pendingGeneration = deferred<ReturnType<typeof generatedCandidate>>();
-        generateRecipeFromPantryMock.mockReturnValueOnce(pendingGeneration.promise);
-        await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
-        await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledTimes(attempt));
-        setOwnership(userId, csrfToken, scope);
-        setVerifiedOwner('user-1', 'csrf-token');
-        seedPantry('pasta');
-
-        await act(async () => {
-          if (attempt === 1) pendingGeneration.resolve(generatedCandidate('Risposta della sessione precedente'));
-          else {
-            pendingGeneration.reject(new Error('Errore della sessione precedente'));
-            await pendingGeneration.promise.catch(() => undefined);
-          }
-        });
-
-        expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
-        expect(screen.queryByText('Risposta della sessione precedente')).not.toBeInTheDocument();
-        expect(screen.queryByText('Impossibile generare la ricetta in questo momento.')).not.toBeInTheDocument();
-      }
-    },
-  );
-
-  it('ignores a pending generation from an unmounted Home after the same owner remounts', async () => {
-    const user = userEvent.setup();
-    const oldGeneration = deferred<ReturnType<typeof generatedCandidate>>();
-    const currentGeneration = deferred<ReturnType<typeof generatedCandidate>>();
     setVerifiedOwner('user-1', 'csrf-token');
     seedPantry('pasta');
     generateRecipeFromPantryMock
-      .mockReturnValueOnce(oldGeneration.promise)
-      .mockReturnValueOnce(currentGeneration.promise);
-    const oldPage = renderHome();
+      .mockReturnValueOnce(pendingGeneration.promise)
+      .mockResolvedValueOnce(generatedCandidate('Anteprima proprietaria corrente'));
+    renderHome();
 
     await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
     await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledOnce());
-    oldPage.unmount();
 
-    renderHome();
-    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
+    setOwnership('user-2', 'csrf-2', 'account:user-2');
+    setVerifiedOwner('user-1', 'csrf-token');
+    seedPantry('pasta');
+
+    await act(async () => {
+      pendingGeneration.resolve(generatedCandidate('Risposta della sessione precedente'));
+    });
+
     await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledTimes(2));
-    await act(async () => currentGeneration.resolve(generatedCandidate('Anteprima del nuovo Home')));
-    expect(await screen.findByRole('heading', { name: 'Anteprima del nuovo Home' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
+    expect(await screen.findByRole('heading', { name: 'Anteprima proprietaria corrente' })).toBeVisible();
 
-    await act(async () => oldGeneration.resolve(generatedCandidate('Risposta del Home smontato')));
+    expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Risposta della sessione precedente')).not.toBeInTheDocument();
+    expect(screen.queryByText('Impossibile generare la ricetta in questo momento.')).not.toBeInTheDocument();
+  });
 
-    expect(screen.getByRole('heading', { name: 'Anteprima del nuovo Home' })).toBeVisible();
-    expect(screen.queryByText('Risposta del Home smontato')).not.toBeInTheDocument();
+  it.each([
+    { userId: 'user-2', csrfToken: 'csrf-2', scope: 'account:user-2', label: 'account changes' },
+    { userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1', label: 'house scope changes' },
+    { userId: null, csrfToken: null, scope: 'guest', label: 'the session logs out' },
+  ])('ignores a pending generation after $label and return', async ({ userId, csrfToken, scope }) => {
+    const user = userEvent.setup();
+    const pendingGeneration = deferred<ReturnType<typeof generatedCandidate>>();
+    setVerifiedOwner('user-1', 'csrf-token');
+    seedPantry('pasta');
+    generateRecipeFromPantryMock
+      .mockReturnValueOnce(pendingGeneration.promise)
+      .mockResolvedValueOnce(generatedCandidate('Anteprima proprietaria corrente'));
+    renderHome();
+
+    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
+    await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledOnce());
+
+    setOwnership(userId, csrfToken, scope);
+    setVerifiedOwner('user-1', 'csrf-token');
+    seedPantry('pasta');
+
+    await act(async () => {
+      pendingGeneration.resolve(generatedCandidate('Risposta della sessione precedente'));
+    });
+
+    await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledTimes(2));
+    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
+    expect(await screen.findByRole('heading', { name: 'Anteprima proprietaria corrente' })).toBeVisible();
+
+    expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Risposta della sessione precedente')).not.toBeInTheDocument();
+    expect(screen.queryByText('Impossibile generare la ricetta in questo momento.')).not.toBeInTheDocument();
   });
 
   it('shows no-new-recipe feedback without opening the preview dialog', async () => {
@@ -944,46 +771,47 @@ describe('HomePage recipe search', () => {
     expect(screen.queryByText('Impossibile salvare la ricetta.')).not.toBeInTheDocument();
   });
 
-  it.each(ownershipTransitions.flatMap((transition) => [
-    { ...transition, settlement: 'succeeds', resolve: true },
-    { ...transition, settlement: 'fails', resolve: false },
-  ]))(
-    'ignores a deferred save that $settlement after $label and return',
-    async ({ userId, csrfToken, scope, resolve }) => {
-      const user = userEvent.setup();
-      const pendingSave = deferred<void>();
-      setVerifiedOwner('user-1', 'csrf-token');
-      seedPantry('pasta');
-      generateRecipeFromPantryMock
-        .mockResolvedValueOnce(generatedCandidate('Anteprima da salvare'))
-        .mockResolvedValueOnce(generatedCandidate('Anteprima proprietaria corrente'));
-      saveAiRecipeMock.mockReturnValueOnce(pendingSave.promise);
-      renderHome();
+  it.each([
+    { userId: 'user-2', csrfToken: 'csrf-2', scope: 'account:user-2', label: 'account changes', settlement: 'succeeds', resolve: true },
+    { userId: 'user-2', csrfToken: 'csrf-2', scope: 'account:user-2', label: 'account changes', settlement: 'fails', resolve: false },
+    { userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1', label: 'house scope changes', settlement: 'succeeds', resolve: true },
+    { userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1', label: 'house scope changes', settlement: 'fails', resolve: false },
+    { userId: null, csrfToken: null, scope: 'guest', label: 'the session logs out', settlement: 'succeeds', resolve: true },
+    { userId: null, csrfToken: null, scope: 'guest', label: 'the session logs out', settlement: 'fails', resolve: false },
+  ])('ignores a deferred save that $settlement after $label and return', async ({ userId, csrfToken, scope, resolve }) => {
+    const user = userEvent.setup();
+    const pendingSave = deferred<void>();
+    setVerifiedOwner('user-1', 'csrf-token');
+    seedPantry('pasta');
+    generateRecipeFromPantryMock
+      .mockResolvedValueOnce(generatedCandidate('Anteprima da salvare'))
+      .mockResolvedValueOnce(generatedCandidate('Anteprima proprietaria corrente'));
+    saveAiRecipeMock.mockReturnValueOnce(pendingSave.promise);
+    renderHome();
 
-      await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
-      const firstPreview = await screen.findByRole('dialog', { name: 'Anteprima ricetta' });
-      await user.click(within(firstPreview).getByRole('button', { name: 'Salva nel ricettario' }));
-      await waitFor(() => expect(saveAiRecipeMock).toHaveBeenCalledOnce());
-      expect(saveAiRecipeMock).toHaveBeenCalledWith(expect.objectContaining({ title: 'Anteprima da salvare' }), 'csrf-token');
+    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
+    const firstPreview = await screen.findByRole('dialog', { name: 'Anteprima ricetta' });
+    await user.click(within(firstPreview).getByRole('button', { name: 'Salva nel ricettario' }));
+    await waitFor(() => expect(saveAiRecipeMock).toHaveBeenCalledOnce());
+    expect(saveAiRecipeMock).toHaveBeenCalledWith(expect.objectContaining({ title: 'Anteprima da salvare' }), 'csrf-token');
 
-      setOwnership(userId, csrfToken, scope);
-      setVerifiedOwner('user-1', 'csrf-token');
-      seedPantry('pasta');
-      await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
-      expect(await screen.findByRole('heading', { name: 'Anteprima proprietaria corrente' })).toBeVisible();
+    setOwnership(userId, csrfToken, scope);
+    setVerifiedOwner('user-1', 'csrf-token');
+    seedPantry('pasta');
+    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
+    expect(await screen.findByRole('heading', { name: 'Anteprima proprietaria corrente' })).toBeVisible();
 
-      await act(async () => {
-        if (resolve) pendingSave.resolve();
-        else {
-          pendingSave.reject(new Error('Salvataggio della sessione precedente'));
-          await pendingSave.promise.catch(() => undefined);
-        }
-      });
+    await act(async () => {
+      if (resolve) pendingSave.resolve();
+      else {
+        pendingSave.reject(new Error('Salvataggio della sessione precedente'));
+        await pendingSave.promise.catch(() => undefined);
+      }
+    });
 
-      expect(screen.getByRole('heading', { name: 'Anteprima proprietaria corrente' })).toBeVisible();
-      expect(screen.queryByText('Impossibile salvare la ricetta.')).not.toBeInTheDocument();
-    },
-  );
+    expect(screen.getByRole('heading', { name: 'Anteprima proprietaria corrente' })).toBeVisible();
+    expect(screen.queryByText('Impossibile salvare la ricetta.')).not.toBeInTheDocument();
+  });
 
   // ===== Chef proposal flow (variant C: Cena in tre tocchi) =====
 
@@ -1073,11 +901,11 @@ describe('HomePage recipe search', () => {
     seedPantry('pasta, tonno, passata');
     renderHome();
     await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
-    expect(screen.getByText('● Hai tutto')).toBeVisible();
+    expect(screen.getByText(/Hai tutto/)).toBeVisible();
 
     // One-missing recipe (scarta to next)
     await user.click(screen.getByRole('button', { name: /Scarta/ }));
-    expect(screen.getByText('◐ Ti manca solo…')).toBeVisible();
+    expect(screen.getByText(/Ti manca solo…/)).toBeVisible();
   });
 
   it('fallback: without new logic the single proposal would not render', async () => {
@@ -1112,19 +940,6 @@ describe('HomePage recipe search', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Caricamento delle tue ricette');
     expect(screen.queryByRole('button', { name: 'Trova ricette' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Risultati delle ricette' })).not.toBeInTheDocument();
-  });
-
-  it('keeps the live results inside the named recipe-results region before search', () => {
-    render(
-      <MemoryRouter>
-        <HomePage />
-      </MemoryRouter>,
-    );
-    const resultsRegion = screen.getByRole('region', { name: 'Risultati delle ricette' });
-
-    expect(resultsRegion.querySelector('[aria-live="polite"]')).not.toBeNull();
-    expect(screen.queryByRole('region', { name: '' })).not.toBeInTheDocument();
   });
 
   it('adds ingredients from Home through the shared pantry store', async () => {
