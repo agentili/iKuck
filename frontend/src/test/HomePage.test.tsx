@@ -91,15 +91,6 @@ function HomeOwnershipCommitProbe() {
   return null;
 }
 
-const renderHomeWithOwnershipProbe = () => render(
-  <MemoryRouter>
-    <>
-      <HomePage />
-      <HomeOwnershipCommitProbe />
-    </>
-  </MemoryRouter>,
-);
-
 const setOwnership = (userId: string | null, csrfToken: string | null, scope: SyncScope): void => {
   act(() => {
     useAuthStore.setState({
