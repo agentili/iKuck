@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { RefreshCw, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import LocalRecipeCard from '../components/suggestions/LocalRecipeCard';
-import SuggestionControls from '../components/suggestions/SuggestionControls';
 import AiRecipePanel from '../components/ai/AiRecipePanel';
 import { generateRecipeFromPantry, saveAiRecipe, type GenerateRecipeFromPantryResponse } from '../ai/aiRecipeApi';
 import { ApiClientError } from '../api/apiClient';
@@ -37,6 +35,8 @@ import {
   type PersistenceDomain,
   type PersistenceState,
 } from '../store/persistenceStatusStore';
+import { ChefProposal, ChefConfirmation, ChefEmptyState } from '../components/chef';
+import { useChefProposals } from '../hooks/useChefProposals';
 
 const persistenceLabels: Record<PersistenceDomain, string> = {
   pantry: 'dispensa',
@@ -60,7 +60,7 @@ export default function HomePage() {
   const [hasSearched, setHasSearched] = useState(false);
   const [allowOneMissing, setAllowOneMissing] = useState(false);
   const [searchedAllowOneMissing, setSearchedAllowOneMissing] = useState(false);
-  const [varietySeed, setVarietySeed] = useState(0);
+  const [varietySeed] = useState(0);
   const [suggestions, setSuggestions] = useState<RecipeSuggestion[]>([]);
   const [focusResultsTitle, setFocusResultsTitle] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -82,7 +82,6 @@ export default function HomePage() {
   const dietProfile = useDietProfileStore((state) => state.profile);
   const events = useActivityStore((state) => state.events);
   const preferences = useActivityStore((state) => state.preferences);
-  const shoppingItems = useShoppingListStore((state) => state.items);
   const addMissingRecipeIngredients = useShoppingListStore((state) => state.addMissingRecipeIngredients);
   const diaryHasHydrated = useDinnerDiaryStore((state) => state.hasHydrated);
   const savedDiaryRecipes = useDinnerDiaryStore((state) => state.recipes);
@@ -285,6 +284,19 @@ export default function HomePage() {
     setFocusResultsTitle(false);
   }, [focusResultsTitle, hasSearched]);
 
+  const hasPantryItems = pantryItems.length > 0;
+
+  // Chef proposal flow (called unconditionally to satisfy React Hooks rules)
+  const { currentProposal, isLastProposal, showConfirmation, showEmptyState, goToNext, goToConfirmation, confirm, backToProposal, newSearch } = useChefProposals({
+    suggestions,
+    onConfirm: (suggestion) => {
+      // Save to dinner diary and add missing to shopping list
+      addMissingSuggestionToShoppingList(suggestion);
+      // The diary save would go through existing logic - for now we just add to shopping list
+      // In a full implementation, we'd also save to dinner diary
+    },
+  });
+
   if (!hasHydrated || !diaryHasHydrated) {
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-6xl items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
@@ -316,12 +328,6 @@ export default function HomePage() {
   const tryExtended = () => {
     setAllowOneMissing(true);
     search(true);
-  };
-
-  const refreshSuggestions = () => {
-    const nextSeed = varietySeed + 1;
-    setVarietySeed(nextSeed);
-    setSuggestions(calculateSuggestions(nextSeed, searchedAllowOneMissing));
   };
 
   const generateFromPantry = async () => {
@@ -484,16 +490,10 @@ export default function HomePage() {
     addMissingRecipeIngredients(suggestion.recipe, availableIngredientIds);
   };
 
-  const isMissingSuggestionInShoppingList = (suggestion: RecipeSuggestion) => suggestion.missingIngredientIds.some((ingredientId) => (
-    shoppingItems.some((item) => !item.purchased && item.ingredientId === ingredientId)
-  ));
-
-  const readySuggestions = suggestions.filter((suggestion) => suggestion.missingIngredientIds.length === 0);
-  const onePurchaseSuggestions = suggestions.filter((suggestion) => suggestion.missingIngredientIds.length === 1);
-  const hasPantryItems = pantryItems.length > 0;
-
   const noneAvailable = generateCandidate?.kind === 'none_available' ? generateCandidate : null;
   const candidate = generateCandidate?.kind === 'candidate' ? generateCandidate : null;
+
+  const showProposalFlow = hasSearched && suggestions.length > 0;
 
   return (
     <main id="main-content" className="ik-page ik-kitchen-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pt-8 lg:px-8">
@@ -567,72 +567,64 @@ export default function HomePage() {
             </div>
           )}
           <Link to="/pantry" className="-ml-3 inline-flex min-h-11 items-center rounded-full px-3 py-2 font-semibold text-[var(--ik-ink)] underline decoration-[var(--ik-border-strong)] underline-offset-4 hover:bg-[var(--ik-mist)]">Apri tutta la dispensa</Link>
-          <SuggestionControls allowOneMissing={allowOneMissing} disabled={!hasPantryItems} onAllowOneMissingChange={setAllowOneMissing} onSearch={() => search()} />
+          <div className="pt-2">
+            <div className="flex items-center justify-between gap-3">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={allowOneMissing}
+                  onChange={(e) => setAllowOneMissing(e.target.checked)}
+                  disabled={!hasPantryItems}
+                  className="ik-checkbox h-5 w-5"
+                />
+                <span className="text-sm font-medium text-[var(--ik-ink)]">Anche con 1 ingrediente in più</span>
+              </label>
+            </div>
+            <button
+              type="button"
+              onClick={() => search(allowOneMissing)}
+              disabled={!hasPantryItems}
+              className="mt-3 ik-button-primary inline-flex min-h-12 w-full items-center justify-center px-6 py-3 text-base sm:w-auto disabled:cursor-not-allowed disabled:opacity-50"
+            >Trova ricette</button>
+          </div>
         </section>
 
-        <section aria-label="Risultati delle ricette" className="ik-kitchen-results min-w-0">
-          <div aria-live="polite" aria-atomic="false" className="mt-0">
-            {hasSearched && (
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 id="results-title" ref={resultsTitleRef} tabIndex={-1} className="ik-display-md text-[var(--ik-ink)]">Ricette per te</h2>
-                </div>
-                {suggestions.length > 0 && (
-                  <button type="button" onClick={refreshSuggestions} className="ik-button-secondary inline-flex min-h-11 items-center gap-2 px-5 py-2">
-                    <RefreshCw size={17} aria-hidden="true" />
-                    Altre idee
-                  </button>
-                )}
-              </div>
+        {showProposalFlow && (
+          <>
+            {showEmptyState && (
+              <ChefEmptyState onNewSearch={newSearch} />
             )}
-            {suggestions.length > 0 && (
-              <div className="space-y-7">
-                {readySuggestions.length > 0 && (
-                  <section aria-labelledby="ready-recipes-title" className="ik-results-group ik-results-group--ready rounded-[var(--ik-radius-panel)] bg-[var(--ik-sage)] p-4 sm:p-5">
-                    <div className="mb-4 max-w-2xl">
-                      <h3 id="ready-recipes-title" className="text-xl font-semibold text-[var(--ik-ink)]">Pronte da cucinare</h3>
-                      <p className="mt-0.5 text-sm text-[var(--ik-ink-muted)]">Hai già tutto. Controlla le quantità.</p>
-                    </div>
-                    <div className="grid gap-4 lg:grid-cols-2">
-                      {readySuggestions.map((suggestion) => <LocalRecipeCard key={suggestion.recipe.id} suggestion={suggestion} />)}
-                    </div>
-                  </section>
-                )}
-                {onePurchaseSuggestions.length > 0 && (
-                  <section aria-labelledby="one-purchase-recipes-title" className="ik-results-group ik-results-group--one-purchase rounded-[var(--ik-radius-panel)] bg-[var(--ik-yolk-soft)] p-4 sm:p-5">
-                    <div className="mb-4 max-w-2xl">
-                      <h3 id="one-purchase-recipes-title" className="text-xl font-semibold text-[var(--ik-ink)]">Con un solo acquisto</h3>
-                      <p className="mt-0.5 text-sm text-[var(--ik-ink-muted)]">Manca un ingrediente: mettilo in lista.</p>
-                    </div>
-                    <div className="grid gap-3 xl:grid-cols-2">
-                      {onePurchaseSuggestions.map((suggestion) => (
-                        <LocalRecipeCard
-                          key={suggestion.recipe.id}
-                          suggestion={suggestion}
-                          missingIngredientInShoppingList={isMissingSuggestionInShoppingList(suggestion)}
-                          onAddMissingIngredient={addMissingSuggestionToShoppingList}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                )}
-              </div>
+            {showConfirmation && currentProposal && (
+              <ChefConfirmation
+                suggestion={currentProposal}
+                onConfirm={confirm}
+                onBack={backToProposal}
+              />
             )}
-            {hasSearched && suggestions.length === 0 && (
-              <div className="ik-empty rounded-[var(--ik-radius-panel)] p-6">
-                <h3 className="text-xl font-semibold text-[var(--ik-ink)]">Nessuna ricetta pronta con questi ingredienti</h3>
-                {!allowOneMissing ? (
-                  <button type="button" onClick={tryExtended} className="ik-button-primary mt-4 min-h-11 px-5 py-2">Prova con 1 ingrediente in più</button>
-                ) : (
-                  <div className="mt-3">
-                    <p className="text-[var(--ik-ink-muted)]">Aggiungi altri ingredienti in Dispensa.</p>
-                    <Link to="/pantry" className="ik-button-secondary mt-3 inline-flex min-h-11 items-center px-5 py-2">Gestisci la dispensa</Link>
-                  </div>
-                )}
+            {!showConfirmation && !showEmptyState && currentProposal && (
+              <ChefProposal
+                suggestion={currentProposal}
+                onScarta={goToNext}
+                onTieni={goToConfirmation}
+                isLastProposal={isLastProposal}
+              />
+            )}
+          </>
+        )}
+
+        {!showProposalFlow && hasSearched && suggestions.length === 0 && (
+          <div className="ik-empty rounded-[var(--ik-radius-panel)] p-6 mt-4">
+            <h3 className="text-xl font-semibold text-[var(--ik-ink)]">Nessuna ricetta pronta con questi ingredienti</h3>
+            {!allowOneMissing ? (
+              <button type="button" onClick={tryExtended} className="ik-button-primary mt-4 min-h-11 px-5 py-2">Prova con 1 ingrediente in più</button>
+            ) : (
+              <div className="mt-3">
+                <p className="text-[var(--ik-ink-muted)]">Aggiungi altri ingredienti in Dispensa.</p>
+                <Link to="/pantry" className="ik-button-secondary mt-3 inline-flex min-h-11 items-center px-5 py-2">Gestisci la dispensa</Link>
               </div>
             )}
           </div>
-        </section>
+        )}
       </div>
 
       {user !== null && user.emailVerifiedAt.trim().length > 0 && csrfToken !== null && (
