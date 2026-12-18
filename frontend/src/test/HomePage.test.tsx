@@ -14,7 +14,7 @@ import { useActivityStore } from '../store/activityStore';
 import { useDietProfileStore } from '../store/dietProfileStore';
 import { useShoppingListStore } from '../store/shoppingListStore';
 import { hydrateDinnerDiaryStore, useDinnerDiaryStore } from '../store/dinnerDiaryStore';
-import { getActiveDataScope, scopeStorageKey, setActiveDataScope, type SyncScope } from '../sync/scopeContext';
+import { scopeStorageKey, setActiveDataScope, type SyncScope } from '../sync/scopeContext';
 import { reportPersistenceMemoryOnly, usePersistenceStatusStore } from '../store/persistenceStatusStore';
 import {
   getPantrySnapshotConflictError,
