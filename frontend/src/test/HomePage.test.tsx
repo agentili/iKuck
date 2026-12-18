@@ -1,6 +1,5 @@
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
-import { useLayoutEffect, useSyncExternalStore } from 'react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SavedRecipe } from '@ikuck/shared/dinnerDiary';
@@ -15,7 +14,7 @@ import { useActivityStore } from '../store/activityStore';
 import { useDietProfileStore } from '../store/dietProfileStore';
 import { useShoppingListStore } from '../store/shoppingListStore';
 import { hydrateDinnerDiaryStore, useDinnerDiaryStore } from '../store/dinnerDiaryStore';
-import { getActiveDataScope, scopeStorageKey, setActiveDataScope, subscribeActiveDataScope, type SyncScope } from '../sync/scopeContext';
+import { getActiveDataScope, scopeStorageKey, setActiveDataScope, type SyncScope } from '../sync/scopeContext';
 import { reportPersistenceMemoryOnly, usePersistenceStatusStore } from '../store/persistenceStatusStore';
 import {
   getPantrySnapshotConflictError,
@@ -62,34 +61,6 @@ const renderHome = () => render(
     <HomePage />
   </MemoryRouter>,
 );
-
-const ownershipCommitSnapshots: Array<{
-  userId: string | null;
-  csrfToken: string | null;
-  scope: SyncScope;
-  bodyText: string;
-}> = [];
-
-function HomeOwnershipCommitProbe() {
-  const user = useAuthStore((state) => state.user);
-  const csrfToken = useAuthStore((state) => state.csrfToken);
-  const scope = useSyncExternalStore(
-    (listener) => subscribeActiveDataScope(listener),
-    getActiveDataScope,
-    getActiveDataScope,
-  );
-
-  useLayoutEffect(() => {
-    ownershipCommitSnapshots.push({
-      userId: user?.id ?? null,
-      csrfToken,
-      scope,
-      bodyText: document.body.textContent ?? '',
-    });
-  }, [user, csrfToken, scope]);
-
-  return null;
-}
 
 const setOwnership = (userId: string | null, csrfToken: string | null, scope: SyncScope): void => {
   act(() => {
