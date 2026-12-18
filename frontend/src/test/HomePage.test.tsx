@@ -105,7 +105,6 @@ const deferred = <T,>() => {
 
 describe('HomePage recipe search', () => {
   beforeEach(() => {
-    ownershipCommitSnapshots.length = 0;
     window.localStorage.clear();
     generateRecipeFromPantryMock.mockReset();
     saveAiRecipeMock.mockReset();
