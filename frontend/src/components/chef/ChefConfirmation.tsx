@@ -19,11 +19,12 @@ const CATEGORY_LABELS: Record<RecipeCategory, string> = {
 
 interface ChefConfirmationProps {
   suggestion: RecipeSuggestion;
-  onConfirm: () => void;
+  onConfirm: (servings: number) => void;
   onBack: () => void;
+  availableIngredientIds: string[];
 }
 
-export default function ChefConfirmation({ suggestion, onConfirm, onBack }: ChefConfirmationProps) {
+export default function ChefConfirmation({ suggestion, onConfirm, onBack, availableIngredientIds }: ChefConfirmationProps) {
   const missingId = suggestion.missingIngredientIds[0];
   const missingLabel = missingId
     ? getIngredient(missingId)?.label ?? suggestion.recipe.ingredients.find((item) => item.ingredientId === missingId)?.name ?? missingId
@@ -40,7 +41,7 @@ export default function ChefConfirmation({ suggestion, onConfirm, onBack }: Chef
 
   const handleAddMissingToShoppingList = () => {
     if (missingLabel) {
-      addMissingRecipeIngredients(suggestion.recipe, []);
+      addMissingRecipeIngredients(suggestion.recipe, availableIngredientIds);
     }
   };
 
@@ -86,7 +87,7 @@ export default function ChefConfirmation({ suggestion, onConfirm, onBack }: Chef
               >
                 <X size={20} aria-hidden="true" strokeWidth={2.5} />
               </button>
-              <span className="text-2xl font-bold text-[var(--ik-ink)] w-16 text-center" aria-live="polite">
+              <span data-testid="servings-display" className="text-2xl font-bold text-[var(--ik-ink)] w-16 text-center" aria-live="polite">
                 {servings}
               </span>
               <button
@@ -171,7 +172,7 @@ export default function ChefConfirmation({ suggestion, onConfirm, onBack }: Chef
           </button>
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={() => onConfirm(servings)}
             className="flex-1 min-h-[60px] ik-button-primary rounded-full px-6 py-3 font-semibold text-lg"
             aria-label="Conferma e salva la cena nel diario"
           >

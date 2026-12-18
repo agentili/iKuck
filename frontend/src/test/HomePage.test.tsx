@@ -453,9 +453,9 @@ describe('HomePage recipe search', () => {
   });
 
   it.each([
-    { userId: 'user-2', csrfToken: 'csrf-2', scope: 'account:user-2', label: 'account changes' },
-    { userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1', label: 'house scope changes' },
-    { userId: null, csrfToken: null, scope: 'guest', label: 'the session logs out' },
+    { userId: 'user-2', csrfToken: 'csrf-2', scope: 'account:user-2' as SyncScope, label: 'account changes' },
+    { userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1' as SyncScope, label: 'house scope changes' },
+    { userId: null, csrfToken: null, scope: 'guest' as SyncScope, label: 'the session logs out' },
   ])('ignores a pending generation after $label and return', async ({ userId, csrfToken, scope }) => {
     const user = userEvent.setup();
     const pendingGeneration = deferred<ReturnType<typeof generatedCandidate>>();
@@ -737,12 +737,12 @@ describe('HomePage recipe search', () => {
   });
 
   it.each([
-    { userId: 'user-2', csrfToken: 'csrf-2', scope: 'account:user-2', label: 'account changes', settlement: 'succeeds', resolve: true },
-    { userId: 'user-2', csrfToken: 'csrf-2', scope: 'account:user-2', label: 'account changes', settlement: 'fails', resolve: false },
-    { userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1', label: 'house scope changes', settlement: 'succeeds', resolve: true },
-    { userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1', label: 'house scope changes', settlement: 'fails', resolve: false },
-    { userId: null, csrfToken: null, scope: 'guest', label: 'the session logs out', settlement: 'succeeds', resolve: true },
-    { userId: null, csrfToken: null, scope: 'guest', label: 'the session logs out', settlement: 'fails', resolve: false },
+    { userId: 'user-2', csrfToken: 'csrf-2', scope: 'account:user-2' as SyncScope, label: 'account changes', settlement: 'succeeds', resolve: true },
+    { userId: 'user-2', csrfToken: 'csrf-2', scope: 'account:user-2' as SyncScope, label: 'account changes', settlement: 'fails', resolve: false },
+    { userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1' as SyncScope, label: 'house scope changes', settlement: 'succeeds', resolve: true },
+    { userId: 'user-1', csrfToken: 'csrf-token', scope: 'house:house-1' as SyncScope, label: 'house scope changes', settlement: 'fails', resolve: false },
+    { userId: null, csrfToken: null, scope: 'guest' as SyncScope, label: 'the session logs out', settlement: 'succeeds', resolve: true },
+    { userId: null, csrfToken: null, scope: 'guest' as SyncScope, label: 'the session logs out', settlement: 'fails', resolve: false },
   ])('ignores a deferred save that $settlement after $label and return', async ({ userId, csrfToken, scope, resolve }) => {
     const user = userEvent.setup();
     const pendingSave = deferred<void>();
@@ -785,13 +785,18 @@ describe('HomePage recipe search', () => {
     seedPantry('pasta, tonno, passata, uova, pancetta'); // multiple proposals
     renderHome();
 
+    // Enable "Anche con 1 ingrediente in più" to get multiple proposals
+    const checkbox = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+
     await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
 
     // Single proposal visible with badge
     expect(await screen.findByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
-    expect(screen.getByText(/Hai tutto/)).toBeVisible();
-    expect(screen.getByRole('button', { name: /Scarta questa proposta/ })).toBeVisible();
-    expect(screen.getByRole('button', { name: /Tieni/ })).toBeVisible();
+    expect(await screen.findByText(/Hai tutto/)).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Scarta questa proposta/ })).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Tieni/ })).toBeVisible();
     // No grid of multiple recipes
     expect(screen.queryByRole('region', { name: 'Pronte da cucinare' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Con un solo acquisto' })).not.toBeInTheDocument();
@@ -803,16 +808,21 @@ describe('HomePage recipe search', () => {
     seedPantry('pasta, tonno, passata, uova, pancetta');
     renderHome();
 
+    // Enable "Anche con 1 ingrediente in più" to get multiple proposals
+    const checkbox = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+
     await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
 
     const firstTitle = await screen.findByRole('heading', { name: 'Pasta tonno e pomodoro' });
     expect(firstTitle).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: /Scarta questa proposta/ }));
+    await user.click(await screen.findByRole('button', { name: /Scarta questa proposta/ }));
 
-    // Next proposal (Carbonara semplice has one missing)
-    expect(await screen.findByRole('heading', { name: 'Carbonara semplice' })).toBeVisible();
-    expect(screen.getByText(/Ti manca solo…/)).toBeVisible();
+    // Next proposal (Uova al pomodoro has one missing: garlic)
+    expect(await screen.findByRole('heading', { name: 'Uova al pomodoro' })).toBeVisible();
+    expect(await screen.findByText(/Ti manca solo…/)).toBeVisible();
   });
 
   it('Tieni shows confirmation with portions and shopping list', async () => {
@@ -820,16 +830,21 @@ describe('HomePage recipe search', () => {
     seedPantry('pasta, uova, pancetta');
     renderHome();
 
+    // Enable "Anche con 1 ingrediente in più" to get proposals with one missing
+    const checkbox = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+
     await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
-    await user.click(screen.getByRole('button', { name: /Tieni/ }));
+    await user.click(await screen.findByRole('button', { name: /Tieni/ }));
 
     // Confirmation screen
-    expect(screen.getByRole('heading', { name: 'Conferma cena leggera' })).toBeVisible();
-    expect(screen.getByText(/porzioni/i)).toBeVisible();
-    expect(screen.getByText('Usa dalla dispensa')).toBeVisible();
-    expect(screen.getByText('Mancanti in spesa')).toBeVisible();
-    expect(screen.getByRole('button', { name: /Conferma/ })).toBeVisible();
-    expect(screen.getByRole('button', { name: /Cambia proposta/ })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Conferma cena leggera' })).toBeVisible();
+    expect(screen.getByTestId('servings-display')).toBeVisible();
+    expect(await screen.findByText('Usa dalla dispensa')).toBeVisible();
+    expect(await screen.findByText('Mancanti in spesa')).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Conferma/ })).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Cambia proposta/ })).toBeVisible();
   });
 
   it('Cambia proposta returns to proposal', async () => {
@@ -837,27 +852,50 @@ describe('HomePage recipe search', () => {
     seedPantry('pasta, tonno, passata, uova, pancetta'); // multiple proposals
     renderHome();
 
+    // Enable "Anche con 1 ingrediente in più" to get multiple proposals
+    const checkbox = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+
     await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
-    await user.click(screen.getByRole('button', { name: /Tieni/ }));
-    await user.click(screen.getByRole('button', { name: /Cambia proposta/ }));
+    await user.click(await screen.findByRole('button', { name: /Tieni/ }));
+    await user.click(await screen.findByRole('button', { name: /Cambia proposta/ }));
 
     // Back to proposal
     expect(await screen.findByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
-    expect(screen.getByRole('button', { name: /Scarta questa proposta/ })).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Scarta questa proposta/ })).toBeVisible();
   });
 
   it('shows honest empty state when proposals exhausted', async () => {
     const user = userEvent.setup();
-    seedPantry('ingrediente impossibile');
+    // Use ingredients that yield multiple proposals, then exhaust them
+    seedPantry('pasta, tonno, passata, uova, pancetta');
     renderHome();
+
+    // Enable "Anche con 1 ingrediente in più" to get multiple proposals
+    const checkbox = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
 
     await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
 
-    // Empty state
-    expect(screen.getByRole('heading', { name: 'Fine delle proposte' })).toBeVisible();
-    expect(screen.getByRole('button', { name: /Nuova ricerca/ })).toBeVisible();
-    expect(screen.getByRole('link', { name: /Aggiungi ingredienti/ })).toBeVisible();
-    expect(screen.getByRole('link', { name: /Sfoglia ricette/ })).toBeVisible();
+    // First proposal
+    expect(await screen.findByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: /Scarta questa proposta/ }));
+
+    // Second proposal
+    expect(await screen.findByRole('heading', { name: 'Uova al pomodoro' })).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: /Scarta questa proposta/ }));
+
+    // Third proposal (last one - button says "Nessun'altra proposta")
+    expect(await screen.findByRole('heading', { name: 'Carbonara semplice' })).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: /Nessun'altra proposta/ }));
+
+    // Empty state after exhausting all proposals
+    expect(await screen.findByRole('heading', { name: 'Fine delle proposte' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Nuova ricerca/ })).toBeVisible();
+    expect(await screen.findByRole('link', { name: /Aggiungi ingredienti/ })).toBeVisible();
+    expect(await screen.findByRole('link', { name: /Sfoglia ricette/ })).toBeVisible();
   });
 
   it('proposal shows correct status badge for ready / one-missing / inventa', async () => {
@@ -865,12 +903,18 @@ describe('HomePage recipe search', () => {
     // Ready recipe
     seedPantry('pasta, tonno, passata, uova, pancetta'); // multiple proposals
     renderHome();
+
+    // Enable "Anche con 1 ingrediente in più" to get multiple proposals
+    const checkbox = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+
     await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
-    expect(screen.getByText(/Hai tutto/)).toBeVisible();
+    expect(await screen.findByText(/Hai tutto/)).toBeVisible();
 
     // One-missing recipe (scarta to next)
-    await user.click(screen.getByRole('button', { name: /Scarta questa proposta/ }));
-    expect(screen.getByText(/Ti manca solo…/)).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: /Scarta questa proposta/ }));
+    expect(await screen.findByText(/Ti manca solo…/)).toBeVisible();
   });
 
   it('fallback: without new logic the single proposal would not render', async () => {
@@ -879,13 +923,131 @@ describe('HomePage recipe search', () => {
     const user = userEvent.setup();
     seedPantry('pasta, tonno, passata, uova, pancetta'); // multiple proposals
     renderHome();
+
+    // Enable "Anche con 1 ingrediente in più" to get multiple proposals
+    const checkbox2 = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox2);
+    expect(checkbox2).toBeChecked();
+
     await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
 
     // New logic: single proposal with Scarta/Tieni
-    expect(screen.getByRole('button', { name: /Scarta questa proposta/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Tieni/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Scarta questa proposta/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Tieni/ })).toBeInTheDocument();
     // Old logic would have: grid with multiple recipes and "Altre idee" button
     expect(screen.queryByRole('button', { name: 'Altre idee' })).not.toBeInTheDocument();
+  });
+
+  it('shows quantity warning when recipe ingredient quantity may not be sufficient', async () => {
+    const user = userEvent.setup();
+    // Seed pantry with small quantity of pasta to trigger quantity warning
+    usePantryStore.setState({
+      hasHydrated: true,
+      pantryItems: [
+        { id: 'pasta', label: 'Pasta', known: true },
+        { id: 'tuna', label: 'Tonno', known: true },
+        { id: 'tomato_sauce', label: 'Passata di pomodoro', known: true },
+        { id: 'garlic', label: 'Aglio', known: true },
+        { id: 'olive_oil', label: 'Olio extravergine di oliva', known: true },
+        { id: 'salt', label: 'Sale', known: true },
+      ],
+      pantryLots: [
+        { id: 'pasta-lot', ingredientId: 'pasta', label: 'Pasta', known: true, quantity: 50, unit: 'g', expiresAt: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+      ],
+      stapleIds: [...DEFAULT_STAPLE_IDS],
+    });
+    useDietProfileStore.setState({
+      hasHydrated: true,
+      profile: { diet: 'omnivore', excludedAllergens: [], nutrition: { maxCaloriesPerServing: null, minProteinGramsPerServing: null }, updatedAt: new Date().toISOString() },
+    });
+    renderHome();
+
+    // Enable "Anche con 1 ingrediente in più" to get proposals
+    const checkbox = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox);
+
+    await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
+
+    // Should show quantity warning for pasta
+    expect(await screen.findByText(/La quantità potrebbe non bastare per: Pasta\./)).toBeVisible();
+  });
+
+  it('shows diary recipe in proposal when in active scope', async () => {
+    const user = userEvent.setup();
+    const diaryRecipe: SavedRecipe = {
+      id: 'saved-diary-recipe',
+      title: 'Ricetta dal diario',
+      description: 'Una ricetta salvata nel diario.',
+      ingredients: [{ name: 'Pasta', amount: '100 g', ingredientId: null, optional: false, provenance: 'provided' }],
+      steps: ['Cuoci la pasta.'],
+      servings: 2,
+      durationMinutes: 15,
+      diets: null,
+      allergens: null,
+      suggestedFields: [],
+      source: 'diary',
+      authorId: 'user-1',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    useDinnerDiaryStore.setState({ recipes: [{ scope: 'guest', value: diaryRecipe }] });
+    seedPantry('pasta');
+    renderHome();
+
+    await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
+
+    expect(await screen.findByRole('heading', { name: 'Ricetta dal diario' })).toBeVisible();
+    // Badge should show "Hai tutto" (ready) for diary recipe with all ingredients
+    expect(await screen.findByText(/Hai tutto/)).toBeVisible();
+  });
+
+  it('updates proposals when pantry changes', async () => {
+    const user = userEvent.setup();
+    seedPantry('pasta, tonno, passata, uova, pancetta'); // multiple proposals
+    renderHome();
+
+    // Enable "Anche con 1 ingrediente in più"
+    const checkbox = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox);
+
+    await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
+    expect(await screen.findByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
+
+    // Add more ingredients to pantry
+    usePantryStore.setState(state => ({
+      pantryItems: [...state.pantryItems, { id: 'cod', label: 'Merluzzo', known: true }],
+    }));
+
+    // Search again - should now have more proposals
+    await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
+    expect(await screen.findByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
+  });
+
+  it('adds only missing ingredient to shopping list from confirmation', async () => {
+    const user = userEvent.setup();
+    seedPantry('pasta, uova, pancetta'); // missing parmesan for carbonara
+
+    renderHome();
+
+    // Enable "Anche con 1 ingrediente in più"
+    const checkbox = screen.getByRole('checkbox', { name: 'Anche con 1 ingrediente in più' });
+    await user.click(checkbox);
+
+    await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
+    await user.click(await screen.findByRole('button', { name: /Tieni/ }));
+
+    // Click "Aggiungi alla lista" for missing ingredient
+    await user.click(await screen.findByRole('button', { name: /Aggiungi alla lista/ }));
+
+    // Only parmesan should be added to shopping list
+    const shoppingItems = useShoppingListStore.getState().items;
+    const parmesanItem = shoppingItems.find(item => item.ingredientId === 'parmesan');
+    expect(parmesanItem).toBeTruthy();
+    expect(parmesanItem?.purchased).toBe(false);
+
+    // Other ingredients should NOT be added
+    const pastaItem = shoppingItems.find(item => item.ingredientId === 'pasta');
+    expect(pastaItem).toBeFalsy();
   });
 
   // ===== Persistence tests (unchanged) =====

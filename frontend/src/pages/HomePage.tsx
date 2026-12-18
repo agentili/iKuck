@@ -35,7 +35,7 @@ import {
   type PersistenceDomain,
   type PersistenceState,
 } from '../store/persistenceStatusStore';
-import { ChefProposal, ChefConfirmation, ChefEmptyState } from '../components/chef';
+import { ChefProposal, ChefConfirmation, ChefEmptyState, ChefDarkModeProvider } from '../components/chef';
 import { useChefProposals } from '../hooks/useChefProposals';
 
 const persistenceLabels: Record<PersistenceDomain, string> = {
@@ -286,14 +286,61 @@ export default function HomePage() {
 
   const hasPantryItems = pantryItems.length > 0;
 
+  const handleNewSearch = useCallback(() => {
+    setSuggestions([]);
+    setHasSearched(false);
+    setFocusResultsTitle(false);
+  }, []);
+
   // Chef proposal flow (called unconditionally to satisfy React Hooks rules)
   const { currentProposal, isLastProposal, showConfirmation, showEmptyState, goToNext, goToConfirmation, confirm, backToProposal, newSearch } = useChefProposals({
     suggestions,
-    onConfirm: (suggestion) => {
-      // Save to dinner diary and add missing to shopping list
+    onNewSearch: handleNewSearch,
+    onConfirm: (suggestion, servings) => {
+      // Add missing ingredients to shopping list
       addMissingSuggestionToShoppingList(suggestion);
-      // The diary save would go through existing logic - for now we just add to shopping list
-      // In a full implementation, we'd also save to dinner diary
+
+      // Save to dinner diary
+      const scope = getActiveDataScope();
+      const today = new Date().toISOString().split('T')[0];
+      const entryId = useDinnerDiaryStore.getState().createEntry({
+        date: today,
+        text: suggestion.recipe.title,
+        servings,
+        note: null,
+      });
+
+      if (entryId) {
+        const scopedEntry = useDinnerDiaryStore.getState().entries.find(
+          (item) => item.scope === scope && item.value.id === entryId
+        );
+
+        if (scopedEntry) {
+          const entry = scopedEntry.value;
+          // Determine recipe link based on source
+          const isDiaryRecipe = suggestion.recipe.source === 'diary' && suggestion.recipe.diary;
+          const recipeLink = {
+            recipeId: isDiaryRecipe
+              ? suggestion.recipe.diary!.savedRecipeId
+              : suggestion.recipe.id,
+            title: suggestion.recipe.title,
+            source: isDiaryRecipe ? 'diary' : 'catalog' as 'catalog' | 'diary',
+          };
+
+          const linkedEntry = {
+            ...entry,
+            recipes: [...entry.recipes, recipeLink],
+            updatedAt: new Date().toISOString(),
+          };
+
+          useDinnerDiaryStore.getState().acceptLinkedEntry(
+            scope,
+            linkedEntry,
+            recipeLink.recipeId,
+            recipeLink.source
+          );
+        }
+      }
     },
   });
 
@@ -590,7 +637,7 @@ export default function HomePage() {
         </section>
 
         {showProposalFlow && (
-          <>
+          <ChefDarkModeProvider>
             {showEmptyState && (
               <ChefEmptyState onNewSearch={newSearch} />
             )}
@@ -599,6 +646,7 @@ export default function HomePage() {
                 suggestion={currentProposal}
                 onConfirm={confirm}
                 onBack={backToProposal}
+                availableIngredientIds={availableIngredientIds}
               />
             )}
             {!showConfirmation && !showEmptyState && currentProposal && (
@@ -609,7 +657,7 @@ export default function HomePage() {
                 isLastProposal={isLastProposal}
               />
             )}
-          </>
+          </ChefDarkModeProvider>
         )}
 
         {!showProposalFlow && hasSearched && suggestions.length === 0 && (

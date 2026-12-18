@@ -46,19 +46,17 @@ const StatusBadge = ({
 };
 
 export default function ChefProposal({ suggestion, onScarta, onTieni, isLastProposal }: ChefProposalProps) {
-  const missingId = suggestion.missingIngredientIds[0];
-  const missingLabel = missingId
-    ? getIngredient(missingId)?.label ?? suggestion.recipe.ingredients.find((item) => item.ingredientId === missingId)?.name ?? missingId
+  const missingIngredientId = suggestion.missingIngredientIds[0];
+  const missingLabel = missingIngredientId
+    ? getIngredient(missingIngredientId)?.label ?? suggestion.recipe.ingredients.find((item) => item.ingredientId === missingIngredientId)?.name ?? missingIngredientId
     : null;
   const metadata = getRecipeMetadata(suggestion.recipe.id);
   const categoryLabel = suggestion.recipe.category === 'diary' ? 'Dal diario' : CATEGORY_LABELS[suggestion.recipe.category];
   const detailHref = suggestion.recipe.diary === undefined
     ? `/recipes/${suggestion.recipe.id}`
     : `/recipes/${encodeURIComponent(suggestion.recipe.diary.savedRecipeId)}?scope=${encodeURIComponent(suggestion.recipe.diary.scope)}`;
-  const status = missingLabel ? 'one-missing' : suggestion.recipe.source === 'diary' ? 'ready' : 'inventa';
-
-  // detailHref reserved for future "Apri ricetta" action in proposal view
-  void detailHref;
+  // Status: ready (no missing), one-missing (one missing easy-to-find)
+  const status = missingLabel ? 'one-missing' : 'ready';
 
   return (
     <article aria-labelledby="chef-proposal-title" className="ik-chef-proposal flex flex-col min-h-[calc(100dvh-var(--ik-nav-height)-4rem)]">
@@ -111,7 +109,7 @@ export default function ChefProposal({ suggestion, onScarta, onTieni, isLastProp
               {suggestion.recipe.ingredients.map((ing, i) => (
                 <li key={i}>
                   {ing.name} {ing.amount}
-                  {!missingLabel && ing.ingredientId === missingId && (
+                  {ing.ingredientId === missingIngredientId && (
                     <span className="ml-1 text-[var(--ik-warn-ink)]" aria-label="Ti manca"> ◐</span>
                   )}
                 </li>
@@ -141,12 +139,11 @@ export default function ChefProposal({ suggestion, onScarta, onTieni, isLastProp
           <button
             type="button"
             onClick={onScarta}
-            disabled={isLastProposal}
-            className="flex-1 min-h-[60px] ik-button-secondary rounded-full px-6 py-3 font-semibold text-lg disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex-1 min-h-[60px] ik-button-secondary rounded-full px-6 py-3 font-semibold text-lg"
             aria-label={isLastProposal ? 'Nessun\'altra proposta' : 'Scarta questa proposta'}
           >
             <X size={20} aria-hidden="true" className="mr-2" />
-            Scarta
+            {isLastProposal ? 'Nessun\'altra proposta' : 'Scarta'}
           </button>
           <button
             type="button"
@@ -160,6 +157,13 @@ export default function ChefProposal({ suggestion, onScarta, onTieni, isLastProp
         </div>
 
         <nav className="flex gap-2 text-sm" aria-label="Navigazione rapida">
+          <Link
+            to={detailHref}
+            className="flex-1 min-h-11 items-center justify-center rounded-xl border border-[var(--ik-border)] bg-[var(--ik-surface)] px-3 py-2 font-semibold text-[var(--ik-ink)] hover:bg-[var(--ik-mist)]"
+          >
+            <PackageOpen size={18} aria-hidden="true" className="mr-2" />
+            Apri ricetta
+          </Link>
           <Link to="/pantry" className="flex-1 min-h-11 items-center justify-center rounded-xl border border-[var(--ik-border)] bg-[var(--ik-surface)] px-3 py-2 font-semibold text-[var(--ik-ink)] hover:bg-[var(--ik-mist)]">
             <PackageOpen size={18} aria-hidden="true" className="mr-2" />
             Dispensa
