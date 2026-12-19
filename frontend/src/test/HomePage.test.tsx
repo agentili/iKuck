@@ -919,7 +919,7 @@ describe('HomePage recipe search', () => {
     expect(await screen.findByRole('link', { name: /Sfoglia ricette/ })).toBeVisible();
   });
 
-  it('proposal shows correct status badge for ready / one-missing / inventa', async () => {
+  it('proposal shows correct status badge for ready / one-missing', async () => {
     const user = userEvent.setup();
     // Ready recipe
     seedPantry('pasta, tonno, passata, uova, pancetta'); // multiple proposals
@@ -1069,6 +1069,31 @@ describe('HomePage recipe search', () => {
     // Other ingredients should NOT be added
     const pastaItem = shoppingItems.find(item => item.ingredientId === 'pasta');
     expect(pastaItem).toBeFalsy();
+  });
+
+  it('saves dinner to diary with portions from confirmation stepper', async () => {
+    const user = userEvent.setup();
+    seedPantry('pasta, tonno, passata'); // ready recipe
+    renderHome();
+
+    await user.click(screen.getByRole('button', { name: 'Trova ricette' }));
+    await user.click(await screen.findByRole('button', { name: /Tieni/ }));
+
+    // Change portions in stepper
+    const increaseBtn = screen.getByRole('button', { name: /Aumenta porzioni/ });
+    await user.click(increaseBtn);
+    await user.click(increaseBtn); // 4 servings
+
+    await user.click(screen.getByRole('button', { name: /Conferma/ }));
+
+    // Verify diary entry created with 4 servings
+    const entries = useDinnerDiaryStore.getState().entries;
+    const entry = entries.find(e => e.scope === 'guest' && e.value.text === 'Pasta tonno e pomodoro');
+    expect(entry).toBeTruthy();
+    expect(entry?.value.servings).toBe(4);
+    expect(entry?.value.recipes).toHaveLength(1);
+    expect(entry?.value.recipes[0].title).toBe('Pasta tonno e pomodoro');
+    expect(entry?.value.recipes[0].source).toBe('catalog');
   });
 
   // ===== Persistence tests (unchanged) =====
