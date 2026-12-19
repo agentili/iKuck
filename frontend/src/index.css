@@ -516,7 +516,7 @@ html[data-theme='dark'] .ik-recipe-hero {
 @media (max-width: 320px) {
   /* Ensure page content clears fixed bottom navigation */
   .sous-chef-shell .ik-kitchen-page {
-    padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom) + 2rem);
+    padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom) + 4rem);
   }
 
   /* Prevent word breaking on labels, buttons, CTAs - keep text readable */
