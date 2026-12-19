@@ -12,8 +12,8 @@ const ALLOWED_THEME_COLOR_LINES = [
   {
     path: /(?:^|\/)colorTheme\.ts$/,
     lines: new Set([
-      `const LIGHT_THEME_COLOR = '${LIGHT_THEME_COLOR}';`,
-      `const DARK_THEME_COLOR = '${DARK_THEME_COLOR}';`,
+      `export const LIGHT_THEME_COLOR = '${LIGHT_THEME_COLOR}';`,
+      `export const DARK_THEME_COLOR = '${DARK_THEME_COLOR}';`,
     ]),
   },
   {
@@ -38,14 +38,14 @@ const findColorViolations = (filePath: string, source: string): string[] => sour
   });
 
 const scanSource = (): string[] => Object.entries(SOURCE_FILES)
-  .flatMap(([path, source]) => findColorViolations(path.replace(/^(?:\.\.\/|\.\/)/, ''), source));
+  .flatMap(([path, source]) => findColorViolations(path.replace(/^(?:\.\/|\.\.\/)/, ''), source));
 
 describe('hardcoded color guard', () => {
   it('detects arbitrary hardcoded colors while allowing token references', () => {
     const hex = String.fromCharCode(35, 102, 48, 48, 48, 48);
     const rgb = ['r', 'gb(24 48 40 / 0.5)'].join('');
 
-    expect(findColorViolations('example.tsx', `const markup = \`<div className="bg-[${hex}]" />\`;`)).toHaveLength(1);
+    expect(findColorViolations('example.tsx', `\`const markup = <div className="bg-[${hex}]" />\`;`)).toHaveLength(1);
     expect(findColorViolations('example.tsx', `const style = { boxShadow: '${rgb}' };`)).toHaveLength(1);
     expect(findColorViolations('example.tsx', 'const className = "bg-[var(--ik-surface)]";')).toEqual([]);
   });
