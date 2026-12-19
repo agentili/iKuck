@@ -517,9 +517,10 @@ test.describe('T02 · shell cinque voci', () => {
     await expect(heading(page, 'Ricette per te')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Trova ricette' }).click();
-    const resultsHeading = heading(page, 'Ricette per te');
-    await expect(resultsHeading).toBeVisible();
-    await expect(resultsHeading).toBeFocused();
+    // Chef flow: first proposal shown
+    const proposalTitle = page.getByRole('heading', { name: 'Pasta tonno e pomodoro' });
+    await expect(proposalTitle).toBeVisible();
+    // Scroll to bottom to check layout
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
       window.scrollTo(0, document.documentElement.scrollHeight);
@@ -549,7 +550,8 @@ test.describe('T02 · shell cinque voci', () => {
     expect(bottomGeometry.lastTextLeaf.bottom).toBeLessThanOrEqual(bottomGeometry.navigationTop - 8);
     expect(bottomGeometry.navigationPosition).toBe('fixed');
     expect(bottomGeometry.scrollWidth).toBeLessThanOrEqual(bottomGeometry.clientWidth + 1);
-    const recipeLink = page.getByRole('link', { name: 'Apri Pasta tonno e pomodoro' });
+    // Open recipe from proposal footer
+    const recipeLink = page.getByRole('link', { name: 'Apri ricetta' });
     await expect(recipeLink).toBeVisible();
     await recipeLink.click();
     await expect(page).toHaveURL(/\/recipes\/pasta-tonno-pomodoro/);

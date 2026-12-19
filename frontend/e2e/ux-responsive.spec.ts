@@ -248,7 +248,8 @@ test('il prompt di installazione PWA sta sopra la nav inferiore e non copre l’
 
   const search = page.getByRole('button', { name: 'Trova ricette' });
   await search.click();
-  await expect(page.getByRole('heading', { name: 'Ricette per te' })).toBeVisible();
+  // Chef flow: first proposal shown
+  await expect(page.getByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
 
   // beforeinstallprompt non viene inviato in headless: lo si simula per rendere il banner.
   await page.evaluate(() => {
@@ -269,19 +270,21 @@ test('il prompt di installazione PWA sta sopra la nav inferiore e non copre l’
   const bannerBox = await banner.boundingBox();
   const navigation = page.getByRole('navigation', { name: 'Navigazione principale' });
   const navBox = await navigation.boundingBox();
-  const searchBox = await search.boundingBox();
+  // In Chef flow, primary actions are Tieni/Scarta buttons in proposal footer
+  const tieniButton = page.getByRole('button', { name: 'Tieni' });
+  const tieniBox = await tieniButton.boundingBox();
   expect(bannerBox).not.toBeNull();
   expect(navBox).not.toBeNull();
-  expect(searchBox).not.toBeNull();
+  expect(tieniBox).not.toBeNull();
 
   // Ancorato sopra la barra di navigazione inferiore: bottom = nav-height + safe-area-inset-bottom.
   expect(bannerBox!.y + bannerBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
   // Larghezza piena con margini laterali sul viewport da 390px.
   expect(bannerBox!.x).toBeGreaterThanOrEqual(14);
   expect(bannerBox!.x + bannerBox!.width).toBeLessThanOrEqual(390 - 14);
-  // Non copre il bottone primario dell’action panel.
+  // Non copre il bottone primario dell’action panel (Tieni in Chef flow).
   expect(
-    searchBox!.y + searchBox!.height,
-    `primary action box ${JSON.stringify(searchBox)} overlaps install prompt ${JSON.stringify(bannerBox)}`,
+    tieniBox!.y + tieniBox!.height,
+    `primary action box ${JSON.stringify(tieniBox)} overlaps install prompt ${JSON.stringify(bannerBox)}`,
   ).toBeLessThanOrEqual(bannerBox!.y + 1);
 });
