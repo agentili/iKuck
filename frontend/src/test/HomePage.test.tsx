@@ -2,6 +2,20 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Mock window.scrollTo and document.scrollingElement.scrollTo for ScrollRestoration component
+window.scrollTo = vi.fn();
+if (document.scrollingElement) {
+  document.scrollingElement.scrollTo = vi.fn();
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  window.scrollTo = vi.fn();
+  if (document.scrollingElement) {
+    document.scrollingElement.scrollTo = vi.fn();
+  }
+});
 import type { SavedRecipe } from '@ikuck/shared/dinnerDiary';
 import type { GeneratedRecipe } from '@ikuck/shared/contracts';
 import { DEFAULT_STAPLE_IDS, parseIngredientInput } from '@ikuck/shared/ingredients';
@@ -443,11 +457,15 @@ describe('HomePage recipe search', () => {
       pendingGeneration.resolve(generatedCandidate('Risposta della sessione precedente'));
     });
 
-    await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledTimes(2));
-    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
-    expect(await screen.findByRole('heading', { name: 'Anteprima proprietaria corrente' })).toBeVisible();
-
+    // Pending generation should be ignored - mock still called only once
+    await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledTimes(1));
+    // Dialog should be closed (pending generation ignored)
     expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
+
+    // New click triggers new generation
+    await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
+    await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('heading', { name: 'Anteprima proprietaria corrente' })).toBeVisible();
     expect(screen.queryByText('Risposta della sessione precedente')).not.toBeInTheDocument();
     expect(screen.queryByText('Impossibile generare la ricetta in questo momento.')).not.toBeInTheDocument();
   });
@@ -477,12 +495,15 @@ describe('HomePage recipe search', () => {
       pendingGeneration.resolve(generatedCandidate('Risposta della sessione precedente'));
     });
 
+    // Pending generation should be ignored - mock still called only once
+    await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledTimes(1));
+    // Dialog should be closed (pending generation ignored)
+    expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
+
     // User clicks again after ownership change - this triggers second generation
     await user.click(screen.getByRole('button', { name: 'Genera ricetta da dispensa' }));
     await waitFor(() => expect(generateRecipeFromPantryMock).toHaveBeenCalledTimes(2));
     expect(await screen.findByRole('heading', { name: 'Anteprima proprietaria corrente' })).toBeVisible();
-
-    expect(screen.queryByRole('dialog', { name: 'Anteprima ricetta' })).not.toBeInTheDocument();
     expect(screen.queryByText('Risposta della sessione precedente')).not.toBeInTheDocument();
     expect(screen.queryByText('Impossibile generare la ricetta in questo momento.')).not.toBeInTheDocument();
   });

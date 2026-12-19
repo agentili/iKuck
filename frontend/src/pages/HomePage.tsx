@@ -110,6 +110,7 @@ export default function HomePage() {
   } | null>(null);
   const [generationError, setGenerationError] = useState<{
     owner: AiRecipeCollectionOwner;
+    requestId: number;
     message: string;
   } | null>(null);
   const [generationOperation, setGenerationOperation] = useState<{
@@ -183,11 +184,13 @@ export default function HomePage() {
   }, []);
 
   const visibleGenerationResult = generationResult !== null
+    && generationResult.requestId === generationRequestIdRef.current
     && isSameAiRecipeCollectionOwner(generationResult.owner, currentAiOwner)
     ? generationResult
     : null;
   const generateCandidate = visibleGenerationResult?.response ?? null;
   const generateError = generationError !== null
+    && generationError.requestId === generationRequestIdRef.current
     && isSameAiRecipeCollectionOwner(generationError.owner, currentAiOwner)
     ? generationError.message
     : null;
@@ -398,7 +401,7 @@ export default function HomePage() {
       const ingredientNames = pantryItems.map((item) => item.label).filter(Boolean);
       if (ingredientNames.length === 0) {
         if (isCurrentGeneration()) {
-          setGenerationError({ owner, message: 'Aggiungi almeno un ingrediente alla dispensa prima di generare una ricetta.' });
+          setGenerationError({ owner, requestId, message: 'Aggiungi almeno un ingrediente alla dispensa prima di generare una ricetta.' });
         }
         return;
       }
@@ -413,19 +416,20 @@ export default function HomePage() {
       if (!isCurrentGeneration()) return;
       setGenerationResult({ owner, requestId, response });
     } catch (error) {
-      if (!isCurrentGeneration()) return;
-      if (error instanceof ApiClientError) {
-        setGenerationError({
-          owner,
-          message: error.code === 'ai_generations_disabled'
-            ? 'Le generazioni AI sono temporaneamente disabilitate. Riprova più tardi.'
-            : error.status === 429
-              ? 'Hai raggiunto il limite giornaliero di generazioni. Il limite si resetta a mezzanotte UTC: riprova domani.'
-              : 'Impossibile generare la ricetta in questo momento.',
-        });
-      } else {
-        setGenerationError({ owner, message: 'Impossibile generare la ricetta in questo momento.' });
-      }
+    if (!isCurrentGeneration()) return;
+    if (error instanceof ApiClientError) {
+      setGenerationError({
+        owner,
+        requestId,
+        message: error.code === 'ai_generations_disabled'
+          ? 'Le generazioni AI sono temporaneamente disabilitate. Riprova più tardi.'
+          : error.status === 429
+            ? 'Hai raggiunto il limite giornaliero di generazioni. Il limite si resetta a mezzanotte UTC: riprova domani.'
+            : 'Impossibile generare la ricetta in questo momento.',
+      });
+    } else {
+      setGenerationError({ owner, requestId, message: 'Impossibile generare la ricetta in questo momento.' });
+    }
     } finally {
       if (isCurrentGeneration()) setGenerationOperation(null);
     }
@@ -484,10 +488,11 @@ export default function HomePage() {
       if (error instanceof ApiClientError) {
         setGenerationError({
           owner,
+          requestId: result.requestId,
           message: error.status === 429 ? 'Hai raggiunto il limite giornaliero di salvataggi.' : 'Impossibile salvare la ricetta.',
         });
       } else {
-        setGenerationError({ owner, message: 'Impossibile salvare la ricetta.' });
+        setGenerationError({ owner, requestId: result.requestId, message: 'Impossibile salvare la ricetta.' });
       }
     } finally {
       if (isCurrentSave()) setSaveOperation(null);
