@@ -147,7 +147,9 @@ test('user adds pantry items, requests recipes and opens one', async ({ page }) 
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
   await expect(page.getByText('Pasta', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  const searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   // Chef flow: first proposal shown
   await expect(page.getByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
   await expect(page.getByText('Hai tutto')).toBeVisible();
@@ -165,7 +167,9 @@ test('verified local recipe imagery is labelled and remains available offline wi
   await page.getByLabel('Ingredienti presenti').fill('uova, passata, aglio');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  const searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   // Chef flow: first proposal shown
   await expect(page.getByRole('heading', { name: 'Uova al pomodoro' })).toBeVisible();
   const photoAlt = /immagine generata con AI, illustrativa/i;
@@ -196,7 +200,9 @@ test('pantry survives reload and extended mode names one missing ingredient', as
   await openPantryInventory(page);
   await expect(page.getByText('Pancetta', { exact: true })).toBeVisible();
   await page.getByLabel('Anche con 1 ingrediente in più').check();
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  const searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   // Chef flow: first proposal with one missing
   await expect(page.getByText('Ti manca solo: Parmigiano')).toBeVisible();
 });
@@ -297,12 +303,16 @@ test('local suggestions refresh after pantry and diet changes', async ({ page })
 
   await page.getByLabel('Ingredienti presenti').fill('pasta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  let searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   // Chef flow: first proposal (likely none with just pasta, or one-missing)
   // Add more ingredients and search again
   await page.getByLabel('Ingredienti presenti').fill('tonno, passata, ceci, aglio, melanzane, basilico, uova');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   // Should have proposals now
   await expect(page.getByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
   // Scarta to see next proposal (simulates "Altre idee")
@@ -311,7 +321,9 @@ test('local suggestions refresh after pantry and diet changes', async ({ page })
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Dieta').selectOption('vegan');
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   // Pasta tonno e pomodoro should not appear (not vegan)
   await expect(page.getByText('Pasta tonno e pomodoro')).toHaveCount(0);
 
@@ -327,7 +339,9 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
 
   await page.getByLabel('Ingredienti presenti').fill('pasta, tonno, passata');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  let searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   await expect(page.getByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
   // Check nutrition summary in proposal
   await expect(page.getByRole('heading', { name: 'Nutrizione stimata per porzione' })).toBeVisible();
@@ -338,28 +352,36 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Dieta').selectOption('vegetarian');
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   await expect(page.getByText('Pasta tonno e pomodoro')).toHaveCount(0);
 
   // Back to omnivore - should show again
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Dieta').selectOption('omnivore');
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   await expect(page.getByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
 
   // Exclude fish - should not show
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Escludi pesce').check();
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   await expect(page.getByText('Pasta tonno e pomodoro')).toHaveCount(0);
 
   // Uncheck fish exclusion - should show again
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Escludi pesce').uncheck();
-  await page.getByRole('button', { name: 'Trova ricette' }).click();
+  searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  await expect(searchBtn).toBeEnabled();
+  await searchBtn.click();
   await expect(page.getByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
 });
 
@@ -443,7 +465,10 @@ test('activity records cooking, preferences and private notes offline', async ({
   // Tieni -> conferma
   await page.getByRole('button', { name: 'Tieni' }).click();
   await expect(page.getByRole('heading', { name: 'Conferma cena leggera' })).toBeVisible();
-  await page.getByLabel('Porzioni cucinate').fill('1');
+  // Set servings to 1 using the stepper buttons
+  const decreaseBtn = page.getByRole('button', { name: /Diminuisci porzioni/ });
+  await expect(decreaseBtn).toBeEnabled();
+  await decreaseBtn.click();
   await page.getByLabel('Nessun ingrediente della dispensa utilizzato').check();
   await page.getByRole('button', { name: 'Conferma' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Cena registrata. Nessun ingrediente della dispensa è stato scalato.' })).toBeVisible();

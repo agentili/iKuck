@@ -242,7 +242,7 @@ test('il prompt di installazione PWA sta sopra la nav inferiore e non copre l’
   await quickAdd.click();
   const dialog = page.getByRole('dialog', { name: 'Aggiungi ingredienti' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('combobox', { name: 'Ingredienti presenti' }).fill('pasta, pomodoro');
+  await dialog.getByRole('combobox', { name: 'Ingredienti presenti' }).fill('pasta, tonno, passata');
   await dialog.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await expect(page.getByText('Pasta', { exact: true })).toBeVisible();
 

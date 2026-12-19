@@ -519,6 +519,11 @@ html[data-theme='dark'] .ik-recipe-hero {
     padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom) + 4rem);
   }
 
+  /* Add bottom padding to shell to reserve space for fixed bottom navigation */
+  .sous-chef-shell {
+    padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom));
+  }
+
   /* Prevent word breaking on labels, buttons, CTAs - keep text readable */
   .sous-chef-shell .ik-kitchen-page .ik-eyebrow,
   .sous-chef-shell .ik-kitchen-page .ik-page-intro h1,
