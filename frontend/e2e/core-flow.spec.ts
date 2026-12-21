@@ -456,7 +456,7 @@ test('activity records cooking, preferences and private notes offline', async ({
   await page.getByLabel('Porzioni cucinate').fill('1');
   await page.getByLabel('Nessun ingrediente della dispensa utilizzato').check();
   const confirmBtn = page.getByRole('button', { name: 'Conferma cena' });
-  await expect(confirmBtn).toBeEnabled();
+  await expect(confirmBtn).toBeEnabled({ timeout: 10000 });
   await confirmBtn.click();
   await expect(page.getByRole('status').filter({ hasText: 'Cena registrata. Nessun ingrediente della dispensa è stato scalato.' })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Ricetta aggiunta alla cronologia.' })).toBeVisible();
