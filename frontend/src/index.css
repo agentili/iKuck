@@ -516,12 +516,12 @@ html[data-theme='dark'] .ik-recipe-hero {
 @media (max-width: 320px) {
   /* Ensure page content clears fixed bottom navigation */
   .sous-chef-shell .ik-kitchen-page {
-    padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom) + 4rem);
+    padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom) + 6rem);
   }
 
   /* Add bottom padding to shell to reserve space for fixed bottom navigation */
   .sous-chef-shell {
-    padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom) + 2rem);
   }
 
   /* Prevent word breaking on labels, buttons, CTAs - keep text readable */

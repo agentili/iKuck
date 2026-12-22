@@ -56,6 +56,7 @@ export default function ChefProposal({ suggestion, onScarta, onTieni, isLastProp
     ? `/recipes/${suggestion.recipe.id}`
     : `/recipes/${encodeURIComponent(suggestion.recipe.diary.savedRecipeId)}?scope=${encodeURIComponent(suggestion.recipe.diary.scope)}`;
   // Status: ready (no missing), one-missing (one missing easy-to-find)
+  // 'inventa' state reserved for future AI-generated proposals (not wired in this scope)
   const status = missingLabel ? 'one-missing' : 'ready';
 
   return (
