@@ -40,7 +40,7 @@ export const createPlaywrightConfig = (env: NodeJS.ProcessEnv = process.env): Pl
     fullyParallel: true,
     retries: 0,
     forbidOnly: true,
-    reporter: 'list',
+    reporter: process.env.CI ? [['github'], ['list']] : 'list',
     use: {
       baseURL,
       trace: 'retain-on-failure',

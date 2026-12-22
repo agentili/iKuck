@@ -242,15 +242,12 @@ test('il prompt di installazione PWA sta sopra la nav inferiore e non copre l’
   await quickAdd.click();
   const dialog = page.getByRole('dialog', { name: 'Aggiungi ingredienti' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('combobox', { name: 'Ingredienti presenti' }).fill('pasta, pomodoro');
+  await dialog.getByRole('combobox', { name: 'Ingredienti presenti' }).fill('pasta, tonno, passata');
   await dialog.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await expect(page.getByText('Pasta', { exact: true })).toBeVisible();
 
-  const search = page.getByRole('button', { name: 'Trova ricette' });
-  await search.click();
-  await expect(page.getByRole('heading', { name: 'Ricette per te' })).toBeVisible();
-
-  // beforeinstallprompt non viene inviato in headless: lo si simula per rendere il banner.
+  // Simulate beforeinstallprompt BEFORE navigating to Chef proposal
+  // The install prompt typically appears on the kitchen page, not the proposal page
   await page.evaluate(() => {
     const event = new Event('beforeinstallprompt', { cancelable: true, bubbles: true });
     Object.defineProperty(event, 'prompt', { value: () => Promise.resolve(), configurable: true });
@@ -269,19 +266,21 @@ test('il prompt di installazione PWA sta sopra la nav inferiore e non copre l’
   const bannerBox = await banner.boundingBox();
   const navigation = page.getByRole('navigation', { name: 'Navigazione principale' });
   const navBox = await navigation.boundingBox();
-  const searchBox = await search.boundingBox();
+  // Primary action on kitchen page is the "Trova ricette" button
+  const searchButton = page.getByRole('button', { name: 'Trova ricette' });
+  const searchBox = await searchButton.boundingBox();
   expect(bannerBox).not.toBeNull();
   expect(navBox).not.toBeNull();
   expect(searchBox).not.toBeNull();
 
-  // Ancorato sopra la barra di navigazione inferiore: bottom = nav-height + safe-area-inset-bottom.
+  // Anchored above the bottom navigation bar: bottom = nav-height + safe-area-inset-bottom.
   expect(bannerBox!.y + bannerBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
-  // Larghezza piena con margini laterali sul viewport da 390px.
+  // Full width with side margins on 390px viewport.
   expect(bannerBox!.x).toBeGreaterThanOrEqual(14);
   expect(bannerBox!.x + bannerBox!.width).toBeLessThanOrEqual(390 - 14);
-  // Non copre il bottone primario dell’action panel.
+  // Does not cover the primary action button (Trova ricette).
   expect(
     searchBox!.y + searchBox!.height,
-    `primary action box ${JSON.stringify(searchBox)} overlaps install prompt ${JSON.stringify(bannerBox)}`,
+    `primary action box ${JSON.stringify(searchBox)} overlaps install prompt ${JSON.stringify(bannerBox)}`
   ).toBeLessThanOrEqual(bannerBox!.y + 1);
 });

@@ -515,7 +515,16 @@ html[data-theme='dark'] .ik-recipe-hero {
 /* 320px viewport: aggressive compaction for very narrow screens (works at any zoom level) */
 @media (max-width: 320px) {
   /* Ensure page content clears fixed bottom navigation */
+  .sous-chef-main:has(.ik-kitchen-page) {
+    padding-top: 1rem;
+  }
+
   .sous-chef-shell .ik-kitchen-page {
+    padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom) + 6rem);
+  }
+
+  /* Add bottom padding to shell to reserve space for fixed bottom navigation */
+  .sous-chef-shell {
     padding-bottom: calc(var(--ik-nav-height) + env(safe-area-inset-bottom) + 2rem);
   }
 

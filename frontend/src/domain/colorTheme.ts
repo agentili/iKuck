@@ -4,8 +4,8 @@ export type ColorThemePreference = 'light' | 'dark' | 'system';
 
 const COLOR_THEME_PREFERENCE_KEY = 'ikuck-color-theme';
 const SYSTEM_COLOR_SCHEME_QUERY = '(prefers-color-scheme: dark)';
-const LIGHT_THEME_COLOR = '#247A4A';
-const DARK_THEME_COLOR = '#101613';
+export const LIGHT_THEME_COLOR = '#247A4A';
+export const DARK_THEME_COLOR = '#101613';
 
 let sessionColorThemePreference: ColorThemePreference | null = null;
 let sessionPreferencePersistenceFailed = false;

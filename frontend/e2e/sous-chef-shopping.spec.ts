@@ -123,6 +123,7 @@ for (const { width, theme } of [
     await expectReachable(page, 'main [aria-label="Origine della lista"] button[aria-pressed="false"]');
     await page.getByRole('button', { name: 'iKuck', exact: true }).click();
     await expect(page.locator('li[data-state="purchased"]')).toContainText('Uova fresche');
+    await page.waitForFunction(() => 'serviceWorker' in navigator && navigator.serviceWorker.controller !== null);
     await context.setOffline(true);
     await page.reload();
     // A Workbox-cached reload exercises IndexedDB rather than an in-memory Zustand snapshot.

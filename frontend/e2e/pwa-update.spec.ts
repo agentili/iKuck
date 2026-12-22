@@ -141,7 +141,7 @@ let pwaServer: PwaServer;
 
 test.beforeAll(async () => {
   // Two complete TypeScript/Vite builds can exceed Playwright's default 30s hook timeout.
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   await rm(buildRoot, { recursive: true, force: true });
   await mkdir(buildRoot, { recursive: true });
   await runBuild(buildA, 'build-a');
