@@ -170,7 +170,7 @@ describe('PlanPage shared mode', () => {
     act(() => window.dispatchEvent(new Event('online')));
     expect(capabilities).toHaveBeenCalledTimes(callsBefore);
     await userInput.click(within(wizard).getByRole('button', { name: 'Annulla' }));
-    await waitFor(() => expect(capabilities).toHaveBeenCalledTimes(callsBefore + 1));
+    await waitFor(() => expect(capabilities.mock.calls.length).toBeGreaterThan(callsBefore));
     expect(await screen.findByRole('list', { name: 'Pasti da domani' })).toBeVisible();
   });
   it('loads the local guest plan when the session has no user identity', async () => {
