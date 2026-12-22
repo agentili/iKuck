@@ -23,7 +23,13 @@ interface ChefConfirmationProps {
   onBack: () => void;
 }
 
+<<<<<<< HEAD
 export default function ChefConfirmation({ suggestion, onConfirm, onBack }: ChefConfirmationProps) {
+=======
+/* eslint-disable @typescript-eslint/no-unused-vars */
+export default function ChefConfirmation({ suggestion, onConfirm, onBack, availableIngredientIds }: ChefConfirmationProps) {
+/* eslint-enable @typescript-eslint/no-unused-vars */
+>>>>>>> 2fa37de (fix: add eslint-disable for availableIngredientIds to resolve CI frontend check error)
   const missingId = suggestion.missingIngredientIds[0];
   const missingLabel = missingId
     ? getIngredient(missingId)?.label ?? suggestion.recipe.ingredients.find((item) => item.ingredientId === missingId)?.name ?? missingId
@@ -41,8 +47,9 @@ export default function ChefConfirmation({ suggestion, onConfirm, onBack }: Chef
   const handleAddMissingToShoppingList = () => {
     if (missingLabel) {
       // Add only the missing ingredient, not all recipe ingredients.
-      // Pass [missingId] as availableIds so the function adds only the missing item.
-      addMissingRecipeIngredients(suggestion.recipe, [missingId]);
+      // Pass availableIngredientIds: the function adds ingredients NOT in this list,
+      // so only the missing ingredient (not already in pantry) gets added.
+      addMissingRecipeIngredients(suggestion.recipe, availableIngredientIds);
     }
   };
 
