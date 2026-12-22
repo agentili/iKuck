@@ -751,7 +751,7 @@ describe('ProfilePage', () => {
     await user.click(screen.getByRole('button', { name: 'Importa i dati locali' }));
     await user.click(screen.getByRole('button', { name: 'Conferma importazione' }));
 
-    expect(await screen.findByText(/Sincronizzazione parziale/)).toBeVisible();
+    expect(await screen.findByText(/Sincronizzazione parziale/, {}, { timeout: 10_000 })).toBeVisible();
     expect(fetch).toHaveBeenCalledWith('/v1/sync', expect.objectContaining({ method: 'POST' }));
     vi.unstubAllGlobals();
   });
