@@ -148,6 +148,8 @@ test('user adds pantry items, requests recipes and opens one', async ({ page }) 
   await openPantryInventory(page);
   await expect(page.getByText('Pasta', { exact: true })).toBeVisible();
   const searchBtn = page.getByRole('button', { name: 'Trova ricette' });
+  // Navigate to kitchen page to find 'Trova ricette' button
+  await goToKitchen(page)
   await expect(searchBtn).toBeEnabled({ timeout: 10000 });
   await searchBtn.click();
   // Chef flow: first proposal shown
