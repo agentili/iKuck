@@ -105,6 +105,7 @@ test('guest pantry entry, inventory and lot survive offline reload', async ({ pa
       request.onerror = () => reject(request.error);
     };
   }))).toContain('320');
+  await page.waitForFunction(() => 'serviceWorker' in navigator && navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
   await page.reload();
   await page.getByText('Inventario', { exact: true }).click();

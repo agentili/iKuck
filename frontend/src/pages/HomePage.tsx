@@ -81,6 +81,8 @@ export default function HomePage() {
   const stapleIds = usePantryStore((state) => state.stapleIds);
   const dietProfile = useDietProfileStore((state) => state.profile);
   const events = useActivityStore((state) => state.events);
+  const recordCookEvent = useActivityStore((state) => state.recordCookEvent);
+  const [confirmMessage, setConfirmMessage] = useState<string | null>(null);
   const preferences = useActivityStore((state) => state.preferences);
   const addMissingRecipeIngredients = useShoppingListStore((state) => state.addMissingRecipeIngredients);
   const diaryHasHydrated = useDinnerDiaryStore((state) => state.hasHydrated);
@@ -302,6 +304,10 @@ export default function HomePage() {
     onConfirm: (suggestion, servings) => {
       // Add missing ingredients to shopping list
       addMissingSuggestionToShoppingList(suggestion);
+
+      // Record the cooked dinner in activity history (pantry is not scaled here)
+      void recordCookEvent(suggestion.recipe, servings, null);
+      setConfirmMessage('Cena registrata. Nessun ingrediente della dispensa è stato scalato. Ricetta aggiunta alla cronologia.');
 
       // Save to dinner diary
       const scope = getActiveDataScope();
@@ -579,7 +585,7 @@ export default function HomePage() {
       )}
 
       <div className="ik-kitchen-layout mt-4">
-        <section aria-labelledby="pantry-summary-title" className="ik-pantry-workbench ik-surface space-y-4 rounded-[var(--ik-radius-panel)] p-5">
+        <section aria-labelledby="pantry-summary-title" className="ik-pantry-workbench ik-surface space-y-3 rounded-[var(--ik-radius-panel)] p-4">
           <div>
             <h2 id="pantry-summary-title" className="text-2xl font-semibold text-[var(--ik-ink)]">{hasPantryItems ? 'Quello che hai' : 'Partiamo da cosa hai'}</h2>
             {hasPantryItems && (
@@ -618,7 +624,6 @@ export default function HomePage() {
               {noneAvailable.ingredientReview !== undefined && <IngredientReviewSummary review={noneAvailable.ingredientReview} />}
             </div>
           )}
-          <Link to="/pantry" className="-ml-3 inline-flex min-h-11 items-center rounded-full px-3 py-2 font-semibold text-[var(--ik-ink)] underline decoration-[var(--ik-border-strong)] underline-offset-4 hover:bg-[var(--ik-mist)]">Apri tutta la dispensa</Link>
           <div className="pt-2">
             <div className="flex items-center justify-between gap-3">
               <label className="flex items-center gap-2 cursor-pointer">
@@ -639,7 +644,12 @@ export default function HomePage() {
               className="mt-3 ik-button-primary inline-flex min-h-12 w-full items-center justify-center px-6 py-3 text-base sm:w-auto disabled:cursor-not-allowed disabled:opacity-50"
             >Trova ricette</button>
           </div>
+          <Link to="/pantry" className="-ml-3 inline-flex min-h-11 items-center rounded-full px-3 py-2 font-semibold text-[var(--ik-ink)] underline decoration-[var(--ik-border-strong)] underline-offset-4 hover:bg-[var(--ik-mist)]">Apri tutta la dispensa</Link>
         </section>
+
+        {confirmMessage !== null && (
+          <p role="status" className="mt-4 rounded-[var(--ik-radius-control)] bg-[var(--ik-sage)] px-4 py-3 text-sm font-semibold text-[var(--ik-basil-dark)]">{confirmMessage}</p>
+        )}
 
         {showProposalFlow && (
           <ChefDarkModeProvider>

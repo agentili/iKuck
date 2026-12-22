@@ -4,9 +4,9 @@
     "height": 844,
     "viewport": 390,
     "content": 390,
-    "searchBottom": 648.6875,
-    "navigationTop": 799,
-    "gap": 150.3125
+    "searchBottom": 524,
+    "navigationTop": 779,
+    "gap": 255
   },
   {
     "width": 320,
@@ -26,12 +26,12 @@
     },
     "main": {
       "x": 0,
-      "y": 96,
+      "y": 32,
       "width": 320,
-      "height": 997.953125,
-      "top": 96,
+      "height": 931.78125,
+      "top": 32,
       "right": 320,
-      "bottom": 1093.953125,
+      "bottom": 963.78125,
       "left": 0
     }
   },
@@ -43,22 +43,22 @@
     "content": 768,
     "nav": {
       "x": 0,
-      "y": 855,
+      "y": 835,
       "width": 768,
-      "height": 45,
-      "top": 855,
+      "height": 65,
+      "top": 835,
       "right": 768,
       "bottom": 900,
       "left": 0
     },
     "main": {
       "x": 0,
-      "y": 64,
+      "y": 60,
       "width": 768,
       "height": 900,
-      "top": 64,
+      "top": 60,
       "right": 768,
-      "bottom": 964,
+      "bottom": 960,
       "left": 0
     }
   },
@@ -69,24 +69,24 @@
     "viewport": 1280,
     "content": 1280,
     "nav": {
-      "x": 0,
-      "y": 855,
-      "width": 1280,
-      "height": 45,
-      "top": 855,
-      "right": 1280,
-      "bottom": 900,
-      "left": 0
+      "x": 20,
+      "y": 76,
+      "width": 200,
+      "height": 272,
+      "top": 76,
+      "right": 220,
+      "bottom": 348,
+      "left": 20
     },
     "main": {
-      "x": 256,
-      "y": 64,
+      "x": 376,
+      "y": 60,
       "width": 768,
       "height": 900,
-      "top": 64,
-      "right": 1024,
-      "bottom": 964,
-      "left": 256
+      "top": 60,
+      "right": 1144,
+      "bottom": 960,
+      "left": 376
     }
   },
   {
@@ -96,24 +96,24 @@
     "viewport": 1440,
     "content": 1440,
     "nav": {
-      "x": 0,
-      "y": 855,
-      "width": 1440,
-      "height": 45,
-      "top": 855,
-      "right": 1440,
-      "bottom": 900,
-      "left": 0
+      "x": 20,
+      "y": 76,
+      "width": 200,
+      "height": 272,
+      "top": 76,
+      "right": 220,
+      "bottom": 348,
+      "left": 20
     },
     "main": {
-      "x": 336,
-      "y": 64,
+      "x": 456,
+      "y": 60,
       "width": 768,
       "height": 900,
-      "top": 64,
-      "right": 1104,
-      "bottom": 964,
-      "left": 336
+      "top": 60,
+      "right": 1224,
+      "bottom": 960,
+      "left": 456
     }
   }
 ]
