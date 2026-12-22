@@ -41,8 +41,8 @@ export default function ChefConfirmation({ suggestion, onConfirm, onBack }: Chef
   const handleAddMissingToShoppingList = () => {
     if (missingLabel) {
       // Add only the missing ingredient, not all recipe ingredients.
-      // Pass [missingLabel] as availableIds so the function adds only this one item.
-      addMissingRecipeIngredients(suggestion.recipe, [missingLabel]);
+      // Pass [missingId] as availableIds so the function adds only the missing item.
+      addMissingRecipeIngredients(suggestion.recipe, [missingId]);
     }
   };
 
