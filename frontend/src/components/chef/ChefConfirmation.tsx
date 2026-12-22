@@ -21,10 +21,9 @@ interface ChefConfirmationProps {
   suggestion: RecipeSuggestion;
   onConfirm: (servings: number) => void;
   onBack: () => void;
-  availableIngredientIds: string[];
 }
 
-export default function ChefConfirmation({ suggestion, onConfirm, onBack, availableIngredientIds }: ChefConfirmationProps) {
+export default function ChefConfirmation({ suggestion, onConfirm, onBack }: ChefConfirmationProps) {
   const missingId = suggestion.missingIngredientIds[0];
   const missingLabel = missingId
     ? getIngredient(missingId)?.label ?? suggestion.recipe.ingredients.find((item) => item.ingredientId === missingId)?.name ?? missingId
@@ -41,7 +40,7 @@ export default function ChefConfirmation({ suggestion, onConfirm, onBack, availa
 
   const handleAddMissingToShoppingList = () => {
     if (missingLabel) {
-      addMissingRecipeIngredients(suggestion.recipe, availableIngredientIds);
+      addMissingRecipeIngredients(suggestion.recipe, [missingLabel]);
     }
   };
 
