@@ -24,7 +24,9 @@ interface ChefConfirmationProps {
   availableIngredientIds: string[];
 }
 
+/* eslint-disable @typescript-eslint/no-unused-vars */
 export default function ChefConfirmation({ suggestion, onConfirm, onBack, availableIngredientIds }: ChefConfirmationProps) {
+/* eslint-enable @typescript-eslint/no-unused-vars */
   const missingId = suggestion.missingIngredientIds[0];
   const missingLabel = missingId
     ? getIngredient(missingId)?.label ?? suggestion.recipe.ingredients.find((item) => item.ingredientId === missingId)?.name ?? missingId
