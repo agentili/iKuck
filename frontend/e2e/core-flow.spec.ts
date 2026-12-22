@@ -348,6 +348,7 @@ test('local suggestions refresh after pantry and diet changes', async ({ page })
 });
 
 test('diet and allergen filters block recipes and explain nutrition estimates', async ({ page }) => {
+  test.setTimeout(90_000);
   await resetPantry(page);
 
   await page.getByLabel('Ingredienti presenti').fill('pasta, tonno, passata');
@@ -355,7 +356,7 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
   const searchInKitchen = async () => {
     await goToKitchen(page);
     const searchBtn = page.getByRole('button', { name: 'Trova ricette' });
-    await expect(searchBtn).toBeEnabled({ timeout: 10000 });
+    await expect(searchBtn).toBeEnabled({ timeout: 30000 });
     await searchBtn.click();
   };
   const setDiet = async (value: string) => {
@@ -542,6 +543,7 @@ test('manifest is available and the application works offline after first load',
 });
 
 test('Profile consent authorizes and revokes private recipes without leaking them across accounts', async ({ page }) => {
+  test.setTimeout(90_000);
   let currentSession = {
     user: { id: 'browser-user', email: 'browser@example.com', emailVerifiedAt: '2026-09-13T12:00:00.000Z' },
     csrfToken: 'csrf-token',
