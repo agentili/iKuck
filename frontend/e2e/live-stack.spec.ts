@@ -39,7 +39,7 @@ test('registers, verifies, logs in, synchronizes and logs out against the live s
   await expect(page.getByRole('heading', { name: 'Il tuo profilo' })).toBeVisible();
 
   await page.goto('/pantry');
-  await page.getByLabel('Ingredienti presenti').fill('pasta');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await page.getByRole('link', { name: 'Profilo' }).click();
   await page.getByRole('button', { name: 'Importa i dati locali' }).click();

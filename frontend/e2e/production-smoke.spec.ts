@@ -18,7 +18,7 @@ test.describe('production target smoke checks', () => {
 
     await page.getByRole('link', { name: 'Dispensa', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'La tua dispensa' })).toBeVisible();
-    await page.getByLabel('Ingredienti presenti').fill('pasta');
+    await page.getByLabel('Cerca e aggiungi').fill('pasta');
     await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
     await expect(page.getByText('Pasta', { exact: true })).toBeVisible();
 
@@ -44,7 +44,7 @@ test.describe('production target smoke checks', () => {
     await expect(page.getByRole('heading', { name: 'Il tuo profilo' })).toBeVisible();
 
     await page.goto('/pantry');
-    await page.getByLabel('Ingredienti presenti').fill('pasta');
+    await page.getByLabel('Cerca e aggiungi').fill('pasta');
     await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
     await page.getByRole('link', { name: 'Profilo', exact: true }).click();
     await page.getByRole('button', { name: 'Importa i dati locali' }).click();

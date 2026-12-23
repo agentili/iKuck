@@ -6,7 +6,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 320, height: 760 });
     await installOfflineBackend(page, { serviceWorkers: 'allow' });
     await page.goto('/pantry');
-    await expect(page.getByLabel('Ingredienti presenti')).toBeVisible();
+    await expect(page.getByLabel('Cerca e aggiungi')).toBeVisible();
     if (await page.getByText('Inventario', { exact: true }).count() === 0) {
       test.skip(true, 'Sous-Chef build required');
     }
@@ -20,7 +20,7 @@ for (const theme of ['light', 'dark'] as const) {
     );
     expect(await fitsViewport()).toBe(true);
 
-    await page.getByLabel('Ingredienti presenti').fill('pasta');
+    await page.getByLabel('Cerca e aggiungi').fill('pasta');
     await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
     await page.getByText('Preferenze e scadenze', { exact: true }).click();
     await page.getByText('Dettagli lotti', { exact: true }).click();

@@ -300,12 +300,12 @@ test('supports a 320px viewport and a 200% text-zoom equivalent without horizont
 test('keeps pantry recipe action compact at 200% text zoom', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/pantry');
-  await page.getByLabel('Ingredienti presenti').fill('pasta');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
 
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-  const recipeAction = page.getByRole('link', { name: 'Vai alle ricette' });
+  const recipeAction = page.getByRole('link', { name: 'Trova ricette' });
   await recipeAction.scrollIntoViewIfNeeded();
   const recipeActionBox = await recipeAction.boundingBox();
 
@@ -396,7 +396,7 @@ test('keeps common mobile actions comfortably tappable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
 
   await page.goto('/pantry');
-  await page.getByLabel('Ingredienti presenti').fill('pasta');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
   const removeIngredientBox = await page.getByRole('button', { name: 'Rimuovi Pasta' }).boundingBox();

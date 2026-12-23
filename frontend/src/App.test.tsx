@@ -109,7 +109,7 @@ describe('App synchronization lifecycle', () => {
     const { unmount } = render(<App />);
     await screen.findByRole('heading', { name: 'La tua dispensa' });
     act(() => usePantryStore.setState({ hasHydrated: true, pantryItems: [{ id: 'pasta', label: 'Pasta privata', known: true }] }));
-    await userEvent.click(screen.getByText('Inventario', { exact: true }));
+    // Inventory is now visible by default (disclosure open), no need to click to open
     expect(screen.getByText('Pasta privata')).toBeVisible();
     let release: (() => void) | undefined;
     const held = new Promise<void>((resolve) => { release = resolve; });
@@ -128,8 +128,8 @@ describe('App synchronization lifecycle', () => {
     }
   });
 
-  it('hides the previous account’s routes during a new account’s unresolved House bootstrap', async () => {
-    const user = userEvent.setup();
+  it('hides the previous account\u2019s routes during a new account\u2019s unresolved House bootstrap', async () => {
+    userEvent.setup();
     useAuthStore.setState({ user: verifiedUser, csrfToken: 'csrf-1' });
     const { rerender } = render(<App />);
     await waitFor(() => expect(syncVerifiedSession).toHaveBeenCalledOnce());
@@ -144,8 +144,8 @@ describe('App synchronization lifecycle', () => {
     await screen.findByRole('heading', { name: 'La tua dispensa' });
 
     const inventorySummary = screen.getByText('Inventario', { exact: true });
-    expect(inventorySummary.closest('details')).not.toHaveAttribute('open');
-    await user.click(inventorySummary);
+    // Inventory disclosure is now open by default
+    expect(inventorySummary.closest('details')).toHaveAttribute('open');
     expect(screen.getByText('Pasta privata')).toBeVisible();
 
     useAuthStore.setState({ user: { ...verifiedUser, id: 'user-2', email: 'other@example.com' }, csrfToken: 'csrf-2' });
@@ -424,7 +424,7 @@ describe('App synchronization lifecycle', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: 'La tua dispensa' })).toBeVisible();
-    expect(screen.getByLabelText('Ingredienti presenti')).toBeVisible();
+    expect(screen.getByLabelText('Cerca e aggiungi')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Dispensa' })).toHaveAttribute('href', '/pantry');
     expect(screen.getByRole('link', { name: 'Dispensa' })).toHaveAttribute('aria-current', 'page');
 
@@ -442,7 +442,7 @@ describe('App synchronization lifecycle', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: getHomeHeading() })).toBeVisible();
-    expect(screen.queryByLabelText('Ingredienti presenti')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Cerca e aggiungi')).not.toBeInTheDocument();
 
     expect(screen.queryByRole('group', { name: 'Prosegui in cucina' })).not.toBeInTheDocument();
     const navigation = screen.getByRole('navigation', { name: 'Navigazione principale' });
