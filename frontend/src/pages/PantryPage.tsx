@@ -462,7 +462,7 @@ export default function PantryPage() {
           {pantryItems.length > 0 ? pantryItems.length === 1 ? "1 ingrediente" : pantryItems.length + " ingredienti" : "Dispensa vuota"}</li>
       </ul>
       <Link
-        to="/"
+        to="/cucina"
         className="ik-button-primary flex min-h-8 w-full min-w-0 flex-col items-center justify-center gap-0 px-2 py-0 text-center text-sm font-bold leading-snug sm:inline-flex sm:w-auto sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-base"
         aria-disabled={pantryItems.length === 0}
       >
