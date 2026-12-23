@@ -109,7 +109,7 @@ describe('App synchronization lifecycle', () => {
     const { unmount } = render(<App />);
     await screen.findByRole('heading', { name: 'La tua dispensa' });
     act(() => usePantryStore.setState({ hasHydrated: true, pantryItems: [{ id: 'pasta', label: 'Pasta privata', known: true }] }));
-    await userEvent.click(screen.getByText('Inventario', { exact: true }));
+    // Inventory is now visible by default (disclosure open), no need to click to open
     expect(screen.getByText('Pasta privata')).toBeVisible();
     let release: (() => void) | undefined;
     const held = new Promise<void>((resolve) => { release = resolve; });
@@ -144,8 +144,8 @@ describe('App synchronization lifecycle', () => {
     await screen.findByRole('heading', { name: 'La tua dispensa' });
 
     const inventorySummary = screen.getByText('Inventario', { exact: true });
-    expect(inventorySummary.closest('details')).not.toHaveAttribute('open');
-    await user.click(inventorySummary);
+    // Inventory disclosure is now open by default
+    expect(inventorySummary.closest('details')).toHaveAttribute('open');
     expect(screen.getByText('Pasta privata')).toBeVisible();
 
     useAuthStore.setState({ user: { ...verifiedUser, id: 'user-2', email: 'other@example.com' }, csrfToken: 'csrf-2' });

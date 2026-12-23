@@ -1,4 +1,4 @@
-import { ChefHat, Plus, X, ArrowRight, PackageOpen } from 'lucide-react';
+import { ChefHat, Plus, X, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { getIngredient, inferIngredientCategory, parseIngredientInput, registerIngredient, type IngredientCategory } from '@ikuck/shared/ingredients';
@@ -102,7 +102,7 @@ const pantryCopySummary = (copy: PantrySnapshotConflictCopy): string => {
 
 function InventoryDisclosure({ children, count }: { children: ReactNode; count: number }) {
   return (
-    <details className="ik-disclosure mb-6 max-w-3xl min-w-0 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-5">
+    <details className="ik-disclosure mb-6 max-w-3xl min-w-0 rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-surface)] p-4 sm:p-5" open>
       <summary className="flex min-h-11 flex-wrap gap-2 font-bold">
         <span>Inventario</span>
         <span className="text-sm font-semibold text-[var(--ik-ink-muted)]">
@@ -131,20 +131,6 @@ function CategoryChip({ label, onRemove, known = true }: { label: string; onRemo
         <span style={{ position: 'absolute', left: '-10000px', top: 'auto', width: '1px', height: '1px', overflow: 'hidden' }}>Rimuovi {label}</span>
       </button>
     </li>
-  );
-}
-
-function EmptyPantryState() {
-  return (
-    <div className="rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-6 text-center">
-      <div className="mx-auto mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--ik-surface)] text-[var(--ik-ink-muted)]">
-        <PackageOpen size={32} aria-hidden="true" />
-      </div>
-      <h3 className="text-lg font-bold text-[var(--ik-ink)]">Dispensa vuota</h3>
-      <p className="mt-2 text-sm leading-relaxed text-[var(--ik-ink-muted)]">
-        Aggiungi i primi ingredienti per iniziare a cucinare.
-      </p>
-    </div>
   );
 }
 
@@ -452,10 +438,10 @@ export default function PantryPage() {
   const showSearchSuggestions = searchSuggestionsOpen && searchSuggestions.length > 0 && searchQuery.trim().length >= 2;
   const activeSearchSuggestion = activeSearchSuggestionIndex >= 0 ? searchSuggestions[activeSearchSuggestionIndex] : undefined;
 
-  const inventory = pantryItems.length > 0 ? (
+  const inventory = (
     <>
-      <ul aria-label="La tua dispensa" className="space-y-4">
-        {groupedPantryItems.map((group) => (
+      <ul aria-label="La tua dispensa" className="space-y-4" role="list">
+        {pantryItems.length > 0 && groupedPantryItems.map((group) => (
           <li key={group.key} className="space-y-2">
             <h3 className="text-sm font-bold text-[var(--ik-basil-dark)] uppercase tracking-wide">
               {group.label}
@@ -472,28 +458,18 @@ export default function PantryPage() {
             </ul>
           </li>
         ))}
+        <li className="text-sm text-[var(--ik-ink-muted)] empty-state">
+          {pantryItems.length > 0 ? pantryItems.length === 1 ? "1 ingrediente" : pantryItems.length + " ingredienti" : "Dispensa vuota"}</li>
       </ul>
       <Link
         to="/"
         className="ik-button-primary flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-1 px-2 py-1 text-center text-sm font-bold leading-snug sm:inline-flex sm:w-auto sm:flex-row sm:gap-2 sm:px-4 sm:py-3 sm:text-base"
+        aria-disabled={pantryItems.length === 0}
       >
         <ChefHat size={19} aria-hidden="true" />
         <span className="block w-full">Trova ricette</span>
         <ArrowRight size={18} aria-hidden="true" />
       </Link>
-    </>
-  ) : (
-    <>
-      <EmptyPantryState />
-      <span
-        aria-disabled="true"
-        className="ik-button-primary pointer-events-none inline-flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-1 px-2 py-1 text-center text-sm font-bold leading-snug opacity-45 sm:inline-flex sm:w-auto sm:flex-row sm:gap-2 sm:py-3"
-        tabIndex={-1}
-      >
-        <ChefHat size={19} aria-hidden="true" />
-        <span className="block w-full" aria-disabled="true">Trova ricette</span>
-        <ArrowRight size={18} aria-hidden="true" />
-      </span>
     </>
   );
 

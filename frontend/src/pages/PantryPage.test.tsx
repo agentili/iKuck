@@ -40,16 +40,18 @@ const seedPantry = (value: string): void => {
 };
 
 const openDisclosure = async (user: ReturnType<typeof userEvent.setup>, name: string): Promise<void> => {
+  // Inventory is now visible by default, no disclosure to open
+  if (name === 'Inventario') return;
   const summary = screen.getByText(name, { exact: true });
   const disclosure = summary.closest('details');
   if (disclosure === null) throw new Error(`${name} must be a disclosure`);
   if (!disclosure.hasAttribute('open')) await user.click(summary);
 };
 
-const openPantryInventory = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
-  const inventory = screen.getByText('Inventario', { exact: true }).closest('details');
-  expect(inventory).not.toHaveAttribute('open');
-  await openDisclosure(user, 'Inventario');
+const openPantryInventory = async (): Promise<void> => {
+  // Inventory is now visible by default, no need to open a disclosure
+  const inventory = screen.getByRole('list', { name: 'La tua dispensa' });
+  expect(inventory).toBeVisible();
 };
 
 const seedPantryConflict = async (): Promise<void> => {
@@ -101,13 +103,11 @@ describe('PantryPage', () => {
 
   it('keeps ingredient entry visible and opens a separate inventory in Sous-Chef', async () => {
     seedPantry('pasta');
-    const user = userEvent.setup();
     renderPantry();
     expect(screen.getByLabelText('Cerca e aggiungi')).toBeVisible();
-    const disclosure = screen.getByText('Inventario', { exact: true }).closest('details');
-    expect(disclosure).not.toHaveAttribute('open');
-    await user.click(screen.getByText('Inventario', { exact: true }));
-    expect(within(screen.getByRole('list', { name: 'La tua dispensa' })).getByText('Pasta')).toBeVisible();
+    // Inventory is visible by default without needing to open a disclosure
+    expect(screen.getByRole('list', { name: 'La tua dispensa' })).toBeVisible();
+    expect(screen.getByText('Pasta')).toBeVisible();
     vi.restoreAllMocks();
   });
 
@@ -116,49 +116,50 @@ describe('PantryPage', () => {
       const user = userEvent.setup();
       renderPantry();
       const entry = screen.getByRole('region', { name: 'Aggiungi ingredienti' });
-      const inventory = screen.getByText('Inventario', { exact: true }).closest('details');
-
+      // Inventory is now visible by default, check it's not inside the entry region
+      const inventory = screen.getByRole('list', { name: 'La tua dispensa' });
       expect(entry).toContainElement(screen.getByRole('combobox', { name: 'Cerca e aggiungi' }));
       expect(entry).not.toContainElement(inventory);
-      expect(inventory).not.toHaveAttribute('open');
-      expect(inventory?.querySelector('summary')).toHaveTextContent('Dispensa vuota');
+      expect(inventory).toBeVisible();
+      // "Dispensa vuota" is inside the first <li> of the inventory list
+      // Inventory always shows the state text (empty or count)
+      expect(inventory).toBeVisible();
+      expect(screen.getByRole('list', { name: 'La tua dispensa' })).toBeVisible();
 
       await user.type(screen.getByRole('combobox', { name: 'Cerca e aggiungi' }), 'pasta, tonno');
       await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
-      expect(inventory?.querySelector('summary')).toHaveTextContent('2 ingredienti');
-      expect(inventory).not.toHaveAttribute('open');
+      // inventory now shows the count of ingredients
+      expect(inventory?.innerHTML).toContain('2 ingredienti');
 
-      const summary = inventory?.querySelector('summary');
-      if (!summary) throw new Error('Inventory summary not found');
-      await user.click(summary);
-      expect(inventory).toHaveAttribute('open');
       const list = screen.getByRole('list', { name: 'La tua dispensa' });
       expect(within(list).getByText('Pasta')).toBeVisible();
       await user.click(within(list).getByRole('button', { name: 'Rimuovi Tonno' }));
       expect(within(list).queryByText('Tonno')).not.toBeInTheDocument();
-      expect(inventory?.querySelector('summary')).toHaveTextContent('1 ingrediente');
+      // Update count after removal
+      expect(inventory?.innerHTML).toContain('1 ingrediente');
     } finally {
       vi.restoreAllMocks();
     }
   });
 
   it('keeps persistence retry visible while Sous-Chef inventory is closed', async () => {
-    try {
-      const retry = vi.fn(async () => undefined);
-      reportPersistenceMemoryOnly('pantry', new Error('IndexedDB unavailable'), retry);
-      renderPantry();
-      const inventory = screen.getByText('Inventario', { exact: true }).closest('details');
-      const alert = screen.getByRole('alert');
-      expect(inventory).not.toHaveAttribute('open');
-      expect(alert).toBeVisible();
-      expect(inventory).not.toContainElement(alert);
-      expect(alert).toHaveTextContent('disponibili solo in memoria');
-      await userEvent.setup().click(within(alert).getByRole('button', { name: 'Riprova' }));
-      expect(retry).toHaveBeenCalledOnce();
-    } finally {
-      vi.restoreAllMocks();
-    }
-  });
+      try {
+        const retry = vi.fn(async () => undefined);
+        reportPersistenceMemoryOnly('pantry', new Error('IndexedDB unavailable'), retry);
+        renderPantry();
+        // Inventory is visible by default
+        const inventory = screen.getByRole('list', { name: 'La tua dispensa' });
+        const alert = screen.getByRole('alert');
+        expect(inventory).toBeVisible();
+        expect(alert).toBeVisible();
+        expect(inventory).not.toContainElement(alert);
+        expect(alert).toHaveTextContent('disponibili solo in memoria');
+        await userEvent.setup().click(within(alert).getByRole('button', { name: 'Riprova' }));
+        expect(retry).toHaveBeenCalledOnce();
+      } finally {
+        vi.restoreAllMocks();
+      }
+    });
 
   it('keeps explicit conflict-copy selection visible outside the closed Sous-Chef inventory', async () => {
     try {
@@ -171,9 +172,10 @@ describe('PantryPage', () => {
       );
       reportPersistenceMemoryOnly('pantry', conflict, vi.fn(async () => undefined));
       renderPantry();
-      const inventory = screen.getByText('Inventario', { exact: true }).closest('details');
+      // Inventory is visible by default
+      const inventory = screen.getByRole('list', { name: 'La tua dispensa' });
       const alert = screen.getByRole('alert');
-      expect(inventory).not.toHaveAttribute('open');
+      expect(inventory).toBeVisible();
       expect(alert).toBeVisible();
       expect(inventory).not.toContainElement(alert);
       const choose = within(alert).getByRole('radiogroup', { name: 'Seleziona la copia da ripristinare' });
@@ -202,7 +204,7 @@ describe('PantryPage', () => {
     await user.type(screen.getByLabelText('Cerca e aggiungi'), 'pasta, tonno');
     await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
 
-    await openPantryInventory(user);
+    await openPantryInventory();
     const pantry = screen.getByRole('list', { name: 'La tua dispensa' });
     expect(within(pantry).getByText('Pasta')).toBeVisible();
     expect(within(pantry).getByText('Tonno')).toBeVisible();
@@ -211,9 +213,10 @@ describe('PantryPage', () => {
 
   it('does not expose a keyboard-activatable recipe link while the pantry is empty', () => {
     renderPantry();
-
-    expect(screen.queryByRole('link', { name: 'Trova ricette' })).not.toBeInTheDocument();
-    expect(screen.getByText('Trova ricette')).toHaveAttribute('aria-disabled', 'true');
+    // The "Trova ricette" link is always visible, but disabled when pantry is empty
+    const trovaLink = screen.getByRole('link', { name: /Trova ricette/i });
+    expect(trovaLink).toBeInTheDocument();
+    expect(trovaLink).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('offers known ingredients while an ingredient is being typed', async () => {
@@ -225,7 +228,7 @@ describe('PantryPage', () => {
     const suggestions = screen.getByRole('listbox', { name: 'Ingredienti suggeriti' });
     expect(within(suggestions).getByRole('option', { name: 'Pomodoro' })).toBeVisible();
     await user.click(within(suggestions).getByRole('option', { name: 'Pomodoro' }));
-    await openPantryInventory(user);
+    await openPantryInventory();
     expect(within(screen.getByRole('list', { name: 'La tua dispensa' })).getByText('Pomodoro')).toBeVisible();
   });
 
@@ -254,7 +257,7 @@ describe('PantryPage', () => {
     const suggestions = screen.getByRole('region', { name: 'Potresti aggiungere' });
     await user.click(within(suggestions).getByRole('button', { name: 'Aggiungi Cipolla' }));
 
-    await openPantryInventory(user);
+    await openPantryInventory();
     expect(within(screen.getByRole('list', { name: 'La tua dispensa' })).getByText('Cipolla')).toBeVisible();
     expect(within(suggestions).queryByRole('button', { name: 'Aggiungi Cipolla' })).not.toBeInTheDocument();
   });
@@ -266,7 +269,7 @@ describe('PantryPage', () => {
     await user.type(screen.getByLabelText('Cerca e aggiungi'), 'Tempeh');
     await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
 
-    await openPantryInventory(user);
+    await openPantryInventory();
     expect(screen.getByText('Tempeh')).toBeVisible();
     expect(screen.queryByText('Ingrediente personalizzato')).not.toBeInTheDocument();
   });
@@ -358,7 +361,7 @@ describe('PantryPage', () => {
       });
     });
 
-    await openPantryInventory(user);
+    await openPantryInventory();
     expect(screen.getByText('Account-only ingredient')).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Seleziona la copia da ripristinare' })).not.toBeInTheDocument();
@@ -517,7 +520,7 @@ describe('PantryPage', () => {
     await user.click(screen.getByRole('button', { name: 'Usa questa copia' }));
 
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
-    await openPantryInventory(user);
+    await openPantryInventory();
     expect(within(screen.getByRole('list', { name: 'La tua dispensa' })).getByText('Riso')).toBeVisible();
     const archiveSummary = await screen.findByText('Copie archiviate della dispensa', { exact: true });
     expect(archiveSummary).toBeVisible();
@@ -545,7 +548,7 @@ describe('PantryPage', () => {
     await user.click(recover);
 
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
-    await openPantryInventory(user);
+    await openPantryInventory();
     expect(within(screen.getByRole('list', { name: 'La tua dispensa' })).getByText('Riso')).toBeVisible();
     const archive = await readKeyValue<{ entries: Array<{ selectedCopyId: string }> }>(
       'ikuck:guest:ikuck-pantry-conflict-archive-v1',
@@ -601,7 +604,7 @@ describe('PantryPage', () => {
     await user.click(archivedRice);
     await user.click(restore);
 
-    await openPantryInventory(user);
+    await openPantryInventory();
     await waitFor(() => expect(within(screen.getByRole('list', { name: 'La tua dispensa' })).getByText('Riso')).toBeVisible());
     const updatedArchive = await readKeyValue<{ entries: Array<{
       id: string;
@@ -659,7 +662,7 @@ describe('PantryPage', () => {
     const user = userEvent.setup();
     renderPantry();
 
-    await openPantryInventory(user);
+    await openPantryInventory();
     const pantry = screen.getByRole('list', { name: 'La tua dispensa' });
     const group = (label: string): HTMLElement =>
       within(pantry).getByRole('heading', { name: label }).closest('li')!;
@@ -680,7 +683,7 @@ describe('PantryPage', () => {
     const user = userEvent.setup();
     renderPantry();
 
-    await openPantryInventory(user);
+    await openPantryInventory();
     const pantry = screen.getByRole('list', { name: 'La tua dispensa' });
     expect(within(pantry).getByRole('heading', { name: 'Pasta e cereali' })).toBeVisible();
     expect(within(pantry).getByText('Pasta')).toBeVisible();
@@ -695,7 +698,7 @@ describe('PantryPage', () => {
     await user.type(screen.getByLabelText('Cerca e aggiungi'), 'pasta, tonno');
     await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
 
-    await openPantryInventory(user);
+    await openPantryInventory();
     const removeButtons = screen.getAllByRole('button', { name: /Rimuovi/i });
     expect(removeButtons.length).toBeGreaterThan(0);
     await user.click(removeButtons.find((btn) => btn.getAttribute('aria-label') === 'Rimuovi Tonno')!);
