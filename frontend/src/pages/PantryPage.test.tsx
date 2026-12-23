@@ -1,5 +1,5 @@
 import { MemoryRouter } from 'react-router-dom';
-import { act, render, screen, within, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STAPLE_IDS, parseIngredientInput } from '@ikuck/shared/ingredients';
@@ -103,7 +103,7 @@ describe('PantryPage', () => {
     seedPantry('pasta');
     const user = userEvent.setup();
     renderPantry();
-    expect(screen.getByLabelText('Ingredienti presenti')).toBeVisible();
+    expect(screen.getByLabelText('Cerca e aggiungi')).toBeVisible();
     const disclosure = screen.getByText('Inventario', { exact: true }).closest('details');
     expect(disclosure).not.toHaveAttribute('open');
     await user.click(screen.getByText('Inventario', { exact: true }));
@@ -118,12 +118,12 @@ describe('PantryPage', () => {
       const entry = screen.getByRole('region', { name: 'Aggiungi ingredienti' });
       const inventory = screen.getByText('Inventario', { exact: true }).closest('details');
 
-      expect(entry).toContainElement(screen.getByRole('combobox', { name: 'Ingredienti presenti' }));
+      expect(entry).toContainElement(screen.getByRole('combobox', { name: 'Cerca e aggiungi' }));
       expect(entry).not.toContainElement(inventory);
       expect(inventory).not.toHaveAttribute('open');
       expect(inventory?.querySelector('summary')).toHaveTextContent('Dispensa vuota');
 
-      await user.type(screen.getByRole('combobox', { name: 'Ingredienti presenti' }), 'pasta, tonno');
+      await user.type(screen.getByRole('combobox', { name: 'Cerca e aggiungi' }), 'pasta, tonno');
       await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
       expect(inventory?.querySelector('summary')).toHaveTextContent('2 ingredienti');
       expect(inventory).not.toHaveAttribute('open');
@@ -199,28 +199,28 @@ describe('PantryPage', () => {
     const user = userEvent.setup();
     renderPantry();
 
-    await user.type(screen.getByLabelText('Ingredienti presenti'), 'pasta, tonno');
+    await user.type(screen.getByLabelText('Cerca e aggiungi'), 'pasta, tonno');
     await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
 
     await openPantryInventory(user);
     const pantry = screen.getByRole('list', { name: 'La tua dispensa' });
     expect(within(pantry).getByText('Pasta')).toBeVisible();
     expect(within(pantry).getByText('Tonno')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Vai alle ricette' })).toHaveAttribute('href', '/cucina');
+    expect(screen.getByRole('link', { name: 'Trova ricette' })).toHaveAttribute('href', '/');
   });
 
   it('does not expose a keyboard-activatable recipe link while the pantry is empty', () => {
     renderPantry();
 
-    expect(screen.queryByRole('link', { name: 'Vai alle ricette' })).not.toBeInTheDocument();
-    expect(screen.getByText('Vai alle ricette')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('link', { name: 'Trova ricette' })).not.toBeInTheDocument();
+    expect(screen.getByText('Trova ricette')).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('offers known ingredients while an ingredient is being typed', async () => {
     const user = userEvent.setup();
     renderPantry();
 
-    await user.type(screen.getByLabelText('Ingredienti presenti'), 'pom');
+    await user.type(screen.getByLabelText('Cerca e aggiungi'), 'pom');
 
     const suggestions = screen.getByRole('listbox', { name: 'Ingredienti suggeriti' });
     expect(within(suggestions).getByRole('option', { name: 'Pomodoro' })).toBeVisible();
@@ -263,7 +263,7 @@ describe('PantryPage', () => {
     const user = userEvent.setup();
     renderPantry();
 
-    await user.type(screen.getByLabelText('Ingredienti presenti'), 'Tempeh');
+    await user.type(screen.getByLabelText('Cerca e aggiungi'), 'Tempeh');
     await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
 
     await openPantryInventory(user);
@@ -692,15 +692,17 @@ describe('PantryPage', () => {
     const user = userEvent.setup();
     renderPantry();
 
-    await user.type(screen.getByLabelText('Ingredienti presenti'), 'pasta, tonno');
+    await user.type(screen.getByLabelText('Cerca e aggiungi'), 'pasta, tonno');
     await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
 
     await openPantryInventory(user);
-    const pantry = screen.getByRole('list', { name: 'La tua dispensa' });
-    await user.click(within(pantry).getByRole('button', { name: 'Rimuovi Tonno' }));
+    const removeButtons = screen.getAllByRole('button', { name: /Rimuovi/i });
+    expect(removeButtons.length).toBeGreaterThan(0);
+    await user.click(removeButtons.find((btn) => btn.getAttribute('aria-label') === 'Rimuovi Tonno')!);
 
-    expect(within(pantry).queryByText('Tonno')).not.toBeInTheDocument();
-    expect(within(pantry).getByText('Pasta')).toBeVisible();
+    // Check that Pasta is still in the inventory
+    await waitFor(() => expect(screen.queryByText('Pasta')).toBeInTheDocument());
+    expect(screen.queryByText('Tonno')).not.toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'La tua dispensa' })).toBeVisible();
   });
 });

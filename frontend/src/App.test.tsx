@@ -424,7 +424,7 @@ describe('App synchronization lifecycle', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: 'La tua dispensa' })).toBeVisible();
-    expect(screen.getByLabelText('Ingredienti presenti')).toBeVisible();
+    expect(screen.getByLabelText('Cerca e aggiungi')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Dispensa' })).toHaveAttribute('href', '/pantry');
     expect(screen.getByRole('link', { name: 'Dispensa' })).toHaveAttribute('aria-current', 'page');
 
@@ -442,7 +442,7 @@ describe('App synchronization lifecycle', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: getHomeHeading() })).toBeVisible();
-    expect(screen.queryByLabelText('Ingredienti presenti')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Cerca e aggiungi')).not.toBeInTheDocument();
 
     expect(screen.queryByRole('group', { name: 'Prosegui in cucina' })).not.toBeInTheDocument();
     const navigation = screen.getByRole('navigation', { name: 'Navigazione principale' });
