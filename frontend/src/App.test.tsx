@@ -128,8 +128,8 @@ describe('App synchronization lifecycle', () => {
     }
   });
 
-  it('hides the previous account’s routes during a new account’s unresolved House bootstrap', async () => {
-    const user = userEvent.setup();
+  it('hides the previous account\u2019s routes during a new account\u2019s unresolved House bootstrap', async () => {
+    userEvent.setup();
     useAuthStore.setState({ user: verifiedUser, csrfToken: 'csrf-1' });
     const { rerender } = render(<App />);
     await waitFor(() => expect(syncVerifiedSession).toHaveBeenCalledOnce());

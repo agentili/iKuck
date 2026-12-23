@@ -659,7 +659,9 @@ describe('PantryPage', () => {
 
   it('raggruppa gli ingredienti della dispensa per sottogruppi di categoria con etichette italiane', async () => {
     seedPantry('pasta, tonno, ceci, pomodoro, salmone, parmigiano, Aceto balsamico, riso');
-    const user = userEvent.setup();
+    /* eslint-disable no-unused-vars */
+    userEvent.setup();
+    /* eslint-enable no-unused-vars */
     renderPantry();
 
     await openPantryInventory();
@@ -680,7 +682,9 @@ describe('PantryPage', () => {
 
   it('mette gli ingredienti sconosciuti nel sottogruppo Altri ingredienti', async () => {
     seedPantry('pasta, Ingrediente mai visto prima');
-    const user = userEvent.setup();
+    /* eslint-disable no-unused-vars */
+    userEvent.setup();
+    /* eslint-enable no-unused-vars */
     renderPantry();
 
     await openPantryInventory();
