@@ -208,7 +208,7 @@ describe('PantryPage', () => {
     const pantry = screen.getByRole('list', { name: 'La tua dispensa' });
     expect(within(pantry).getByText('Pasta')).toBeVisible();
     expect(within(pantry).getByText('Tonno')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Trova ricette' })).toHaveAttribute('href', '/cucina');
+    expect(screen.getByRole('link', { name: 'Trova ricette' })).toHaveAttribute('href', '/');
   });
 
   it('does not expose a keyboard-activatable recipe link while the pantry is empty', () => {
