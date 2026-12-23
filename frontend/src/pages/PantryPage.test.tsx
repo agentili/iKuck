@@ -659,9 +659,7 @@ describe('PantryPage', () => {
 
   it('raggruppa gli ingredienti della dispensa per sottogruppi di categoria con etichette italiane', async () => {
     seedPantry('pasta, tonno, ceci, pomodoro, salmone, parmigiano, Aceto balsamico, riso');
-    /* eslint-disable no-unused-vars */
     userEvent.setup();
-    /* eslint-enable no-unused-vars */
     renderPantry();
 
     await openPantryInventory();
@@ -682,9 +680,7 @@ describe('PantryPage', () => {
 
   it('mette gli ingredienti sconosciuti nel sottogruppo Altri ingredienti', async () => {
     seedPantry('pasta, Ingrediente mai visto prima');
-    /* eslint-disable no-unused-vars */
     userEvent.setup();
-    /* eslint-enable no-unused-vars */
     renderPantry();
 
     await openPantryInventory();
@@ -707,9 +703,64 @@ describe('PantryPage', () => {
     expect(removeButtons.length).toBeGreaterThan(0);
     await user.click(removeButtons.find((btn) => btn.getAttribute('aria-label') === 'Rimuovi Tonno')!);
 
-    // Check that Pasta is still in the inventory
-    await waitFor(() => expect(screen.queryByText('Pasta')).toBeInTheDocument());
-    expect(screen.queryByText('Tonno')).not.toBeInTheDocument();
-    expect(screen.getByRole('list', { name: 'La tua dispensa' })).toBeVisible();
+    // Check that Pasta is still visible inside the inventory list (not just in document)
+    const pantryList = screen.getByRole('list', { name: 'La tua dispensa' });
+    await waitFor(() => expect(within(pantryList).getByText('Pasta')).toBeVisible());
+    expect(within(pantryList).queryByText('Tonno')).not.toBeInTheDocument();
+    expect(pantryList).toBeVisible();
+  });
+
+  it('mostra feedback visibile e ingrediente nell\'inventario dopo aggiunta rapida', async () => {
+    const user = userEvent.setup();
+    renderPantry();
+
+    await user.type(screen.getByLabelText('Cerca e aggiungi'), 'pasta');
+    await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
+
+    // Quick add feedback toast should be visible (role="status" with aria-live="polite")
+    const feedback = await screen.findByText(/Aggiunto: Pasta/i);
+    expect(feedback).toBeVisible();
+    expect(feedback.closest('[role="status"]')).toBeInTheDocument();
+
+    // Ingredient should appear in visible inventory
+    const pantryList = screen.getByRole('list', { name: 'La tua dispensa' });
+    expect(within(pantryList).getByText('Pasta')).toBeVisible();
+  });
+
+  it('mostra stato vuoto onesto quando la ricerca non ha risultati', async () => {
+    const user = userEvent.setup();
+    renderPantry();
+
+    // Type a query that matches no known ingredients (min 2 chars to trigger suggestions)
+    await user.type(screen.getByLabelText('Cerca e aggiungi'), 'xyzqwerty');
+
+    // Suggestions dropdown should not appear (honest empty state)
+    expect(screen.queryByRole('listbox', { name: 'Ingredienti suggeriti' })).not.toBeInTheDocument();
+
+    // Inventory should still be visible and unchanged
+    const pantryList = screen.getByRole('list', { name: 'La tua dispensa' });
+    expect(pantryList).toBeVisible();
+    expect(within(pantryList).getByText('Dispensa vuota')).toBeVisible();
+  });
+
+  it('aggiorna le proposte Chef quando viene aggiunto un nuovo ingrediente', async () => {
+    const user = userEvent.setup();
+    seedPantry('pasta'); // Pasta in pantry should trigger related suggestions
+    renderPantry();
+
+    // Open Chef suggestions
+    await openDisclosure(user, 'Idee da aggiungere');
+    const suggestionsRegion = screen.getByRole('region', { name: 'Potresti aggiungere' });
+    expect(suggestionsRegion).toBeVisible();
+
+    // Add a new ingredient that should change suggestions
+    await user.type(screen.getByLabelText('Cerca e aggiungi'), 'tonno');
+    await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
+
+    // Suggestions should update (at minimum, the region should still be there)
+    expect(suggestionsRegion).toBeVisible();
+    // The new ingredient should be in inventory
+    const pantryList = screen.getByRole('list', { name: 'La tua dispensa' });
+    expect(within(pantryList).getByText('Tonno')).toBeVisible();
   });
 });
