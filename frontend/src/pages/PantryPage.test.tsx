@@ -734,13 +734,25 @@ describe('PantryPage', () => {
     // Type a query that matches no known ingredients (min 2 chars to trigger suggestions)
     await user.type(screen.getByLabelText('Cerca e aggiungi'), 'xyzqwerty');
 
-    // Suggestions dropdown should not appear (honest empty state)
+    // Suggestions dropdown should not appear
     expect(screen.queryByRole('listbox', { name: 'Ingredienti suggeriti' })).not.toBeInTheDocument();
+
+    // Empty state message should be visible with clear exit
+    const emptyState = screen.getByRole('status', { name: /Nessun ingrediente trovato per/i });
+    expect(emptyState).toBeVisible();
+    expect(emptyState).toHaveTextContent(/xyzqwerty/i);
+    const clearButton = screen.getByRole('button', { name: 'Pulisci ricerca' });
+    expect(clearButton).toBeVisible();
 
     // Inventory should still be visible and unchanged
     const pantryList = screen.getByRole('list', { name: 'La tua dispensa' });
     expect(pantryList).toBeVisible();
     expect(within(pantryList).getByText('Dispensa vuota')).toBeVisible();
+
+    // Clear button should reset search
+    await user.click(clearButton);
+    expect(screen.getByLabelText('Cerca e aggiungi')).toHaveValue('');
+    expect(screen.queryByRole('status', { name: /Nessun ingrediente trovato per/i })).not.toBeInTheDocument();
   });
 
   it('aggiorna le proposte Chef quando viene aggiunto un nuovo ingrediente', async () => {
@@ -753,12 +765,19 @@ describe('PantryPage', () => {
     const suggestionsRegion = screen.getByRole('region', { name: 'Potresti aggiungere' });
     expect(suggestionsRegion).toBeVisible();
 
-    // Add a new ingredient that should change suggestions
+    // Capture current suggestions content before adding new ingredient
+    const suggestionsBefore = suggestionsRegion.textContent ?? '';
+
+    // Add a new ingredient that should change suggestions (Tonno not in pantry)
     await user.type(screen.getByLabelText('Cerca e aggiungi'), 'tonno');
     await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
 
-    // Suggestions should update (at minimum, the region should still be there)
-    expect(suggestionsRegion).toBeVisible();
+    // Wait for suggestions to potentially update
+    await waitFor(() => {
+      const suggestionsAfter = suggestionsRegion.textContent ?? '';
+      expect(suggestionsAfter).not.toBe(suggestionsBefore);
+    });
+
     // The new ingredient should be in inventory
     const pantryList = screen.getByRole('list', { name: 'La tua dispensa' });
     expect(within(pantryList).getByText('Tonno')).toBeVisible();

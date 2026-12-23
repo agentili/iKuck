@@ -604,6 +604,24 @@ export default function PantryPage() {
                     ))}
                   </ul>
                 )}
+                {searchSuggestionsOpen && searchQuery.trim().length >= 2 && searchSuggestions.length === 0 && (
+                  <div id="pantry-search-empty" role="status" aria-live="polite" aria-label="Nessun risultato per la ricerca" className="absolute left-0 right-0 z-20 mt-1 rounded-2xl border border-[var(--ik-border)] bg-[var(--ik-surface)] p-3 shadow-xl sm:right-auto sm:min-w-72">
+                    <p className="text-sm font-medium text-[var(--ik-ink-muted)] text-center">
+                      Nessun ingrediente trovato per «{searchQuery.trim()}»
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSearchSuggestionsOpen(false);
+                        setActiveSearchSuggestionIndex(-1);
+                      }}
+                      className="mt-2 block w-full min-h-11 rounded-xl border border-[var(--ik-tomato)] bg-[var(--ik-surface)] px-3 py-2 text-sm font-semibold text-[var(--ik-tomato)] hover:bg-[var(--ik-tomato-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ik-focus)]"
+                    >
+                      Pulisci ricerca
+                    </button>
+                  </div>
+                )}
               </div>
             </form>
           </div>

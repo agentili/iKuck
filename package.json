@@ -2,6 +2,7 @@
   "name": "ikuck-repository",
   "private": true,
   "scripts": {
-    "verify": "powershell -ExecutionPolicy Bypass -File scripts/verify-repository.ps1"
+    "verify": "powershell -ExecutionPolicy Bypass -File scripts/verify-repository.ps1",
+    "tokens:generate": "node scripts/generate-design-tokens.mjs"
   }
 }
