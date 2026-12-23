@@ -15,6 +15,7 @@ import { fetchAiRecipes } from '../ai/aiRecipeApi';
 import { writeSavedRecipes, clearDinnerDiary } from '../storage/dinnerDiaryStorage';
 import * as dinnerDiaryStorage from '../storage/dinnerDiaryStorage';
 import { hydrateDinnerDiaryStore } from '../store/dinnerDiaryStore';
+import { usePantryStore } from '../store/localPantryStore';
 
 vi.mock('../ai/aiRecipeApi', () => ({
   fetchAiRecipes: vi.fn(),
@@ -694,5 +695,77 @@ describe('RecipesPage', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Carciofi alla giudìa del forno' })).toBeInTheDocument());
     expect(screen.getByRole('heading', { name: 'Carciofi alla giudìa' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Torta al limone' })).not.toBeInTheDocument();
+  });
+
+  it('i filtri Tutte/Salvate/AI/Catalogo cambiano davvero elenco e conteggi', async () => {
+    await seedUnifiedGroups();
+    renderPage();
+    const userEvents = userEvent.setup();
+
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Torta al limone' })).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Salvate (2)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'AI (2)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Catalogo \(\d+\)/ })).toBeInTheDocument();
+
+    await userEvents.click(screen.getByRole('button', { name: 'Salvate (2)' }));
+    expect(screen.getByRole('heading', { name: 'Torta al limone' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Salsa al limone' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Pollo al limone' })).not.toBeInTheDocument();
+
+    await userEvents.click(screen.getByRole('button', { name: 'AI (2)' }));
+    expect(screen.getByRole('heading', { name: 'Salsa al limone' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Torta al limone' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Pollo al limone' })).not.toBeInTheDocument();
+
+    await userEvents.click(screen.getByRole('button', { name: /Catalogo \(\d+\)/ }));
+    expect(screen.getByRole('heading', { name: 'Pollo al limone' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Torta al limone' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Salsa al limone' })).not.toBeInTheDocument();
+
+    await userEvents.click(screen.getByRole('button', { name: /Tutte \(\d+\)/ }));
+    expect(screen.getByRole('heading', { name: 'Torta al limone' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Salsa al limone' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Pollo al limone' })).toBeInTheDocument();
+  });
+
+  it('filtro senza risultati mostra stato vuoto onesto con uscita al catalogo', async () => {
+    renderPage();
+    const userEvents = userEvent.setup();
+
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Pollo al limone' })).toBeInTheDocument());
+    await userEvents.click(screen.getByRole('button', { name: 'Salvate (0)' }));
+
+    expect(screen.getByText(/Nessuna ricetta salvata ancora/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Pollo al limone' })).not.toBeInTheDocument();
+
+    await userEvents.click(screen.getByRole('button', { name: 'Vedi il catalogo' }));
+    expect(screen.getByRole('heading', { name: 'Pollo al limone' })).toBeInTheDocument();
+  });
+
+  it('badge disponibilità catalogo segue la dispensa: Hai tutto / Ti manca solo', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Pollo al limone' })).toBeInTheDocument());
+    const card = screen.getByRole('heading', { name: 'Pollo al limone' }).closest('article');
+    expect(card).not.toBeNull();
+    expect(within(card as HTMLElement).getByText(/25 min · 2 porzioni · Facile/)).toBeInTheDocument();
+    expect(within(card as HTMLElement).queryByText('Hai tutto')).not.toBeInTheDocument();
+
+    const polloIds = ['chicken_breast', 'lemon', 'garlic', 'olive_oil', 'salt', 'black_pepper'];
+    act(() => {
+      usePantryStore.setState({
+        hasHydrated: true,
+        pantryItems: polloIds.map((id) => ({ id, label: id, known: true })),
+        stapleIds: [],
+      });
+    });
+    await waitFor(() => expect(within(card as HTMLElement).getByText('Hai tutto')).toBeInTheDocument());
+
+    act(() => {
+      usePantryStore.setState({
+        pantryItems: polloIds.filter((id) => id !== 'lemon').map((id) => ({ id, label: id, known: true })),
+      });
+    });
+    await waitFor(() => expect(within(card as HTMLElement).getByText(/Ti manca solo/)).toBeInTheDocument());
+    expect(within(card as HTMLElement).queryByText('Hai tutto')).not.toBeInTheDocument();
   });
 });
