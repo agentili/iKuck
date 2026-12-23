@@ -144,7 +144,7 @@ test('Home quick add uses the shared pantry, dismisses suggestions before the di
 test('user adds pantry items, requests recipes and opens one', async ({ page }) => {
   await resetPantry(page);
 
-  await page.getByLabel('Ingredienti presenti').fill('pasta, tonno, passata');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta, tonno, passata');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
   await expect(page.getByText('Pasta', { exact: true })).toBeVisible();
@@ -167,7 +167,7 @@ test('user adds pantry items, requests recipes and opens one', async ({ page }) 
 
 test('verified local recipe imagery is labelled and remains available offline with an honest fallback', async ({ page, context }) => {
   await resetPantry(page);
-  await page.getByLabel('Ingredienti presenti').fill('uova, passata, aglio');
+  await page.getByLabel('Cerca e aggiungi').fill('uova, passata, aglio');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
   await goToKitchen(page);
@@ -198,7 +198,7 @@ test('verified local recipe imagery is labelled and remains available offline wi
 test('pantry survives reload and extended mode names one missing ingredient', async ({ page }) => {
   await resetPantry(page);
 
-  await page.getByLabel('Ingredienti presenti').fill('pasta, uova, pancetta');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta, uova, pancetta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await page.reload();
   await openPantryInventory(page);
@@ -219,14 +219,14 @@ test('the core flow works at 320px using only the keyboard', async ({ page }) =>
   await page.setViewportSize({ width: 320, height: 700 });
   await resetPantry(page);
 
-  await expect(page.getByLabel('Ingredienti presenti')).toBeVisible();
+  await expect(page.getByLabel('Cerca e aggiungi')).toBeVisible();
 
   await expect(page.getByRole('button', { name: 'Profilo', exact: true })).toBeVisible();
   for (let step = 0; step < 12; step += 1) {
-    if (await page.getByLabel('Ingredienti presenti').evaluate((element) => element === document.activeElement)) break;
+    if (await page.getByLabel('Cerca e aggiungi').evaluate((element) => element === document.activeElement)) break;
     await page.keyboard.press('Tab');
   }
-  await expect(page.getByLabel('Ingredienti presenti')).toBeFocused();
+  await expect(page.getByLabel('Cerca e aggiungi')).toBeFocused();
   await page.keyboard.type('pasta, tonno, passata');
   await page.keyboard.press('Enter');
 
@@ -281,7 +281,7 @@ test('keeps recipe search unobscured after adding pantry ingredients on mobile',
   await page.setViewportSize({ width: 390, height: 844 });
   await resetPantry(page);
 
-  await page.getByLabel('Ingredienti presenti').fill('pasta, tonno, pomodoro');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta, tonno, pomodoro');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openHomeRecipes(page);
 
@@ -309,7 +309,7 @@ test('suggested ingredients can be added without typing', async ({ page }) => {
 test('local suggestions refresh after pantry and diet changes', async ({ page }) => {
   await resetPantry(page);
 
-  await page.getByLabel('Ingredienti presenti').fill('pasta');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await goToKitchen(page);
   let searchBtn = page.getByRole('button', { name: 'Trova ricette' });
@@ -318,7 +318,7 @@ test('local suggestions refresh after pantry and diet changes', async ({ page })
   // Chef flow: first proposal (likely none with just pasta, or one-missing)
   // Add more ingredients in Dispensa and search again in Cucina
   await openPantry(page);
-  await page.getByLabel('Ingredienti presenti').fill('tonno, passata, ceci, aglio, melanzane, basilico, uova');
+  await page.getByLabel('Cerca e aggiungi').fill('tonno, passata, ceci, aglio, melanzane, basilico, uova');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await goToKitchen(page);
   searchBtn = page.getByRole('button', { name: 'Trova ricette' });
@@ -351,7 +351,7 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
   test.setTimeout(90_000);
   await resetPantry(page);
 
-  await page.getByLabel('Ingredienti presenti').fill('pasta, tonno, passata');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta, tonno, passata');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   const searchInKitchen = async () => {
     await goToKitchen(page);
@@ -404,7 +404,7 @@ test('nutrition filters persist and keep the narrow layout without overflow', as
   await page.setViewportSize({ width: 320, height: 700 });
   await resetPantry(page);
 
-  await page.getByLabel('Ingredienti presenti').fill('pasta, tonno, passata');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta, tonno, passata');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
@@ -468,7 +468,7 @@ test('shopping list accepts manual and recipe-derived items offline', async ({ p
 
 test('activity records cooking, preferences and private notes offline', async ({ page }) => {
   await resetPantry(page);
-  await page.getByLabel('Ingredienti presenti').fill('pasta, tonno, passata');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta, tonno, passata');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
   await expect(page.getByText('Pasta', { exact: true })).toBeVisible();
@@ -648,7 +648,7 @@ test('Profile consent authorizes and revokes private recipes without leaking the
   });
 
   await resetPantry(page);
-  await page.getByLabel('Ingredienti presenti').fill('ceci, pomodoro');
+  await page.getByLabel('Cerca e aggiungi').fill('ceci, pomodoro');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Dettagli lotti', { exact: true }).click();
@@ -744,7 +744,7 @@ test('Profile consent authorizes and revokes private recipes without leaking the
 test('diary saves dinner with portions from confirmation stepper', async ({ page }) => {
   await resetPantry(page);
 
-  await page.getByLabel('Ingredienti presenti').fill('pasta, tonno, passata');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta, tonno, passata');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
   await expect(page.getByText('Pasta', { exact: true })).toBeVisible();

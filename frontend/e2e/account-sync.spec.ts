@@ -191,7 +191,7 @@ test('uploads online edits after bootstrap and receives a later remote change wi
   });
   await page.goto('/pantry');
   await expect.poll(() => requests).toBeGreaterThan(0);
-  await page.getByLabel('Ingredienti presenti').fill('pasta');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await expect.poll(() => uploaded).toBe(true);
   remoteReady = true;
@@ -208,7 +208,7 @@ test('guest pantry survives reload while the API is offline', async ({ page }) =
   await clearLocalDatabase(page);
   await page.reload();
 
-  await page.getByLabel('Ingredienti presenti').fill('pasta, tonno');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta, tonno');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
   await expect(page.getByText('Pasta', { exact: true })).toBeVisible();
@@ -250,7 +250,7 @@ test('verified users explicitly import the local pantry into the account', async
   await page.goto('/pantry');
   await clearLocalDatabase(page);
   await page.reload();
-  await page.getByLabel('Ingredienti presenti').fill('pasta');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   // Wait for the durable guest snapshot, not the optimistic UI, before
   // navigating into a verified account with a separate data scope.
@@ -423,7 +423,7 @@ test('two verified accounts share the house pantry while member authorization st
   await memberPage.goto('/pantry');
   await clearLocalDatabase(memberPage);
   await memberPage.reload();
-  await memberPage.getByLabel('Ingredienti presenti').fill('pasta');
+  await memberPage.getByLabel('Cerca e aggiungi').fill('pasta');
   await memberPage.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(memberPage);
   await expect(memberPage.getByText('Pasta', { exact: true })).toBeVisible();

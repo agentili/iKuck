@@ -15,7 +15,7 @@ test('adds and retains optional lot quantity and expiry details', async ({ page 
   await page.evaluate(() => indexedDB.deleteDatabase('ikuck-local-v2'));
   await page.reload();
 
-  await page.getByLabel('Ingredienti presenti').fill('pasta');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Dettagli lotti', { exact: true }).click();

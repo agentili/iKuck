@@ -163,7 +163,7 @@ test('updates the service worker without losing IndexedDB data', async ({ page, 
   const packageVersion = (JSON.parse(await readFile(resolve('package.json'), 'utf8')) as { version: string }).version;
   await expect(versionAResponse.json()).resolves.toEqual({ name: 'iKuck', version: packageVersion, buildId: 'build-a' });
   await expect(page.getByRole('heading', { name: 'La tua dispensa' })).toBeVisible();
-  await page.getByLabel('Ingredienti presenti').fill('pasta, pomodoro');
+  await page.getByLabel('Cerca e aggiungi').fill('pasta, pomodoro');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
   await openPantryInventory(page);
   await expect(page.getByRole('list', { name: 'La tua dispensa' }).getByText('Pasta', { exact: true })).toBeVisible();
