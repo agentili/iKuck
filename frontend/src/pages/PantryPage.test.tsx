@@ -738,7 +738,7 @@ describe('PantryPage', () => {
     expect(screen.queryByRole('listbox', { name: 'Ingredienti suggeriti' })).not.toBeInTheDocument();
 
     // Empty state message should be visible with clear exit
-    const emptyState = screen.getByRole('status', { name: /Nessun ingrediente trovato per/i });
+    const emptyState = screen.getByRole('status', { name: 'Nessun risultato per la ricerca' });
     expect(emptyState).toBeVisible();
     expect(emptyState).toHaveTextContent(/xyzqwerty/i);
     const clearButton = screen.getByRole('button', { name: 'Pulisci ricerca' });
@@ -765,21 +765,30 @@ describe('PantryPage', () => {
     const suggestionsRegion = screen.getByRole('region', { name: 'Potresti aggiungere' });
     expect(suggestionsRegion).toBeVisible();
 
-    // Capture current suggestions content before adding new ingredient
-    const suggestionsBefore = suggestionsRegion.textContent ?? '';
+    // Capture current suggested ingredient labels before adding new ingredient
+    const suggestedIngredientsBefore = Array.from(
+      suggestionsRegion.querySelectorAll('[aria-label^="Aggiungi "]')
+    ).map((btn) => btn.getAttribute('aria-label')?.replace('Aggiungi ', '') ?? '');
+    // Verify we have a known suggested ingredient to test with
+    expect(suggestedIngredientsBefore).toContain('Cipolla');
 
-    // Add a new ingredient that should change suggestions (Tonno not in pantry)
-    await user.type(screen.getByLabelText('Cerca e aggiungi'), 'tonno');
+    // Add a suggested ingredient (Cipolla) - it should be removed from suggestions
+    await user.type(screen.getByLabelText('Cerca e aggiungi'), 'cipolla');
     await user.click(screen.getByRole('button', { name: 'Aggiungi ingredienti' }));
 
-    // Wait for suggestions to potentially update
+    // Wait for suggestions to update (newly added ingredient should be excluded from suggestions)
     await waitFor(() => {
-      const suggestionsAfter = suggestionsRegion.textContent ?? '';
-      expect(suggestionsAfter).not.toBe(suggestionsBefore);
+      const suggestedIngredientsAfter = Array.from(
+        suggestionsRegion.querySelectorAll('[aria-label^="Aggiungi "]')
+      ).map((btn) => btn.getAttribute('aria-label')?.replace('Aggiungi ', '') ?? '');
+      // The newly added ingredient should no longer be suggested
+      expect(suggestedIngredientsAfter).not.toContain('Cipolla');
+      // And the list should be different (at least the new ingredient is excluded)
+      expect(suggestedIngredientsAfter).not.toEqual(suggestedIngredientsBefore);
     });
 
     // The new ingredient should be in inventory
     const pantryList = screen.getByRole('list', { name: 'La tua dispensa' });
-    expect(within(pantryList).getByText('Tonno')).toBeVisible();
+    expect(within(pantryList).getByText('Cipolla')).toBeVisible();
   });
 });
