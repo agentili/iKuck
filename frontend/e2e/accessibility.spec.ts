@@ -305,7 +305,7 @@ test('keeps pantry recipe action compact at 200% text zoom', async ({ page }) =>
   await openPantryInventory(page);
 
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-  const recipeAction = page.getByRole('link', { name: 'Vai alle ricette' });
+  const recipeAction = page.getByRole('link', { name: 'Trova ricette' });
   await recipeAction.scrollIntoViewIfNeeded();
   const recipeActionBox = await recipeAction.boundingBox();
 

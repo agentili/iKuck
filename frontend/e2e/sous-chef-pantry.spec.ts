@@ -23,6 +23,10 @@ test('pantry entry and keyboard inventory fit at 320px and 390px with enlarged t
   await add.click();
   const summary = page.locator('details').filter({ has: page.getByText('Inventario', { exact: true }) }).locator('summary');
   await expect(summary).toContainText('2 ingredienti');
+  // Inventory is open by default; press Space to close, then Enter to reopen
+  await summary.focus();
+  await page.keyboard.press('Space');
+  await expect(summary.locator('..')).not.toHaveAttribute('open');
   await summary.focus();
   await page.keyboard.press('Enter');
   await expect(summary.locator('..')).toHaveAttribute('open');
@@ -61,7 +65,7 @@ test('long pantry ingredient labels remain readable beside removal at 320px', as
   const label = 'ingredientelunghissimosenzaspazi';
   await page.getByLabel('Cerca e aggiungi').fill(label);
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
-  await page.getByText('Inventario', { exact: true }).click();
+  // Inventory is open by default; no need to click to open
   const list = page.getByRole('list', { name: 'La tua dispensa' });
   await expect(list.getByText(label, { exact: true })).toBeVisible();
   expect(await list.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
@@ -74,7 +78,8 @@ test('long pantry ingredient labels remain readable beside removal at 320px', as
   expect(labelBox!.x + labelBox!.width).toBeLessThanOrEqual(removeBox!.x - 8);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await list.getByRole('button', { name: `Rimuovi ${label}` }).click();
-  await expect(list).toHaveCount(0);
+  // After removal, the list should be empty (show empty state)
+  await expect(list.getByText('Dispensa vuota')).toBeVisible();
   assertOfflineBackendClean(page);
 });
 
@@ -82,10 +87,11 @@ test('guest pantry entry, inventory and lot survive offline reload', async ({ pa
   await installOfflineBackend(page, { serviceWorkers: 'allow' });
   await page.goto('/pantry');
   await expect(page.getByLabel('Cerca e aggiungi')).toBeVisible();
-  await expect(page.locator('details').filter({ hasText: 'Inventario' }).first()).not.toHaveAttribute('open');
+  // Inventory is open by default; verify it's open
+  await expect(page.locator('details').filter({ hasText: 'Inventario' }).first()).toHaveAttribute('open');
   await page.getByLabel('Cerca e aggiungi').fill('pasta');
   await page.getByRole('button', { name: 'Aggiungi ingredienti' }).click();
-  await page.getByText('Inventario', { exact: true }).click();
+  // Inventory is open by default; no need to click to open
   await expect(page.getByRole('list', { name: 'La tua dispensa' }).getByText('Pasta', { exact: true })).toBeVisible();
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Dettagli lotti', { exact: true }).click();
@@ -108,7 +114,7 @@ test('guest pantry entry, inventory and lot survive offline reload', async ({ pa
   await page.waitForFunction(() => 'serviceWorker' in navigator && navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
   await page.reload();
-  await page.getByText('Inventario', { exact: true }).click();
+  // Inventory is open by default after reload; no need to click to open
   await expect(page.getByRole('list', { name: 'La tua dispensa' }).getByText('Pasta', { exact: true })).toBeVisible();
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Dettagli lotti', { exact: true }).click();
@@ -141,6 +147,9 @@ for (const { width, theme } of [
     await expect(summary).toContainText('1 ingrediente');
     await summary.focus();
     await expect(summary).toBeFocused();
+    // Inventory is open by default; press Space to close, then Enter to reopen
+    await page.keyboard.press('Space');
+    await expect(summary.locator('..')).not.toHaveAttribute('open');
     await page.keyboard.press('Enter');
     await expect(summary.locator('..')).toHaveAttribute('open');
     await expect(page.getByRole('list', { name: 'La tua dispensa' }).getByText('Pasta', { exact: true })).toBeVisible();

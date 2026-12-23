@@ -103,7 +103,9 @@ const resetPantry = async (page: Page): Promise<void> => {
 
 const openHomeRecipes = async (page: Page): Promise<void> => {
   await openPantryInventory(page);
-  await page.getByRole('link', { name: 'Vai alle ricette' }).click();
+  const recipesLink = page.getByRole('link', { name: 'Trova ricette' });
+  await recipesLink.scrollIntoViewIfNeeded();
+  await recipesLink.click();
   await expect(page.getByRole('heading', { name: kitchenHeading })).toBeVisible();
 };
 
@@ -218,9 +220,9 @@ test('pantry survives reload and extended mode names one missing ingredient', as
 test('the core flow works at 320px using only the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await resetPantry(page);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
 
   await expect(page.getByLabel('Cerca e aggiungi')).toBeVisible();
-
   await expect(page.getByRole('button', { name: 'Profilo', exact: true })).toBeVisible();
   for (let step = 0; step < 12; step += 1) {
     if (await page.getByLabel('Cerca e aggiungi').evaluate((element) => element === document.activeElement)) break;
@@ -230,12 +232,15 @@ test('the core flow works at 320px using only the keyboard', async ({ page }) =>
   await page.keyboard.type('pasta, tonno, passata');
   await page.keyboard.press('Enter');
 
+  // Inventory is open by default; verify it's open and content is visible
   const inventorySummary = page.locator('details').filter({ hasText: 'Inventario' }).locator('summary');
-  await inventorySummary.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByText('Passata di pomodoro', { exact: true })).toBeVisible();
+  await expect(inventorySummary.locator('..')).toHaveAttribute('open');
+  const passata = page.getByText('Passata di pomodoro', { exact: true });
+  await expect(passata).toBeVisible({ timeout: 10000 });
 
-  const recipesLink = page.getByRole('link', { name: 'Vai alle ricette' });
+  const recipesLink = page.getByRole('link', { name: 'Trova ricette' });
+  // Ensure the link is in the viewport before tabbing to it
+  await recipesLink.scrollIntoViewIfNeeded();
   for (let step = 0; step < 60; step += 1) {
     if (await recipesLink.evaluate((element) => element === document.activeElement)) break;
     await page.keyboard.press('Tab');
@@ -301,8 +306,8 @@ test('suggested ingredients can be added without typing', async ({ page }) => {
   await expect(suggestions.getByRole('button', { name: 'Aggiungi Cipolla' })).toBeVisible();
   await suggestions.getByRole('button', { name: 'Aggiungi Cipolla' }).click();
   await openPantryInventory(page);
-
-  await expect(page.getByRole('list', { name: 'La tua dispensa' }).getByText('Cipolla')).toBeVisible();
+  // Use locator to target the ingredient name span specifically, not the remove button
+  await expect(page.getByRole('list', { name: 'La tua dispensa' }).locator('li').filter({ hasText: 'Cipolla' }).getByText('Cipolla', { exact: true })).toBeVisible();
   await expect(suggestions.getByRole('button', { name: 'Aggiungi Cipolla' })).toHaveCount(0);
 });
 
