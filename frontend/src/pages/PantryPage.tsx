@@ -150,7 +150,7 @@ function QuickAddFeedback({ message, onDismiss }: { message: string; onDismiss: 
           type="button"
           onClick={onDismiss}
           aria-label="Chiudi notifica"
-          className="shrink-0 grid min-h-8 min-w-8 place-items-center rounded-full text-[var(--ik-basil-dark)] hover:bg-[var(--ik-ink-muted)] hover:text-[var(--ik-porcelain)]"
+          className="shrink-0 grid min-h-11 min-w-11 place-items-center rounded-full text-[var(--ik-basil-dark)] hover:bg-[var(--ik-ink-muted)] hover:text-[var(--ik-porcelain)]"
         >
           <X size={16} aria-hidden="true" />
         </button>
