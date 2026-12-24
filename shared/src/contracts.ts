@@ -183,27 +183,11 @@ export interface AiConsent {
   updatedAt: string;
   homeProvider?: AiRecipeProvider;
   dinnerProvider?: AiRecipeProvider;
-  chatProvider?: AiRecipeProvider;
-  chatPolicyVersion?: 'chef-chat-v1';
   imagePolicyVersion?: 'recipe-images-v1' | 'recipe-images-v2';
   imageProvider?: AiRecipeProvider;
 }
 
 export type AiRecipeProvider = 'openai' | 'gemini';
-
-export interface ChefChatTurn {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-export interface ChefChatRequest {
-  message: string;
-  history: ChefChatTurn[];
-}
-
-export interface ChefChatResponse {
-  reply: string;
-}
 
 export interface GeneratedRecipeIngredient {
   name: string;
