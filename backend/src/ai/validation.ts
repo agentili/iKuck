@@ -51,16 +51,32 @@ const aiConsentObjectSchema = z.object({
   updatedAt: z.string().datetime({ offset: true }),
   homeProvider: z.enum(['openai', 'gemini']).optional(),
   dinnerProvider: z.enum(['openai', 'gemini']).optional(),
-  chatProvider: z.enum(['openai', 'gemini']).optional(),
-  chatPolicyVersion: z.literal('chef-chat-v1').optional(),
   imagePolicyVersion: z.enum(['recipe-images-v1', 'recipe-images-v2']).optional(),
   imageProvider: z.enum(['openai', 'gemini']).optional(),
 }).strict();
 
-export const aiConsentSchema = aiConsentObjectSchema.refine((value) =>
-  (value.chatProvider === undefined) === (value.chatPolicyVersion === undefined));
 
-export const aiConsentSyncSchema = aiConsentObjectSchema.omit({ homeProvider: true, dinnerProvider: true, chatProvider: true, chatPolicyVersion: true, imagePolicyVersion: true, imageProvider: true });
+export const aiConsentSyncSchema = aiConsentObjectSchema.omit({ homeProvider: true, dinnerProvider: true, imagePolicyVersion: true, imageProvider: true });
+
+// Stored consents written before the chef-chat removal may still carry the
+// legacy chat grant fields. Accept and strip them so the remaining AI
+// consent (home/dinner/images) is preserved instead of being discarded.
+export const aiConsentSchema = aiConsentObjectSchema.extend({
+  chatProvider: z.enum(['openai', 'gemini']).optional(),
+  chatPolicyVersion: z.literal('chef-chat-v1').optional(),
+}).strict().transform((value): AiConsent => ({
+  enabled: value.enabled,
+  updatedAt: value.updatedAt,
+  ...(value.homeProvider === undefined ? {} : { homeProvider: value.homeProvider }),
+  ...(value.dinnerProvider === undefined ? {} : { dinnerProvider: value.dinnerProvider }),
+  ...(value.imagePolicyVersion === undefined ? {} : { imagePolicyVersion: value.imagePolicyVersion }),
+  ...(value.imageProvider === undefined ? {} : { imageProvider: value.imageProvider }),
+}));
+
+export const parseAiConsent = (value: unknown): AiConsent | null => {
+  const result = aiConsentSchema.safeParse(value);
+  return result.success ? result.data : null;
+};
 
 export const parseGeneratedRecipeDraft = (value: unknown): GeneratedRecipeDraft | null => {
   const result = generatedRecipeDraftSchema.safeParse(value);
@@ -69,7 +85,7 @@ export const parseGeneratedRecipeDraft = (value: unknown): GeneratedRecipeDraft 
 
 export const isGeneratedRecipe = (value: unknown): value is GeneratedRecipe => generatedRecipeSchema.safeParse(value).success;
 
-export const isAiConsent = (value: unknown): value is AiConsent => aiConsentSchema.safeParse(value).success;
+export const isAiConsent = (value: unknown): value is AiConsent => parseAiConsent(value) !== null;
 
 export const isGeneratedRecipeCompatible = (
   recipe: Pick<GeneratedRecipeDraft, 'diets' | 'allergens'>,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DietProfilePayload } from '@ikuck/shared/contracts';
-import { isGeneratedRecipeCompatible, parseGeneratedRecipeDraft } from './validation.js';
+import { aiConsentSyncSchema, isGeneratedRecipeCompatible, parseAiConsent, parseGeneratedRecipeDraft } from './validation.js';
 
 const profile: DietProfilePayload = {
   diet: 'vegan',
@@ -31,6 +31,28 @@ describe('AI recipe validation', () => {
 
   it('blocks a fish recipe for a vegan profile with fish excluded', () => {
     expect(isGeneratedRecipeCompatible({ ...draft, diets: ['omnivore', 'pescatarian'], allergens: ['fish'] }, profile)).toBe(false);
+  });
+
+  it('strips legacy chef-chat grant fields from stored consent, preserving other grants', () => {
+    const legacy = {
+      enabled: true,
+      updatedAt: '2026-10-28T00:00:00.000Z',
+      homeProvider: 'openai',
+      chatProvider: 'openai',
+      chatPolicyVersion: 'chef-chat-v1',
+      imageProvider: 'gemini',
+      imagePolicyVersion: 'recipe-images-v2',
+    };
+    expect(parseAiConsent(legacy)).toEqual({
+      enabled: true,
+      updatedAt: '2026-10-28T00:00:00.000Z',
+      homeProvider: 'openai',
+      imageProvider: 'gemini',
+      imagePolicyVersion: 'recipe-images-v2',
+    });
+    expect(aiConsentSyncSchema.safeParse(legacy).success).toBe(false);
+    expect(parseAiConsent({ enabled: true, updatedAt: legacy.updatedAt, chatProvider: 'openai' }))
+      .toEqual({ enabled: true, updatedAt: legacy.updatedAt });
   });
 
   it('supports every EU allergen code in the validation schema', () => {
