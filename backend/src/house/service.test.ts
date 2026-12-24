@@ -264,6 +264,31 @@ describe('house service', () => {
     await expect(service.getState('admin-1')).resolves.toBeNull();
   });
 
+  it('copies house data back before leave/removal, but not for a blocked last admin (#98)', async () => {
+    const repository = createMemoryHouseRepository([
+      { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },
+      { id: 'member-1', email: 'member@example.com', displayName: 'Member', emailVerifiedAt: new Date() },
+      { id: 'member-2', email: 'second@example.com', displayName: 'Second', emailVerifiedAt: new Date() },
+    ]);
+    const copyHouseSharedDataToUser = vi.fn<SyncRepository['copyHouseSharedDataToUser']>().mockResolvedValue(undefined);
+    const syncRepository = { copyHouseSharedDataToUser } as unknown as SyncRepository;
+    const service = createHouseService({ repository, syncRepository });
+    const { state } = await service.createHouse('admin-1', 'Casa');
+    const houseId = state.house?.id;
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'member@example.com', now: new Date() });
+    await repository.addExistingMember({ adminUserId: 'admin-1', email: 'second@example.com', now: new Date() });
+
+    await expect(service.leaveHouse('admin-1')).rejects.toMatchObject({ code: 'house_last_admin_required' });
+    expect(copyHouseSharedDataToUser).not.toHaveBeenCalled();
+
+    await service.leaveHouse('member-1');
+    expect(copyHouseSharedDataToUser).toHaveBeenCalledWith('member-1', houseId);
+
+    await service.removeMember('admin-1', 'member-2');
+    expect(copyHouseSharedDataToUser).toHaveBeenCalledWith('member-2', houseId);
+    expect(copyHouseSharedDataToUser).toHaveBeenCalledTimes(2);
+  });
+
   it('imports only the current member personal shared data after explicit invocation', async () => {
     const repository = createMemoryHouseRepository([
       { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin', emailVerifiedAt: new Date() },

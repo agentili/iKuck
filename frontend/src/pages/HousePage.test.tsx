@@ -123,16 +123,15 @@ describe('HousePage', () => {
     expect(screen.getByText(/Invito alla casa “Casa Mare”/)).toBeInTheDocument();
     expect(screen.getByText(/verranno trasferiti alla casa e condivisi con gli altri membri/i)).toBeInTheDocument();
     expect(screen.getByText(/consenso AI restano personali/i)).toBeInTheDocument();
-    const irreversibilityWarning = screen.getByText(/non è prevista una copia di ritorno/i);
+    const irreversibilityWarning = screen.getByText(/riceverai una copia personale dei dati condivisi/i);
     expect(irreversibilityWarning).toBeInTheDocument();
     expect(screen.getByText(/visibili e modificabili dai membri/i)).toBeInTheDocument();
-    expect(screen.getByText(/i dati contribuiti restano nella Casa/i)).toBeInTheDocument();
-    expect(screen.getByText(/di fatto irreversibile per i dati/i)).toBeInTheDocument();
+    expect(screen.getByText(/la Casa conserverà i suoi/i)).toBeInTheDocument();
     const acceptButton = screen.getByRole('button', { name: 'Accetta invito' });
     expect(irreversibilityWarning.compareDocumentPosition(acceptButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.click(acceptButton);
-    expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('irreversibile'));
+    expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('copia personale'));
     expect(baseActions.respondToInvite).toHaveBeenCalledWith('invite-9', 'accept', 'csrf');
 
     fireEvent.click(screen.getByRole('button', { name: 'Rifiuta' }));
