@@ -2969,6 +2969,27 @@ export const createDrizzleSyncRepository = (
         }).where(eq(syncItems.id, personalRow.id));
       }
     }
+    // Pantry anti-duplication markers: if the member rejoins this house,
+    // the copied lots are recognised as already contributed, so the pantry
+    // merge does not double quantities. Later personal edits carry a new
+    // mutationId and merge as a delta against the recorded revision.
+    for (const houseRow of houseRows) {
+      if (!pantryItemTypes.has(houseRow.entityType as SyncMutation['entityType'])) continue;
+      const item = fromDatabaseItem(houseRow);
+      const markers = [
+        houseRow.mutationId,
+        userSourceLotMarkerForItem(userId, item),
+        accountSourceLotRevisionMarkerForItem(userId, item, null),
+      ].filter((marker): marker is string => marker !== null);
+      for (const mutationId of markers) {
+        await transaction.insert(processedSyncMutations).values({
+          userId,
+          scopeType: 'house',
+          scopeId: houseId,
+          mutationId,
+        }).onConflictDoNothing({ target: [processedSyncMutations.scopeType, processedSyncMutations.scopeId, processedSyncMutations.mutationId] });
+      }
+    }
     const housePlanRows = await transaction.select().from(mealPlanStates).where(and(
       eq(mealPlanStates.scopeType, 'house'),
       eq(mealPlanStates.scopeId, houseId),

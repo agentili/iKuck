@@ -1482,6 +1482,15 @@ export const createMemorySyncRepository = (repositoryOptions: SyncRepositoryOpti
           syncScope: `account:${userId}`,
           serverSequence: ++sequence,
         });
+        if (pantryItemTypes.has(houseItem.entityType)) {
+          for (const marker of [
+            houseItem.mutationId,
+            userSourceLotMarkerForItem(userId, houseItem),
+            accountSourceLotRevisionMarkerForItem(userId, houseItem, null),
+          ]) {
+            if (marker !== null) processed.add(`${scopeKey(houseScope)}:${marker}`);
+          }
+        }
         if (houseItem.entityType === 'meal_plan_entry') {
           const houseOrder = planManualOrders.get(`${scopeKey(houseScope)}:${houseItem.entityId}`);
           if (houseOrder !== undefined) {
