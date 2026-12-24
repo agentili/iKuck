@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { useAuthStore } from '../auth/authStore';
@@ -135,5 +136,32 @@ describe('HousePage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Rifiuta' }));
     expect(baseActions.respondToInvite).toHaveBeenCalledWith('invite-9', 'decline', 'csrf');
+  });
+
+  it('forces the dark C theme while mounted and restores the previous theme', () => {
+    document.documentElement.dataset.theme = 'light';
+    const { unmount } = render(<MemoryRouter><HousePage /></MemoryRouter>);
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    act(() => { unmount(); });
+    expect(document.documentElement.dataset.theme).toBe('light');
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('states no data moves before acceptance, ahead of accept/decline, with 44px targets', () => {
+    useHouseStore.setState({
+      incomingInvites: [{
+        id: 'invite-9', houseId: 'house-9', houseName: 'Casa Mare', email: user.email, invitedByUserId: 'admin-9',
+        status: 'pending', createdAt: '2026-09-24T00:00:00.000Z', expiresAt: '2026-10-01T00:00:00.000Z', respondedAt: null,
+      }],
+    });
+    render(<MemoryRouter><HousePage /></MemoryRouter>);
+
+    const note = screen.getByText('Nessun dato si muove finché non accetti.');
+    const acceptButton = screen.getByRole('button', { name: 'Accetta invito' });
+    const declineButton = screen.getByRole('button', { name: 'Rifiuta' });
+    expect(note.compareDocumentPosition(acceptButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText(/Invito valido 7 giorni\. Scade il/)).toBeInTheDocument();
+    expect(acceptButton).toHaveClass('min-h-11');
+    expect(declineButton).toHaveClass('min-h-11');
   });
 });
