@@ -5,6 +5,7 @@ import { useAuthStore } from '../auth/authStore';
 import { useHouseStore } from '../house/houseStore';
 import ErrorBanner from '../components/ui/ErrorBanner';
 import PageSection from '../components/ui/PageSection';
+import HouseDarkModeProvider from '../components/house/HouseDarkModeProvider';
 import type { HouseRole } from '@ikuck/shared/contracts';
 
 const roleLabel = (role: HouseRole): string => (role === 'admin' ? 'Amministratore' : 'Membro');
@@ -90,6 +91,7 @@ export default function HousePage() {
 
   if (user === null) {
     return (
+      <HouseDarkModeProvider>
       <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-3xl px-4 py-5 pb-24 text-[var(--ik-ink)] sm:px-6 sm:py-8 lg:px-8">
         <PageSection
           title="La mia casa"
@@ -104,12 +106,14 @@ export default function HousePage() {
           <Link to="/profile" className="ik-button-primary mt-5 inline-flex min-h-11 items-center px-5 py-2">Accedi o crea un account</Link>
         </PageSection>
       </main>
+      </HouseDarkModeProvider>
     );
   }
 
   const isAdmin = houseState?.membership?.role === 'admin';
 
   return (
+    <HouseDarkModeProvider>
     <main id="main-content" className="ik-page mx-auto min-h-screen w-full max-w-3xl px-4 py-5 pb-24 text-[var(--ik-ink)] sm:px-6 sm:py-8 lg:px-8">
       <div className="mb-5"><Link to="/profile" className="ik-back-link -ml-2 inline-flex min-h-11 items-center gap-1.5 px-3 text-sm hover:bg-[var(--ik-mist)]">← Torna al profilo</Link></div>
       <PageSection
@@ -135,11 +139,12 @@ export default function HousePage() {
                     <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink)]">
                       Attenzione: se accetti, i tuoi dati personali condivisibili verranno migrati nella Casa e saranno visibili e modificabili dai membri. All’uscita o alla rimozione non è prevista una copia di ritorno: i dati contribuiti restano nella Casa. L’accettazione è quindi di fatto irreversibile per i dati già migrati.
                     </p>
-                    <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">Scade il {new Date(invite.expiresAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+                    <p className="mt-1 text-sm font-semibold text-[var(--ik-ink)]">Nessun dato si muove finché non accetti.</p>
+                    <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">Invito valido 7 giorni. Scade il {new Date(invite.expiresAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm(`Accettare l’invito alla casa “${invite.houseName}”? I tuoi dati funzionali verranno trasferiti alla casa, saranno visibili e modificabili dai membri e resteranno nella Casa anche se poi uscirai o verrai rimosso: l’accettazione è di fatto irreversibile per i dati migrati.`)) void run(() => respondToInvite(invite.id, 'accept', csrfToken ?? ''), 'Invito accettato. Benvenuto nella casa.'); }} className="ik-button-primary min-h-10 px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Accetta invito</button>
-                    <button type="button" disabled={isLoading || csrfToken === null} onClick={() => void run(() => respondToInvite(invite.id, 'decline', csrfToken ?? ''), 'Invito rifiutato.')} className="min-h-10 rounded-full border border-[var(--ik-border-strong)] px-4 text-sm font-semibold text-[var(--ik-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Rifiuta</button>
+                    <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm(`Accettare l’invito alla casa “${invite.houseName}”? I tuoi dati funzionali verranno trasferiti alla casa, saranno visibili e modificabili dai membri e resteranno nella Casa anche se poi uscirai o verrai rimosso: l’accettazione è di fatto irreversibile per i dati migrati.`)) void run(() => respondToInvite(invite.id, 'accept', csrfToken ?? ''), 'Invito accettato. Benvenuto nella casa.'); }} className="ik-button-primary min-h-11 px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Accetta invito</button>
+                    <button type="button" disabled={isLoading || csrfToken === null} onClick={() => void run(() => respondToInvite(invite.id, 'decline', csrfToken ?? ''), 'Invito rifiutato.')} className="min-h-11 rounded-full border border-[var(--ik-border-strong)] px-4 text-sm font-semibold text-[var(--ik-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Rifiuta</button>
                   </div>
                 </li>
               ))}
@@ -179,8 +184,8 @@ export default function HousePage() {
                       <span className="rounded-full bg-[var(--ik-mist)] px-2.5 py-1 text-xs font-semibold text-[var(--ik-ink)]">{roleLabel(member.role)}</span>
                       {isAdmin && member.userId !== user.id && (
                         <>
-                          <button type="button" onClick={() => void run(() => changeRole(member.userId, member.role === 'admin' ? 'member' : 'admin', csrfToken ?? ''), 'Ruolo aggiornato.')} className="ik-button-secondary min-h-10 px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">{member.role === 'admin' ? 'Declassa' : 'Promuovi'}</button>
-                          <button type="button" onClick={() => { if (window.confirm('Rimuovere questa persona dalla casa?')) void run(() => removeMember(member.userId, csrfToken ?? ''), 'Persona rimossa.'); }} className="min-h-10 rounded-full border border-[var(--ik-tomato)] px-4 text-sm font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">Rimuovi</button>
+                          <button type="button" onClick={() => void run(() => changeRole(member.userId, member.role === 'admin' ? 'member' : 'admin', csrfToken ?? ''), 'Ruolo aggiornato.')} className="ik-button-secondary min-h-11 px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">{member.role === 'admin' ? 'Declassa' : 'Promuovi'}</button>
+                          <button type="button" onClick={() => { if (window.confirm('Rimuovere questa persona dalla casa?')) void run(() => removeMember(member.userId, csrfToken ?? ''), 'Persona rimossa.'); }} className="min-h-11 rounded-full border border-[var(--ik-tomato)] px-4 text-sm font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">Rimuovi</button>
                         </>
                       )}
                     </div>
@@ -210,7 +215,7 @@ export default function HousePage() {
                             <p className="font-bold text-[var(--ik-ink)]">{invite.email}</p>
                             <p className="text-sm text-[var(--ik-ink-muted)]">Scade il {new Date(invite.expiresAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                           </div>
-                          <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm('Revocare questo invito?')) void run(() => revokeInvite(invite.id, csrfToken ?? ''), 'Invito revocato.'); }} className="min-h-10 rounded-full border border-[var(--ik-tomato)] px-4 text-sm font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Revoca</button>
+                          <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm('Revocare questo invito?')) void run(() => revokeInvite(invite.id, csrfToken ?? ''), 'Invito revocato.'); }} className="min-h-11 rounded-full border border-[var(--ik-tomato)] px-4 text-sm font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Revoca</button>
                         </li>
                       ))}
                     </ul>
@@ -235,5 +240,6 @@ export default function HousePage() {
         )}
       </PageSection>
     </main>
+    </HouseDarkModeProvider>
   );
 }
