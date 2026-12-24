@@ -137,13 +137,13 @@ export default function HousePage() {
                       Se accetti, entrerai nella casa e i tuoi dati funzionali già salvati nel tuo account (dispensa, spesa, attività, ricette salvate, preferenze alimentari e di ricetta, Piano e Diario) verranno trasferiti alla casa e condivisi con gli altri membri. L’identità e il consenso AI restano personali. Nessuna membership viene creata prima della tua accettazione.
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--ik-ink)]">
-                      Attenzione: se accetti, i tuoi dati personali condivisibili verranno migrati nella Casa e saranno visibili e modificabili dai membri. All’uscita o alla rimozione non è prevista una copia di ritorno: i dati contribuiti restano nella Casa. L’accettazione è quindi di fatto irreversibile per i dati già migrati.
+                      Attenzione: se accetti, i tuoi dati personali condivisibili verranno migrati nella Casa e saranno visibili e modificabili dai membri. All’uscita o alla rimozione riceverai una copia personale dei dati condivisi della Casa così come sono in quel momento, e la Casa conserverà i suoi: le modifiche successive non si sincronizzeranno più tra le due copie.
                     </p>
                     <p className="mt-1 text-sm font-semibold text-[var(--ik-ink)]">Nessun dato si muove finché non accetti.</p>
                     <p className="mt-1 text-sm text-[var(--ik-ink-muted)]">Invito valido 7 giorni. Scade il {new Date(invite.expiresAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm(`Accettare l’invito alla casa “${invite.houseName}”? I tuoi dati funzionali verranno trasferiti alla casa, saranno visibili e modificabili dai membri e resteranno nella Casa anche se poi uscirai o verrai rimosso: l’accettazione è di fatto irreversibile per i dati migrati.`)) void run(() => respondToInvite(invite.id, 'accept', csrfToken ?? ''), 'Invito accettato. Benvenuto nella casa.'); }} className="ik-button-primary min-h-11 px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Accetta invito</button>
+                    <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm(`Accettare l’invito alla casa “${invite.houseName}”? I tuoi dati funzionali verranno trasferiti alla casa, saranno visibili e modificabili dai membri e se poi uscirai o verrai rimosso riceverai una copia personale dei dati condivisi e la Casa conserverà i suoi.`)) void run(() => respondToInvite(invite.id, 'accept', csrfToken ?? ''), 'Invito accettato. Benvenuto nella casa.'); }} className="ik-button-primary min-h-11 px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Accetta invito</button>
                     <button type="button" disabled={isLoading || csrfToken === null} onClick={() => void run(() => respondToInvite(invite.id, 'decline', csrfToken ?? ''), 'Invito rifiutato.')} className="min-h-11 rounded-full border border-[var(--ik-border-strong)] px-4 text-sm font-semibold text-[var(--ik-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Rifiuta</button>
                   </div>
                 </li>
@@ -185,7 +185,7 @@ export default function HousePage() {
                       {isAdmin && member.userId !== user.id && (
                         <>
                           <button type="button" onClick={() => void run(() => changeRole(member.userId, member.role === 'admin' ? 'member' : 'admin', csrfToken ?? ''), 'Ruolo aggiornato.')} className="ik-button-secondary min-h-11 px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">{member.role === 'admin' ? 'Declassa' : 'Promuovi'}</button>
-                          <button type="button" onClick={() => { if (window.confirm('Rimuovere questa persona dalla casa?')) void run(() => removeMember(member.userId, csrfToken ?? ''), 'Persona rimossa.'); }} className="min-h-11 rounded-full border border-[var(--ik-tomato)] px-4 text-sm font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">Rimuovi</button>
+                          <button type="button" onClick={() => { if (window.confirm('Rimuovere questa persona dalla casa? Riceverà una copia personale dei dati condivisi; la Casa conserverà i suoi.')) void run(() => removeMember(member.userId, csrfToken ?? ''), 'Persona rimossa.'); }} className="min-h-11 rounded-full border border-[var(--ik-tomato)] px-4 text-sm font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)]">Rimuovi</button>
                         </>
                       )}
                     </div>
@@ -234,7 +234,7 @@ export default function HousePage() {
             </div>
 
             <div className="mt-7 border-t border-[var(--ik-border)] pt-6">
-              <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm('Lasciare la casa?')) void run(() => leave(csrfToken ?? ''), 'Hai lasciato la casa.'); }} className="min-h-11 rounded-full border border-[var(--ik-tomato)] px-5 py-2 font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Lascia la casa</button>
+              <button type="button" disabled={isLoading || csrfToken === null} onClick={() => { if (window.confirm('Lasciare la casa? Riceverai una copia personale dei dati condivisi; la Casa conserverà i suoi.')) void run(() => leave(csrfToken ?? ''), 'Hai lasciato la casa.'); }} className="min-h-11 rounded-full border border-[var(--ik-tomato)] px-5 py-2 font-semibold text-[var(--ik-tomato)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] disabled:cursor-wait disabled:opacity-60">Lascia la casa</button>
             </div>
           </>
         )}
