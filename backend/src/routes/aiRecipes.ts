@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { AiConsent, AiRecipeProvider, DietProfilePayload, GeneratedRecipe, GeneratedRecipeDraft, SyncChange, SyncMutation, SyncMutationScope } from '@ikuck/shared/contracts';
 import { AI_RECIPE_MAX_GENERATION_INGREDIENTS, DIARY_MAX_RECIPES, DIARY_SERVINGS_MAX, DIARY_SERVINGS_MIN, DIARY_TEXT_MAX_LENGTH } from '@ikuck/shared/limits';
 import { isDiaryRecipeDraft, type DiaryRecipeDraft } from '@ikuck/shared/dinnerDiary';
-import { isGeneratedRecipeCompatible, isAiConsent, isGeneratedRecipe, parseGeneratedRecipeDraft, generatedRecipeSchema } from '../ai/validation.js';
+import { isGeneratedRecipeCompatible, parseAiConsent, isGeneratedRecipe, parseGeneratedRecipeDraft, generatedRecipeSchema } from '../ai/validation.js';
 import {
   MAX_NOVELTY_GENERATION_ATTEMPTS,
   MAX_NOVELTY_REFERENCES_IN_PROMPT,
@@ -42,14 +42,12 @@ const consentRequestSchema = z.object({
   enabled: z.boolean().optional(),
   homeProvider: z.enum(['openai', 'gemini']).nullable().optional(),
   dinnerProvider: z.enum(['openai', 'gemini']).nullable().optional(),
-  chatProvider: z.enum(['openai', 'gemini']).nullable().optional(),
-  chatPolicyVersion: z.literal('chef-chat-v1').optional(),
   imagePolicyVersion: z.literal('recipe-images-v2').optional(),
   imageProvider: z.enum(['openai', 'gemini']).optional(),
   expectedRevision: z.string().datetime({ offset: true }).optional(),
 }).strict().refine((value) => (
-  value.enabled !== undefined || value.homeProvider !== undefined || value.dinnerProvider !== undefined || value.chatProvider !== undefined
-)).refine((value) => value.chatProvider != null ? value.chatPolicyVersion === 'chef-chat-v1' : value.chatPolicyVersion === undefined);
+  value.enabled !== undefined || value.homeProvider !== undefined || value.dinnerProvider !== undefined
+));
 
 const dinnerReconstructionRequestSchema = z.object({
   dinnerText: z.string().max(DIARY_TEXT_MAX_LENGTH).refine((value) => value.trim().length > 0),
@@ -83,7 +81,8 @@ const defaultConsent = (): AiConsent => ({ enabled: false, updatedAt: DEFAULT_AI
 const readConsent = async (repository: SyncRepository, userId: string): Promise<AiConsent> => {
   const stored = await repository.readEntity(userId, 'ai_consent', 'profile');
   if (stored === null) return defaultConsent();
-  if (!stored.deleted && isAiConsent(stored.payload)) return stored.payload;
+  const consent = stored.deleted ? null : parseAiConsent(stored.payload);
+  if (consent !== null) return consent;
   return { enabled: false, updatedAt: stored.serverUpdatedAt.toISOString() };
 };
 
@@ -221,8 +220,7 @@ export const registerAiRecipeRoutes = ({
     ensureCsrf(request, session.csrfTokenHash);
     const update = parseConsentUpdate(request.body);
     if ((update.homeProvider !== undefined && update.homeProvider !== null && update.homeProvider !== recipeProvider)
-      || (update.dinnerProvider !== undefined && update.dinnerProvider !== null && update.dinnerProvider !== recipeProvider)
-      || (update.chatProvider !== undefined && update.chatProvider !== null && update.chatProvider !== recipeProvider)) {
+      || (update.dinnerProvider !== undefined && update.dinnerProvider !== null && update.dinnerProvider !== recipeProvider)) {
       throw new AuthServiceError('ai_provider_mismatch', 409, 'AI consent provider does not match the selected provider');
     }
     let selectedImageProvider: AiRecipeProvider | undefined;
