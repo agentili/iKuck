@@ -22,6 +22,11 @@ interface RecipeCardProps {
   detailsId?: string;
   openHref?: string;
   openAriaLabel?: string;
+  /** Compact metadata line (time, servings, difficulty) from real recipe data. */
+  meta?: string;
+  /** Pantry availability badge: symbol + text, never colour alone. */
+  availability?: { symbol: string; label: string; tone: 'ready' | 'missing' };
+  hideImage?: boolean;
 }
 
 const VARIANT_STYLE: Record<
@@ -46,12 +51,15 @@ export default function RecipeCard({
   detailsId,
   openHref,
   openAriaLabel,
+  meta,
+  availability,
+  hideImage = false,
 }: RecipeCardProps) {
   const style = VARIANT_STYLE[variant];
 
   return (
     <article className={`ik-recipe-tile flex min-w-0 flex-col rounded-[var(--ik-radius-panel)] border ${style.border} bg-[var(--ik-surface)] p-2`}>
-      {recipeId && <RecipeImage recipeId={recipeId} recipeTitle={title} />}
+      {recipeId && !hideImage && <RecipeImage recipeId={recipeId} recipeTitle={title} />}
       <div className="flex min-w-0 flex-1 flex-col px-2 pb-2 pt-1">
         <div className="flex min-w-0 items-start justify-between gap-3">
           <h3 className="min-w-0 text-lg font-semibold leading-snug text-[var(--ik-ink)]">{title}</h3>
@@ -59,6 +67,17 @@ export default function RecipeCard({
             {style.label}
           </span>
         </div>
+        {(meta || availability) && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            {availability && (
+              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${availability.tone === 'ready' ? 'bg-[var(--ik-sage)] text-[var(--ik-basil-dark)]' : 'bg-[var(--ik-yolk-soft)] text-[var(--ik-warn-ink)]'}`}>
+                <span aria-hidden="true">{availability.symbol}</span>
+                {availability.label}
+              </span>
+            )}
+            {meta && <span className="text-xs font-medium text-[var(--ik-ink-muted)]">{meta}</span>}
+          </div>
+        )}
         {description && description.trim().length > 0 && (
           <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[var(--ik-ink-muted)]">{description}</p>
         )}
