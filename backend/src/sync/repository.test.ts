@@ -110,6 +110,32 @@ describe('sync repository', () => {
     );
   });
 
+  it('copies shared house data back to the departing member without removing it from the house (#98)', async () => {
+    let memberInHouse = true;
+    const repository = createMemorySyncRepository({
+      scopeResolver: async (userId) => userId === 'member-2' || memberInHouse
+        ? { kind: 'house', id: 'house-1' }
+        : { kind: 'user', id: 'user-1' },
+    });
+    await repository.applyMutation('member-2', mutation('2026-09-13T12:00:00.000Z', 'house-pantry', 'Pomodoro'));
+    await repository.copyHouseSharedDataToUser('user-1', 'house-1');
+    // Idempotent: a second copy of the same snapshot changes nothing.
+    await repository.copyHouseSharedDataToUser('user-1', 'house-1');
+
+    memberInHouse = false;
+    await expect(repository.readEntity('user-1', 'pantry_item', 'tomato')).resolves.toMatchObject({
+      syncScope: 'account:user-1',
+      payload: { label: 'Pomodoro' },
+    });
+    // The house keeps its own row for the remaining members.
+    await expect(repository.readEntity('member-2', 'pantry_item', 'tomato')).resolves.toMatchObject({
+      syncScope: 'house:house-1',
+      payload: { label: 'Pomodoro' },
+    });
+    // Personal-only entities are never sourced from the house scope.
+    await expect(repository.readEntity('user-1', 'ai_consent', 'profile')).resolves.toBeNull();
+  });
+
   it('allows every House member to edit and delete another author’s saved recipe without changing its author', async () => {
     const repository = createMemorySyncRepository({
       scopeResolver: async () => ({ kind: 'house', id: 'house-1' }),
