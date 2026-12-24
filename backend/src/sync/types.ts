@@ -145,6 +145,7 @@ export interface SyncRepository extends DinnerConsumptionRepository {
   readAll: (userId: string, expectedSharedScope?: SyncMutationScope) => Promise<SyncChange[]>;
   readEntity: (userId: string, entityType: SyncMutation['entityType'], entityId: string) => Promise<StoredSyncItem | null>;
   migrateUserSharedDataToHouse: (userId: string, houseId: string, pendingAccountMutations?: readonly SyncMutation[]) => Promise<void>;
+  copyHouseSharedDataToUser: (userId: string, houseId: string) => Promise<void>;
   readHouseMigrationPending: (userId: string) => Promise<{ houseId: string } | null>;
   setHouseMigrationPending: (userId: string, houseId: string) => Promise<void>;
   clearHouseMigrationPending: (userId: string) => Promise<void>;

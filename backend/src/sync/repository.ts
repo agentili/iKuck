@@ -366,6 +366,7 @@ export interface SyncRepository extends DinnerConsumptionRepository {
   readAll: (userId: string, expectedSharedScope?: SyncMutationScope) => Promise<SyncChange[]>;
   readEntity: (userId: string, entityType: SyncMutation['entityType'], entityId: string) => Promise<StoredSyncItem | null>;
   migrateUserSharedDataToHouse: (userId: string, houseId: string, pendingAccountMutations?: readonly SyncMutation[]) => Promise<void>;
+  copyHouseSharedDataToUser: (userId: string, houseId: string) => Promise<void>;
   readHouseMigrationPending: (userId: string) => Promise<{ houseId: string } | null>;
   setHouseMigrationPending: (userId: string, houseId: string) => Promise<void>;
   clearHouseMigrationPending: (userId: string) => Promise<void>;
@@ -2908,6 +2909,98 @@ export const createDrizzleSyncRepository = (
       } else {
         await transaction.delete(dinnerConsumptionReceipts)
           .where(eq(dinnerConsumptionReceipts.operationId, receipt.operationId));
+      }
+    }
+  }),
+  copyHouseSharedDataToUser: async (userId, houseId) => database.transaction(async (transaction) => {
+    // Copy-back on leave/removal (#98): snapshot every shared house entity
+    // into the departing member's personal scope. The house keeps its rows;
+    // nothing is deleted or moved. Idempotent: re-running with the same
+    // house snapshot rewrites identical personal rows, and a newer personal
+    // row (LWW) is never overwritten by an older house row.
+    const member = await transaction.execute(sql`SELECT id FROM ${houseMemberships} WHERE user_id = ${userId} AND house_id = ${houseId} FOR UPDATE`);
+    if (member.length === 0) throw new SyncMembershipRequiredError();
+    const houseRows = await transaction.select().from(syncItems).where(and(
+      eq(syncItems.scopeType, 'house'),
+      eq(syncItems.scopeId, houseId),
+      inArray(syncItems.entityType, [...HOUSE_SYNC_ENTITY_TYPES]),
+    )).for('update');
+    for (const houseRow of houseRows) {
+      const [personalRow] = await transaction.select().from(syncItems).where(and(
+        eq(syncItems.scopeType, 'user'),
+        eq(syncItems.scopeId, userId),
+        eq(syncItems.entityType, houseRow.entityType),
+        eq(syncItems.entityId, houseRow.entityId),
+      )).limit(1).for('update');
+      const existing = personalRow === undefined ? null : fromDatabaseItem(personalRow);
+      const incoming: PreparedMutation = {
+        mutation: {
+          mutationId: houseRow.mutationId,
+          deviceId: houseRow.deviceId,
+          entityType: houseRow.entityType as SyncMutation['entityType'],
+          entityId: houseRow.entityId,
+          operation: houseRow.deleted ? 'delete' : 'upsert',
+          payload: houseRow.payload,
+          clientUpdatedAt: houseRow.clientUpdatedAt.toISOString(),
+        },
+        serverUpdatedAt: houseRow.updatedAt,
+      };
+      if (existing !== null && !wins(incoming, existing)
+        && existing.mutationId !== houseRow.mutationId) continue;
+      const values = {
+        userId,
+        scopeType: 'user' as const,
+        scopeId: userId,
+        entityType: houseRow.entityType,
+        entityId: houseRow.entityId,
+        deviceId: houseRow.deviceId,
+        payload: houseRow.payload,
+        deleted: houseRow.deleted,
+        clientUpdatedAt: houseRow.clientUpdatedAt,
+        updatedAt: houseRow.updatedAt,
+        mutationId: houseRow.mutationId,
+      };
+      if (personalRow === undefined) {
+        await transaction.insert(syncItems).values(values);
+      } else {
+        await transaction.update(syncItems).set({
+          ...values,
+          serverSequence: sql`nextval('sync_server_sequence')`,
+        }).where(eq(syncItems.id, personalRow.id));
+      }
+    }
+    const housePlanRows = await transaction.select().from(mealPlanStates).where(and(
+      eq(mealPlanStates.scopeType, 'house'),
+      eq(mealPlanStates.scopeId, houseId),
+    )).for('update');
+    for (const planRow of housePlanRows) {
+      const [personalPlan] = await transaction.select().from(mealPlanStates).where(and(
+        eq(mealPlanStates.scopeType, 'user'),
+        eq(mealPlanStates.scopeId, userId),
+        eq(mealPlanStates.planDate, planRow.planDate),
+      )).limit(1).for('update');
+      const values = {
+        scopeType: 'user',
+        scopeId: userId,
+        userScopeId: userId,
+        houseScopeId: null,
+        planDate: planRow.planDate,
+        revision: planRow.revision,
+        kind: planRow.kind,
+        recipeId: planRow.recipeId,
+        manualClientAt: planRow.manualClientAt,
+        manualServerAt: planRow.manualServerAt,
+        manualDeviceId: planRow.manualDeviceId,
+        manualOperationId: planRow.manualOperationId,
+      };
+      if (personalPlan === undefined) {
+        await transaction.insert(mealPlanStates).values(values);
+      } else if (personalPlan.revision !== planRow.revision) {
+        await transaction.update(mealPlanStates).set(values).where(and(
+          eq(mealPlanStates.scopeType, 'user'),
+          eq(mealPlanStates.scopeId, userId),
+          eq(mealPlanStates.planDate, planRow.planDate),
+        ));
       }
     }
   }),

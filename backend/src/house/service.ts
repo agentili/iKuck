@@ -73,6 +73,13 @@ const migrateUserHouseData = async (syncRepository: SyncRepository | undefined, 
   }
 };
 
+const copyBackHouseData = async (syncRepository: SyncRepository | undefined, userId: string, houseId: string): Promise<void> => {
+  // Copy-back (#98) runs while membership still exists; the house keeps its
+  // data and the departing member leaves with a personal snapshot.
+  if (syncRepository?.copyHouseSharedDataToUser === undefined) return;
+  await syncRepository.copyHouseSharedDataToUser(userId, houseId);
+};
+
 export const createHouseService = ({ repository, syncRepository, clock = () => new Date() }: HouseServiceOptions): HouseService => ({
   createHouse: async (userId, rawName) => {
     const nameResult = houseNameSchema.safeParse(rawName);
@@ -236,6 +243,7 @@ export const createHouseService = ({ repository, syncRepository, clock = () => n
     if (target.role === 'admin' && state.members.filter((member) => member.role === 'admin').length <= 1) {
       throw new AuthServiceError('house_last_admin_required', 409, 'The house must keep at least one admin');
     }
+    if (state.house !== null) await copyBackHouseData(syncRepository, userId, state.house.id);
     const result = await repository.removeMember({ adminUserId, userId });
     if (result === 'admin_required') throw new AuthServiceError('house_admin_required', 403, 'House admin permission is required');
     if (result === 'last_admin_required') throw new AuthServiceError('house_last_admin_required', 409, 'The house must keep at least one admin');
@@ -243,6 +251,13 @@ export const createHouseService = ({ repository, syncRepository, clock = () => n
   },
 
   leaveHouse: async (userId) => {
+    const state = await repository.getStateForUser(userId);
+    if (state?.house != null && state.membership !== null) {
+      const isLastAdmin = state.membership.role === 'admin'
+        && state.members.length > 1
+        && state.members.filter((member) => member.role === 'admin').length <= 1;
+      if (!isLastAdmin) await copyBackHouseData(syncRepository, userId, state.house.id);
+    }
     const result = await repository.leaveHouse({ userId });
     if (result === 'last_admin_required') {
       throw new AuthServiceError('house_last_admin_required', 409, 'The house must keep at least one admin');

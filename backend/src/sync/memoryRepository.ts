@@ -1450,6 +1450,46 @@ export const createMemorySyncRepository = (repositoryOptions: SyncRepositoryOpti
         throw error;
       }
     },
+    copyHouseSharedDataToUser: async (userId, houseId) => {
+      // Mirror of the database copy-back (#98): snapshot shared house
+      // entities into the departing member's personal scope, house rows
+      // untouched, LWW guard for newer personal rows, idempotent re-runs.
+      const houseScope: SyncScope = { kind: 'house', id: houseId };
+      const targetScope = userScope(userId);
+      const houseRows = [...entities.entries()].filter(([key, item]) => (
+        entityScopeFor(houseScope, key) && AUTO_MIGRATED_ENTITY_TYPES.has(item.entityType)
+      ));
+      for (const [, houseItem] of houseRows) {
+        const key = entityKey(targetScope, houseItem.entityType, houseItem.entityId);
+        const existing = entities.get(key);
+        if (existing !== undefined && existing.mutationId !== houseItem.mutationId) {
+          const incoming = {
+            mutation: {
+              mutationId: houseItem.mutationId,
+              deviceId: houseItem.deviceId,
+              entityType: houseItem.entityType,
+              entityId: houseItem.entityId,
+              operation: houseItem.deleted ? 'delete' as const : 'upsert' as const,
+              payload: houseItem.payload,
+              clientUpdatedAt: houseItem.clientUpdatedAt.toISOString(),
+            },
+            serverUpdatedAt: houseItem.serverUpdatedAt,
+          };
+          if (!wins(incoming, existing)) continue;
+        }
+        entities.set(key, {
+          ...structuredClone(houseItem),
+          syncScope: `account:${userId}`,
+          serverSequence: ++sequence,
+        });
+        if (houseItem.entityType === 'meal_plan_entry') {
+          const houseOrder = planManualOrders.get(`${scopeKey(houseScope)}:${houseItem.entityId}`);
+          if (houseOrder !== undefined) {
+            planManualOrders.set(`${scopeKey(targetScope)}:${houseItem.entityId}`, structuredClone(houseOrder));
+          }
+        }
+      }
+    },
     readHouseMigrationPending: async (userId) => {
       const pending = houseMigrationPending.get(userId);
       return pending === undefined ? null : { houseId: pending.houseId };
