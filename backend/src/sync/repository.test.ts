@@ -270,49 +270,15 @@ describe('sync repository', () => {
     });
   });
 
-  it('grants chat without granting Home and revokes chat without changing other grants', async () => {
-    const repository = createMemorySyncRepository();
-    const granted = await repository.updateAiConsent('user-1', {
-      enabled: true, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1',
-      expectedRevision: '1970-01-01T00:00:00.000Z',
-    });
-    expect(granted).toMatchObject({ enabled: true, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1' });
-    expect(granted).not.toHaveProperty('homeProvider');
-    expect(granted).not.toHaveProperty('dinnerProvider');
-    const revoked = await repository.updateAiConsent('user-1', { chatProvider: null });
-    expect(revoked).toMatchObject({ enabled: true });
-    expect(revoked).not.toHaveProperty('chatProvider');
-    expect(revoked).not.toHaveProperty('chatPolicyVersion');
-    await expect(repository.updateAiConsent('user-1', {
-      chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1', expectedRevision: granted.updatedAt,
-    })).rejects.toMatchObject({ code: 'ai_consent_revision_conflict' });
-  });
-
-  it('checks the chat provider and policy under the dispatch lock after revocation', async () => {
-    const repository = createMemorySyncRepository();
-    const granted = await repository.updateAiConsent('user-1', {
-      enabled: true, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1', expectedRevision: '1970-01-01T00:00:00.000Z',
-    });
-    const dispatch = vi.fn().mockResolvedValue('reply');
-    await expect(repository.withAiConsentDispatch('user-1', { kind: 'chat', provider: 'gemini', policyVersion: 'chef-chat-v1' }, dispatch))
-      .rejects.toMatchObject({ code: 'ai_consent_required' });
-    await expect(repository.withAiConsentDispatch('user-1', { kind: 'chat', provider: 'openai', policyVersion: 'chef-chat-v1' }, dispatch))
-      .resolves.toBe('reply');
-    await repository.updateAiConsent('user-1', { chatProvider: null });
-    await expect(repository.withAiConsentDispatch('user-1', { kind: 'chat', provider: 'openai', policyVersion: 'chef-chat-v1' }, dispatch))
-      .rejects.toMatchObject({ code: 'ai_consent_required' });
-    expect(dispatch).toHaveBeenCalledTimes(1);
-    expect(granted.chatPolicyVersion).toBe('chef-chat-v1');
-  });
-
-  it('rejects a chat consent grant through the direct sync repository writer', async () => {
+  it('does not grant or store consent from a legacy chef-chat sync payload', async () => {
     const repository = createMemorySyncRepository();
     const timestamp = new Date().toISOString();
-    await expect(repository.applyMutation('user-1', {
-      mutationId: 'forged-chat', deviceId: 'device', entityType: 'ai_consent', entityId: 'profile', operation: 'upsert',
+    const result = await repository.applyMutation('user-1', {
+      mutationId: 'legacy-chat', deviceId: 'device', entityType: 'ai_consent', entityId: 'profile', operation: 'upsert',
       payload: { enabled: true, updatedAt: timestamp, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1' },
       clientUpdatedAt: timestamp,
-    })).rejects.toMatchObject({ code: 'ai_consent_required' });
+    });
+    expect(result.applied).toBe(false);
     expect(await repository.readEntity('user-1', 'ai_consent', 'profile')).toBeNull();
   });
 
@@ -343,7 +309,6 @@ describe('sync repository', () => {
     });
     expect(imageConsent).not.toHaveProperty('homeProvider');
     expect(imageConsent).not.toHaveProperty('dinnerProvider');
-    expect(imageConsent).not.toHaveProperty('chatProvider');
     await expect(repository.withAiConsentDispatch('user-1', { kind: 'home', provider: 'gemini' }, async () => 'dispatched'))
       .rejects.toMatchObject({ code: 'ai_consent_required' });
     await expect(repository.updateAiConsent('user-1', {
