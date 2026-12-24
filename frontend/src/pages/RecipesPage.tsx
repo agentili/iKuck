@@ -23,6 +23,45 @@ import PageSection from '../components/ui/PageSection';
 import RecipeCard from '../components/ui/RecipeCard';
 import AiRecipePanel from '../components/ai/AiRecipePanel';
 import { hydrateDietProfileStore, useDietProfileStore } from '../store/dietProfileStore';
+import { hydratePantryStore, usePantryStore } from '../store/localPantryStore';
+import RecipesDarkModeProvider from '../components/recipes/RecipesDarkModeProvider';
+import { getIngredient } from '@ikuck/shared/ingredients';
+import type { PantryRecipe } from '../domain/types';
+
+type RecipeFilter = 'tutte' | 'salvate' | 'ai' | 'catalogo';
+
+const FILTERS: ReadonlyArray<{ id: RecipeFilter; label: string }> = [
+  { id: 'tutte', label: 'Tutte' },
+  { id: 'salvate', label: 'Salvate' },
+  { id: 'ai', label: 'AI' },
+  { id: 'catalogo', label: 'Catalogo' },
+];
+
+const catalogMeta = (recipe: PantryRecipe): string | undefined => {
+  const parts: string[] = [];
+  if (recipe.durationMinutes !== null) parts.push(`${recipe.durationMinutes} min`);
+  if (recipe.servings !== null) parts.push(recipe.servings === 1 ? '1 porzione' : `${recipe.servings} porzioni`);
+  if (recipe.difficulty === 'easy') parts.push('Facile');
+  if (recipe.difficulty === 'medium') parts.push('Media');
+  return parts.length > 0 ? parts.join(' · ') : undefined;
+};
+
+const catalogAvailability = (
+  recipe: PantryRecipe,
+  availableIds: ReadonlySet<string>,
+): { symbol: string; label: string; tone: 'ready' | 'missing' } => {
+  const missing = [...new Set(
+    recipe.ingredients
+      .filter((item) => !item.optional && !availableIds.has(item.ingredientId))
+      .map((item) => item.ingredientId),
+  )];
+  if (missing.length === 0) return { symbol: '●', label: 'Hai tutto', tone: 'ready' };
+  if (missing.length === 1) {
+    const name = getIngredient(missing[0])?.label ?? missing[0];
+    return { symbol: '◐', label: `Ti manca solo ${name}`, tone: 'missing' };
+  }
+  return { symbol: '◐', label: `Ti mancano ${missing.length} ingredienti`, tone: 'missing' };
+};
 
 const PAGE_SECTION_CLASS = 'ik-page-section--bare bg-transparent [&_h2]:font-display [&_h2]:text-[2rem] [&_h2]:font-normal [&_h2]:leading-[1.05]';
 const PAGE_INTERACTION_FOCUS_CLASS = [
@@ -89,6 +128,13 @@ export default function RecipesPage() {
   const [savedAiCollection, setSavedAiCollection] = useState<SavedAiCollection | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [expandedLibraryIds, setExpandedLibraryIds] = useState<Set<string>>(new Set());
+  const [filter, setFilter] = useState<RecipeFilter>('tutte');
+  const pantryItems = usePantryStore((state) => state.pantryItems);
+  const stapleIds = usePantryStore((state) => state.stapleIds);
+  const availableIngredientIds = useMemo(
+    () => new Set([...pantryItems.map((item) => item.id), ...stapleIds]),
+    [pantryItems, stapleIds],
+  );
 
   const currentSavedAiCollection = isSameAiRecipeCollectionOwner(savedAiCollection?.owner, currentAiOwner)
     ? savedAiCollection
@@ -103,6 +149,7 @@ export default function RecipesPage() {
   useEffect(() => {
     void hydrateDinnerDiaryStore();
     void hydrateDietProfileStore();
+    void hydratePantryStore();
   }, [activeScope]);
 
   useEffect(() => {
@@ -232,6 +279,21 @@ export default function RecipesPage() {
     [suggestedRecipes, filteredSuggestedIds],
   );
 
+  const filterCounts: Record<RecipeFilter, number> = {
+    tutte: filteredLibrary.length + filteredSaved.length + filteredSuggested.length,
+    salvate: filteredLibrary.length,
+    ai: filteredSaved.length,
+    catalogo: filteredSuggested.length,
+  };
+  const showLibrary = filter === 'tutte' || filter === 'salvate';
+  const showSaved = filter === 'tutte' || filter === 'ai';
+  const showSuggested = filter === 'tutte' || filter === 'catalogo';
+  const isEmptyFilter = filter !== 'tutte'
+    && !libraryLoading
+    && libraryError === null
+    && (!verified || (!savedLoading && savedError === null))
+    && filterCounts[filter] === 0;
+
   const isEmptySearch = query.length > 0
     && !libraryLoading
     && libraryError === null
@@ -259,6 +321,7 @@ export default function RecipesPage() {
   }, []);
 
   return (
+    <RecipesDarkModeProvider>
     <main id="main-content" className={`ik-page ik-recipes-page mx-auto min-h-screen w-full max-w-6xl px-4 pb-8 pt-5 text-[var(--ik-ink)] sm:px-6 sm:pt-8 lg:px-8 ${PAGE_INTERACTION_FOCUS_CLASS}`}>
       <header className="ik-page-intro mb-5 max-w-2xl sm:mb-6">
         <h1>Ricette</h1>
@@ -316,6 +379,19 @@ export default function RecipesPage() {
             />
           </div>
         </section>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filtra le ricette">
+          {FILTERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={filter === item.id}
+              onClick={() => setFilter(item.id)}
+              className={`min-h-11 rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ik-focus)] ${filter === item.id ? 'bg-[var(--ik-yolk)] text-[var(--ik-on-yolk)]' : 'bg-[var(--ik-surface)] text-[var(--ik-ink-muted)] border border-[var(--ik-border)]'}`}
+            >
+              {item.label} ({filterCounts[item.id]})
+            </button>
+          ))}
+        </div>
         </div>
 
         <div className="ik-kitchen-column min-w-0">
@@ -334,8 +410,26 @@ export default function RecipesPage() {
               action={{ label: 'Trova ricette', href: '/', ariaLabel: 'Trova ricette' }}
             />
           )}
+          {isEmptyFilter && !isEmptySearch && (
+            <div className="rounded-[var(--ik-radius-panel)] border border-[var(--ik-border)] bg-[var(--ik-mist)] p-4">
+              <p className="text-sm leading-relaxed text-[var(--ik-ink-muted)]">
+                {filter === 'salvate'
+                  ? 'Nessuna ricetta salvata ancora. Esplora il catalogo e salva le tue preferite.'
+                  : filter === 'ai'
+                    ? 'Nessuna ricetta AI ancora. Generane una qui sopra o esplora il catalogo.'
+                    : 'Nessuna ricetta in catalogo per questa ricerca.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => { setFilter('catalogo'); setQuery(''); }}
+                className="ik-button-secondary mt-3 inline-flex min-h-11 items-center justify-center border-2 bg-[var(--ik-surface)] px-4 py-2 font-bold hover:bg-[var(--ik-sage)]"
+              >
+                Vedi il catalogo
+              </button>
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredLibrary.map((recipe) => (
+              {showLibrary && filteredLibrary.map((recipe) => (
                 <RecipeCard
                   key={`library:${recipe.id}`}
                   recipeId={recipe.id}
@@ -348,11 +442,12 @@ export default function RecipesPage() {
                   isExpanded={expandedLibraryIds.has(recipe.id)}
                   onToggle={() => toggleLibraryExpanded(recipe.id)}
                   detailsId={`library-recipe-details-${recipe.id}`}
+                  hideImage
                   openHref={`/recipes/${encodeURIComponent(recipe.id)}?scope=${encodeURIComponent(activeScope)}`}
                   openAriaLabel={`Apri ${recipe.title}`}
                 />
               ))}
-              {filteredSaved.map((recipe) => (
+              {showSaved && filteredSaved.map((recipe) => (
                 <RecipeCard
                   key={`ai:${recipe.id}`}
                   recipeId={recipe.id}
@@ -363,15 +458,19 @@ export default function RecipesPage() {
                   isExpanded={expandedIds.has(recipe.id)}
                   onToggle={() => toggleExpanded(recipe.id)}
                   detailsId={`saved-recipe-details-${recipe.id}`}
+                  hideImage
                 />
               ))}
-              {filteredSuggested.map((recipe) => (
+              {showSuggested && filteredSuggested.map((recipe) => (
                 <RecipeCard
                   key={`catalog:${recipe.id}`}
                   recipeId={recipe.id}
                   variant="catalogo"
                   title={recipe.title}
                   description={recipe.description}
+                  meta={catalogMeta(recipe)}
+                  availability={catalogAvailability(recipe, availableIngredientIds)}
+                  hideImage
                   openHref={`/recipes/${recipe.id}`}
                   openAriaLabel={`Apri ${recipe.title}`}
                 />
@@ -381,5 +480,6 @@ export default function RecipesPage() {
         </div>
       </div>
     </main>
+    </RecipesDarkModeProvider>
   );
 }
