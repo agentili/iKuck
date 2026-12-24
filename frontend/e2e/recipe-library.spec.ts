@@ -186,7 +186,8 @@ for (const theme of ['light', 'dark'] as const) {
     await installVerifiedBackend(page);
     await page.goto('/recipes');
     await expect(page.getByRole('heading', { name: 'Ricette', exact: true, level: 1 })).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    // Redesign C: /recipes is always dark, whatever the stored preference.
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations, `${theme} axe violations on /recipes`).toEqual([]);
