@@ -52,7 +52,7 @@ export function DailyRecipeCard() {
   return (
     <section
       aria-label="Ricetta del giorno"
-      className={`chef-chat-recipe-card mx-4 my-2 rounded-[var(--ik-radius-panel)] bg-[var(--ik-surface)] ${recipe !== null && visibleState !== null && !visibleState.error ? 'ik-daily-card' : 'p-5'}`}
+      className={`ik-chef-recipe-card mx-4 my-2 rounded-[var(--ik-radius-panel)] bg-[var(--ik-surface)] ${recipe !== null && visibleState !== null && !visibleState.error ? 'ik-daily-card' : 'p-5'}`}
     >
       {visibleState === null ? (
         <p className="text-sm text-[var(--ik-ink-muted)]" role="status" aria-live="polite">Caricamento ricetta del giorno…</p>

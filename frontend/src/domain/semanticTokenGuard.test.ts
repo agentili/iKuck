@@ -62,16 +62,11 @@ describe('semantic UI tokens', () => {
 
   it('uses semantic tokens for shared feedback and modal statuses', () => {
     const sharedUi = [
-      '../components/chat/MessageBubble.tsx',
       '../components/feedback/AppInstallPrompt.tsx',
       '../components/recipe/RecipeDetailModal.tsx',
     ];
     const parallelStatusColors = /(?:bg|text|border)-(?:blue|green|orange)-[0-9]+/;
     expect(sharedUi.filter((path) => parallelStatusColors.test(sources[path] ?? ''))).toEqual([]);
-  });
-
-  it('does not suppress the chat input keyboard focus outline inline', () => {
-    expect(sources['../components/chat/InputBar.tsx']).not.toMatch(/outline:\s*['"]none['"]/);
   });
 
   it('does not use a parallel Sous Chef palette or font families', () => {

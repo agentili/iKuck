@@ -3,7 +3,7 @@ import {
   AiConsentRevisionRequiredError,
   AiConsentRevisionConflictError,
 } from './errors.js';
-import { isAiConsent } from '../ai/validation.js';
+import { parseAiConsent } from '../ai/validation.js';
 
 /**
  * AI Consent helpers
@@ -22,15 +22,11 @@ export const applyAiConsentUpdate = (
 ): import('@ikuck/shared/contracts').AiConsent => {
   const requestsHomeGrant = update.homeProvider !== undefined && update.homeProvider !== null;
   const requestsDinnerGrant = update.dinnerProvider !== undefined && update.dinnerProvider !== null;
-  const requestsChatGrant = update.chatProvider !== undefined && update.chatProvider !== null;
 
   if (requestsHomeGrant && update.enabled !== true && !current?.enabled) {
     throw new AiConsentRequiredError();
   }
   if (requestsDinnerGrant && (update.enabled === false || !current?.enabled)) {
-    throw new AiConsentRequiredError();
-  }
-  if (requestsChatGrant && (update.enabled === false || (update.enabled !== true && !current?.enabled) || update.chatPolicyVersion !== 'chef-chat-v1')) {
     throw new AiConsentRequiredError();
   }
 
@@ -41,19 +37,12 @@ export const applyAiConsentUpdate = (
   const dinnerProvider = !enabled || update.dinnerProvider === null
     ? undefined
     : update.dinnerProvider ?? (current?.enabled ? current.dinnerProvider : undefined);
-  const chatProvider = !enabled || update.chatProvider === null
-    ? undefined
-    : update.chatProvider ?? (current?.enabled ? current.chatProvider : undefined);
-  const chatPolicyVersion = chatProvider === undefined ? undefined
-    : requestsChatGrant ? update.chatPolicyVersion : current?.chatPolicyVersion;
 
   return {
     enabled,
     updatedAt,
     ...(homeProvider === undefined ? {} : { homeProvider }),
     ...(dinnerProvider === undefined ? {} : { dinnerProvider }),
-    ...(chatProvider === undefined ? {} : { chatProvider }),
-    ...(chatPolicyVersion === undefined ? {} : { chatPolicyVersion }),
     ...(enabled && (update.imageProvider ?? current?.imageProvider) ? { imageProvider: update.imageProvider ?? current?.imageProvider } : {}),
     ...(enabled && (update.imagePolicyVersion ?? current?.imagePolicyVersion) ? { imagePolicyVersion: update.imagePolicyVersion ?? current?.imagePolicyVersion } : {}),
   };
@@ -73,7 +62,6 @@ export const hasImageConsentGrant = (update: import('./types.js').AiConsentUpdat
 export const isAiConsentGrant = (update: import('./types.js').AiConsentUpdate): boolean => update.enabled === true
   || (update.homeProvider !== undefined && update.homeProvider !== null)
   || (update.dinnerProvider !== undefined && update.dinnerProvider !== null)
-  || (update.chatProvider !== undefined && update.chatProvider !== null)
   || update.imageProvider !== undefined
   || update.imagePolicyVersion !== undefined;
 
@@ -81,7 +69,7 @@ export const isAiConsentGrant = (update: import('./types.js').AiConsentUpdate): 
  * Extracts the current AI consent from a stored sync item.
  */
 export const currentConsentFromItem = (item: import('./types.js').StoredSyncItem | null): import('@ikuck/shared/contracts').AiConsent | null => (
-  item !== null && !item.deleted && isAiConsent(item.payload) ? item.payload : null
+  item !== null && !item.deleted ? parseAiConsent(item.payload) : null
 );
 
 /**
@@ -100,7 +88,7 @@ export const assertCurrentConsentRevision = (update: import('./types.js').AiCons
     throw new AiConsentRevisionRequiredError();
   }
   if (update.enabled === true && (update.homeProvider === undefined || update.homeProvider === null)
-    && (update.chatProvider === undefined || update.chatProvider === null) && !hasImageConsentGrant(update)) {
+    && !hasImageConsentGrant(update)) {
     throw new AiConsentRevisionRequiredError();
   }
   if (!isAiConsentGrant(update)) return;
