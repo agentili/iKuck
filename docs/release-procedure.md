@@ -2,15 +2,17 @@
 
 Questa procedura definisce il flusso completo per rilasciare una nuova versione di iKuck in produzione. È stata derivata dal rilascio della categorizzazione migliorata degli ingredienti in dispensa (feat/pantry-categorization).
 
+> I dettagli infrastrutturali reali (host, IP, utente SSH, percorsi server, hostname pubblico) non stanno nel repository: qui sono placeholder `<...>`; i valori veri vanno tenuti nelle note private dell'operatore, fuori dal repo.
+
 ## Prerequisiti
 
 - Branch di lavoro pulito su `main` (nessuna modifica non committata non relativa al rilascio).
 - Dipendenze installate: `npm ci --prefix frontend` e `npm ci --prefix backend`.
-- Accesso SSH come `hermes` a:
-  - Stage: `192.168.178.180` (Podman LXC, `~/.tools/podman-compose-1.3.0/bin/podman-compose`, `~/ikuck-staging/`).
-  - Produzione: `192.168.178.102` (checkout `iKuck-main-01558fe`, env `deploy/.env.standalone`).
-- Caddy produzione: `192.168.178.177` serve `https://94z8ppoemd4qoscr.myfritz.net:30443` → `192.168.178.102:8080`.
-- `APP_ORIGIN` `:30443` e `TRUST_PROXY` devono restare coerenti con l'IP del proxy.
+- Accesso SSH come `<utente-ssh>` a:
+  - Stage: `<host-stage>` (Podman LXC, binario `podman-compose` in `<percorso-tools-stage>`, checkout in `<percorso-checkout-stage>`).
+  - Produzione: `<host-produzione>` (checkout in `<percorso-checkout-produzione>`, env `deploy/.env.standalone`).
+- Caddy produzione: `<host-caddy>` serve `https://<hostname-pubblico>:<porta-pubblica>` → `<host-produzione>:8080`.
+- `APP_ORIGIN` (con la porta pubblica) e `TRUST_PROXY` devono restare coerenti con l'IP del proxy.
 - Se si tocca `GOOGLE_CLIENT_ID`, occorre ricreare il container API e ricostruire Caddy; l'origine esatta deve essere registrata come Authorized JavaScript origin in Google Cloud.
 
 ## Fasi
@@ -71,10 +73,10 @@ Se un passo fallisce: fermarsi, correggere, ricommettere e rientrare dalla Fase 
 
 Solo se la Fase 5 (CI verde) è andata a buon fine.
 
-1. Collegarsi in SSH come `hermes` a `192.168.178.180` (Podman LXC).
+1. Collegarsi in SSH come `<utente-ssh>` a `<host-stage>` (Podman LXC).
 2. Sullo stage, portarsi nel checkout di iKuck e verificare di essere sul branch di release corretto.
-3. Usare **podman** e **podman-compose** (non docker): `~/.tools/podman-compose-1.3.0/bin/podman-compose`.
-4. Deploy con `deploy/docker-compose.standalone.yml` (simula la produzione) e un env file dedicato allo stage (`~/ikuck-staging/config/staging.env` o equivalente), mai l'env di produzione.
+3. Usare **podman** e **podman-compose** (non docker), dal percorso tools dello stage.
+4. Deploy con `deploy/docker-compose.standalone.yml` (simula la produzione) e un env file dedicato allo stage (in `<percorso-checkout-stage>`, o equivalente), mai l'env di produzione.
 5. Usare un project name dedicato, porte e volumi unici per non collidere con altri ambienti.
 6. Verificare:
    - Build immagini API e Caddy senza errori.
@@ -100,9 +102,9 @@ Solo se la Fase 6 è andata a buon fine (stage verificato).
 
 1. Effettuare backup di PostgreSQL prima di qualsiasi modifica a Compose (`deploy/backup-postgres.sh`).
 2. Non usare mai `docker-compose down --volumes` su produzione.
-3. Deploy su `192.168.178.102` con `docker-compose.standalone.yml` e `deploy/.env.standalone`.
+3. Deploy su `<host-produzione>` con `docker-compose.standalone.yml` e `deploy/.env.standalone`.
 4. Ricreare container API e ricostruire Caddy se sono cambiati `GOOGLE_CLIENT_ID`, `VITE_BUILD_ID` o variabili di build.
-5. Verificare su `https://94z8ppoemd4qoscr.myfritz.net:30443`:
+5. Verificare su `https://<hostname-pubblico>:<porta-pubblica>`:
    - Servizio raggiungibile.
    - `/version.json` con versione e buildId corretti.
    - Funzionalità del rilascio operativa.
