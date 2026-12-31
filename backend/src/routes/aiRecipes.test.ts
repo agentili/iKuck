@@ -119,32 +119,26 @@ const saveRecipe = (app: ReturnType<typeof createApp>, recipe: unknown) => app.i
 });
 
 describe('AI recipe routes', () => {
-  it('grants only chat consent for the selected provider through the verified endpoint', async () => {
+  it('does not expose the removed chef-chat endpoint', async () => {
     const { app } = createAiApp();
-    const current = await app.inject({ method: 'GET', url: '/v1/ai-recipes/consent', headers });
-    const response = await app.inject({ method: 'PUT', url: '/v1/ai-recipes/consent', headers,
-      payload: { enabled: true, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1', expectedRevision: current.json().consent.updatedAt },
+    const response = await app.inject({
+      method: 'POST', url: '/v1/chef-chat', headers,
+      payload: { message: 'Ciao', history: [] },
     });
-    expect(response.statusCode).toBe(200);
-    expect(response.json().consent).toMatchObject({ enabled: true, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1' });
-    expect(response.json().consent).not.toHaveProperty('homeProvider');
-    expect(response.json().consent).not.toHaveProperty('dinnerProvider');
+    expect(response.statusCode).toBe(404);
     await app.close();
   });
 
-  it('rejects a chat grant combined with global revocation', async () => {
+  it('rejects a chef-chat consent grant and keeps Home consent working', async () => {
     const { app } = createAiApp();
-    const initial = await app.inject({ method: 'GET', url: '/v1/ai-recipes/consent', headers });
-    const granted = await app.inject({ method: 'PUT', url: '/v1/ai-recipes/consent', headers,
-      payload: { enabled: true, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1', expectedRevision: initial.json().consent.updatedAt },
+    const current = await app.inject({ method: 'GET', url: '/v1/ai-recipes/consent', headers });
+    const chatGrant = await app.inject({ method: 'PUT', url: '/v1/ai-recipes/consent', headers,
+      payload: { enabled: true, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1', expectedRevision: current.json().consent.updatedAt },
     });
-    expect(granted.statusCode).toBe(200);
-    const conflicting = await app.inject({ method: 'PUT', url: '/v1/ai-recipes/consent', headers,
-      payload: { enabled: false, chatProvider: 'openai', chatPolicyVersion: 'chef-chat-v1', expectedRevision: granted.json().consent.updatedAt },
-    });
-    expect(conflicting.statusCode).toBe(403);
-    const after = await app.inject({ method: 'GET', url: '/v1/ai-recipes/consent', headers });
-    expect(after.json().consent).toEqual(granted.json().consent);
+    expect(chatGrant.statusCode).toBe(400);
+    const granted = await consent(app, true);
+    expect(granted).toMatchObject({ enabled: true, homeProvider: 'openai' });
+    expect(granted).not.toHaveProperty('chatProvider');
     await app.close();
   });
 
@@ -179,7 +173,7 @@ describe('AI recipe routes', () => {
     await app.close();
   });
 
-  it('accepts the exact image-only consent request without creating Home, Dinner or chat grants', async () => {
+  it('accepts the exact image-only consent request without creating Home or Dinner grants', async () => {
     vi.stubEnv('RECIPE_IMAGES_ENABLED', 'true');
     vi.stubEnv('RECIPE_IMAGE_PROVIDER', 'openai');
     vi.stubEnv('RECIPE_IMAGE_MODEL', 'test-image');
@@ -208,7 +202,6 @@ describe('AI recipe routes', () => {
       });
       expect(granted.json().consent).not.toHaveProperty('homeProvider');
       expect(granted.json().consent).not.toHaveProperty('dinnerProvider');
-      expect(granted.json().consent).not.toHaveProperty('chatProvider');
       await expect(repository.readEntity('user-1', 'ai_consent', 'profile')).resolves.toMatchObject({
         payload: { enabled: true, imagePolicyVersion: 'recipe-images-v2', imageProvider: 'openai' },
       });

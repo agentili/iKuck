@@ -8,7 +8,7 @@ const formatToday = (): string => {
 };
 
 export const ChatView = () => (
-  <main id="main-content" className="chef-chat-page ik-chef-home mx-auto w-full max-w-2xl">
+  <main id="main-content" className="ik-chef-page ik-chef-home mx-auto w-full max-w-2xl">
     <header className="ik-chef-masthead px-4 pb-5 pt-8 sm:pt-12">
       <p className="ik-dateline">
         <time dateTime={localDateKey()}>{formatToday()}</time>

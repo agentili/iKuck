@@ -165,8 +165,6 @@ export interface AiConsentUpdate {
   enabled?: boolean;
   homeProvider?: AiRecipeProvider | null;
   dinnerProvider?: AiRecipeProvider | null;
-  chatProvider?: AiRecipeProvider | null;
-  chatPolicyVersion?: 'chef-chat-v1';
   imagePolicyVersion?: 'recipe-images-v1' | 'recipe-images-v2';
   imageProvider?: AiRecipeProvider;
   expectedRevision?: string;
@@ -174,8 +172,7 @@ export interface AiConsentUpdate {
 
 export type AiConsentDispatchRequirement =
   | { kind: 'home'; provider: AiRecipeProvider }
-  | { kind: 'dinner'; provider: AiRecipeProvider }
-  | { kind: 'chat'; provider: AiRecipeProvider; policyVersion: 'chef-chat-v1' };
+  | { kind: 'dinner'; provider: AiRecipeProvider };
 
 const HOUSE_SYNC_ENTITY_TYPES_SET: ReadonlySet<SyncMutation['entityType']> = new Set(HOUSE_SYNC_ENTITY_TYPES);
 

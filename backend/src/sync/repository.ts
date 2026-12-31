@@ -9,7 +9,7 @@ import { Buffer } from 'node:buffer';
 import { createHash, randomUUID } from 'node:crypto';
 import type { ApplicationDatabase } from '../db/client.js';
 import { dinnerConsumptionReceipts, houseMigrationPending, mealPlanMigrationConflicts, mealPlanMigrationQuarantines, mealPlanReceipts, mealPlanStates, processedSyncMutations, houseMemberships, houses, syncItems, users } from '../db/schema.js';
-import { isAiConsent } from '../ai/validation.js';
+import { isAiConsent, parseAiConsent } from '../ai/validation.js';
 import { isCookEvent } from '../activity/validation.js';
 import { isDietProfile } from '../diet/validation.js';
 import { isPantryLot } from '../pantry/validation.js';
@@ -217,8 +217,6 @@ export interface AiConsentUpdate {
   enabled?: boolean;
   homeProvider?: AiRecipeProvider | null;
   dinnerProvider?: AiRecipeProvider | null;
-  chatProvider?: AiRecipeProvider | null;
-  chatPolicyVersion?: 'chef-chat-v1';
   imagePolicyVersion?: 'recipe-images-v2';
   imageProvider?: AiRecipeProvider;
   expectedRevision?: string;
@@ -226,8 +224,7 @@ export interface AiConsentUpdate {
 
 export type AiConsentDispatchRequirement =
   | { kind: 'home'; provider: AiRecipeProvider }
-  | { kind: 'dinner'; provider: AiRecipeProvider }
-  | { kind: 'chat'; provider: AiRecipeProvider; policyVersion: 'chef-chat-v1' };
+  | { kind: 'dinner'; provider: AiRecipeProvider };
 
 const diaryAuthorId = (payload: unknown): string | null => {
   if (typeof payload !== 'object' || payload === null || !('authorId' in payload)) return null;
@@ -389,14 +386,10 @@ const applyAiConsentUpdate = (
 ): AiConsent => {
   const requestsHomeGrant = update.homeProvider !== undefined && update.homeProvider !== null;
   const requestsDinnerGrant = update.dinnerProvider !== undefined && update.dinnerProvider !== null;
-  const requestsChatGrant = update.chatProvider !== undefined && update.chatProvider !== null;
   if (requestsHomeGrant && update.enabled !== true && !current?.enabled) {
     throw new AiConsentRequiredError();
   }
   if (requestsDinnerGrant && (update.enabled === false || !current?.enabled)) {
-    throw new AiConsentRequiredError();
-  }
-  if (requestsChatGrant && (update.enabled === false || (update.enabled !== true && !current?.enabled) || update.chatPolicyVersion !== 'chef-chat-v1')) {
     throw new AiConsentRequiredError();
   }
 
@@ -407,18 +400,11 @@ const applyAiConsentUpdate = (
   const dinnerProvider = !enabled || update.dinnerProvider === null
     ? undefined
     : update.dinnerProvider ?? (current?.enabled ? current.dinnerProvider : undefined);
-  const chatProvider = !enabled || update.chatProvider === null
-    ? undefined
-    : update.chatProvider ?? (current?.enabled ? current.chatProvider : undefined);
-  const chatPolicyVersion = chatProvider === undefined ? undefined
-    : requestsChatGrant ? update.chatPolicyVersion : current?.chatPolicyVersion;
   return {
     enabled,
     updatedAt,
     ...(homeProvider === undefined ? {} : { homeProvider }),
     ...(dinnerProvider === undefined ? {} : { dinnerProvider }),
-    ...(chatProvider === undefined ? {} : { chatProvider }),
-    ...(chatPolicyVersion === undefined ? {} : { chatPolicyVersion }),
     ...(enabled && (update.imageProvider ?? current?.imageProvider) ? { imageProvider: update.imageProvider ?? current?.imageProvider } : {}),
     ...(enabled && (update.imagePolicyVersion ?? current?.imagePolicyVersion) ? { imagePolicyVersion: update.imagePolicyVersion ?? current?.imagePolicyVersion } : {}),
   };
@@ -432,12 +418,11 @@ const hasImageConsentGrant = (update: AiConsentUpdate): boolean => (
 const isAiConsentGrant = (update: AiConsentUpdate): boolean => update.enabled === true
   || (update.homeProvider !== undefined && update.homeProvider !== null)
   || (update.dinnerProvider !== undefined && update.dinnerProvider !== null)
-  || (update.chatProvider !== undefined && update.chatProvider !== null)
   || update.imageProvider !== undefined
   || update.imagePolicyVersion !== undefined;
 
 const currentConsentFromItem = (item: StoredSyncItem | null): AiConsent | null => (
-  item !== null && !item.deleted && isAiConsent(item.payload) ? item.payload : null
+  item !== null && !item.deleted ? parseAiConsent(item.payload) : null
 );
 
 const consentRevisionFromItem = (item: StoredSyncItem | null, current: AiConsent | null): string => (
@@ -450,7 +435,7 @@ const assertCurrentConsentRevision = (update: AiConsentUpdate, currentRevision: 
     throw new AiConsentRevisionRequiredError();
   }
   if (update.enabled === true && (update.homeProvider === undefined || update.homeProvider === null)
-    && (update.chatProvider === undefined || update.chatProvider === null) && !hasImageConsentGrant(update)) {
+    && !hasImageConsentGrant(update)) {
     throw new AiConsentRevisionRequiredError();
   }
   if (!isAiConsentGrant(update)) return;
@@ -858,8 +843,7 @@ const resolveOptions = (options: SyncRepositoryOptions): ResolvedSyncRepositoryO
 const prepareMutation = (mutation: SyncMutation, options: ResolvedSyncRepositoryOptions): PreparedMutation => {
   const validMutation = assertStoredSyncMutation(mutation);
   if (validMutation.entityType === 'ai_consent' && validMutation.operation === 'upsert'
-    && isAiConsent(validMutation.payload) && (validMutation.payload.dinnerProvider !== undefined
-      || validMutation.payload.chatProvider !== undefined)) {
+    && isAiConsent(validMutation.payload) && validMutation.payload.dinnerProvider !== undefined) {
     throw new AiConsentRequiredError();
   }
   const serverUpdatedAt = options.clock();
@@ -2249,11 +2233,10 @@ export const createDrizzleSyncRepository = (
           AND entity_type = 'ai_consent' AND entity_id = 'profile'
         LIMIT 1`;
       const row = rows[0] as { payload: unknown; deleted: boolean } | undefined;
-      const current = row !== undefined && !row.deleted && isAiConsent(row.payload) ? row.payload : null;
+      const current = row !== undefined && !row.deleted ? parseAiConsent(row.payload) : null;
       if (current === null || !current.enabled
         || (requirement.kind === 'home' && current.homeProvider !== requirement.provider)
-        || (requirement.kind === 'dinner' && current.dinnerProvider !== requirement.provider)
-        || (requirement.kind === 'chat' && (current.chatProvider !== requirement.provider || current.chatPolicyVersion !== requirement.policyVersion))) {
+        || (requirement.kind === 'dinner' && current.dinnerProvider !== requirement.provider)) {
         throw new AiConsentRequiredError();
       }
       return dispatch(current);

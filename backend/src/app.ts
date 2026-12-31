@@ -30,7 +30,6 @@ import { type RecipeRouteDependencies, registerRecipeRoutes } from './routes/rec
 import { type DietProfileRouteDependencies, registerDietProfileRoutes } from './routes/dietProfile.js';
 
 import { type AiRecipeRouteDependencies, registerAiRecipeRoutes } from './routes/aiRecipes.js';
-import { registerChefChatRoutes, type ChefChatDependencies } from './routes/chefChat.js';
 import { type HouseRouteDependencies, registerHouseRoutes } from './routes/house.js';
 import { type DinnerDiaryRecipeRouteDependencies, registerDinnerDiaryRecipeRoutes } from './routes/dinnerDiaryRecipes.js';
 import { type DinnerConsumptionRouteDependencies, registerDinnerConsumptionRoutes } from './routes/dinnerConsumption.js';
@@ -54,7 +53,6 @@ export interface ExtendedPlatformDependencies extends PlatformDependencies {
   dietProfile?: DietProfileRouteDependencies;
 
   aiRecipes?: AiRecipeRouteDependencies;
-  chefChat?: ChefChatDependencies;
   recipes?: RecipeRouteDependencies;
   push?: PushRouteDependencies;
   house?: HouseRouteDependencies;
@@ -197,18 +195,9 @@ export const createApp = (
     logController: options.logController ?? new LogController({ disableRequestLogging: shouldDisableRequestLogging }),
     ...(options.trustProxy === undefined ? {} : { trustProxy: options.trustProxy }),
   });
-  app.addHook('onRequest', async (request, reply) => {
-    if (request.url.split('?')[0] === '/v1/chef-chat') reply.header('cache-control', 'no-store');
-  });
   app.setErrorHandler((error, request, reply) => {
     if (reply.sent) return reply;
     const path = request.url.split('?')[0];
-    if (path === '/v1/chef-chat' && !(error instanceof AuthServiceError)) {
-      if (isClientError(error)) {
-        return reply.code(400).send({ code: 'invalid_payload', message: 'Request payload is invalid' });
-      }
-      return reply.code(503).send({ code: 'provider_unavailable', message: 'AI chat is unavailable' });
-    }
     if (path === '/v1/s2s/dinner-context') {
       reply.header('cache-control', 'no-store').header('vary', 'Authorization');
       if (dependencies.s2sDinnerContext?.isRequestExpired(request.raw)) {
@@ -229,7 +218,6 @@ export const createApp = (
   app.register(registerHealthRoute(dependencies));
   if (dependencies.auth !== undefined) {
     app.register(registerAuthRoutes(dependencies.auth));
-    app.register(registerChefChatRoutes(dependencies.chefChat ?? { authService: dependencies.auth.service, appOrigin: dependencies.auth.appOrigin }));
   }
   if (dependencies.push !== undefined) app.register(registerPushRoutes(dependencies.push));
   if (dependencies.profile !== undefined) app.register(registerProfileRoutes(dependencies.profile));

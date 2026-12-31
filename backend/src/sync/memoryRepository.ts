@@ -253,8 +253,7 @@ const pantrySnapshotFromStoredItems = (items: StoredSyncItem[]): DinnerConsumpti
 const prepareMutation = (mutation: SyncMutation, options: ResolvedSyncRepositoryOptions): { mutation: SyncMutation; serverUpdatedAt: Date } => {
   const validMutation = assertStoredSyncMutation(mutation);
   if (validMutation.entityType === 'ai_consent' && validMutation.operation === 'upsert'
-    && isAiConsent(validMutation.payload) && (validMutation.payload.dinnerProvider !== undefined
-      || validMutation.payload.chatProvider !== undefined)) {
+    && isAiConsent(validMutation.payload) && validMutation.payload.dinnerProvider !== undefined) {
     throw new AiConsentRequiredError();
   }
   const serverUpdatedAt = options.clock();
@@ -837,8 +836,7 @@ export const createMemorySyncRepository = (repositoryOptions: SyncRepositoryOpti
       const current = currentConsentFromItem(item);
       if (current === null || !current.enabled
         || (requirement.kind === 'home' && current.homeProvider !== requirement.provider)
-        || (requirement.kind === 'dinner' && current.dinnerProvider !== requirement.provider)
-        || (requirement.kind === 'chat' && (current.chatProvider !== requirement.provider || current.chatPolicyVersion !== requirement.policyVersion))) {
+        || (requirement.kind === 'dinner' && current.dinnerProvider !== requirement.provider)) {
         throw new AiConsentRequiredError();
       }
       return dispatch(current);
