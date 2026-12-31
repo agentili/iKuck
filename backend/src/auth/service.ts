@@ -157,6 +157,15 @@ const createSessionForUser = async (input: {
   };
 };
 
+const isUniqueViolation = (error: unknown): boolean => {
+  let current: unknown = error;
+  for (let depth = 0; depth < 4 && typeof current === 'object' && current !== null; depth += 1) {
+    if ('code' in current && (current as { code?: unknown }).code === '23505') return true;
+    current = 'cause' in current ? (current as { cause?: unknown }).cause : undefined;
+  }
+  return false;
+};
+
 const ensurePasswordLength = (password: string): void => {
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new AuthServiceError('password_too_short', 400, 'Password must contain at least 12 characters');
@@ -204,11 +213,27 @@ export const createAuthService = ({
     }
 
     const now = clock();
-    const user = await repository.createUser({
-      email: emailAddress,
-      passwordHash: await password.hash(rawPassword),
-      emailVerifiedAt: autoVerifyEmail ? now : undefined,
-    });
+    const passwordHash = await password.hash(rawPassword);
+    let user: UserRecord;
+    try {
+      user = await repository.createUser({
+        email: emailAddress,
+        passwordHash,
+        emailVerifiedAt: autoVerifyEmail ? now : undefined,
+      });
+    } catch (error) {
+      // Concurrent registration of the same email: the pre-check above is
+      // not atomic, so the unique index decides. Map that race to the same
+      // 409 as the pre-check instead of leaking a 500.
+      if (isUniqueViolation(error)) {
+        throw new AuthServiceError('email_already_registered', 409, 'Email is already registered');
+      }
+      const racedUser = await repository.findUserByEmail(emailAddress).catch(() => null);
+      if (racedUser !== null) {
+        throw new AuthServiceError('email_already_registered', 409, 'Email is already registered');
+      }
+      throw error;
+    }
     if (autoVerifyEmail) return { verificationRequired: false };
 
     const verificationToken = tokenFactory();
@@ -315,12 +340,23 @@ export const createAuthService = ({
       throw new AuthServiceError('google_account_already_linked', 409, 'Google account is already linked');
     }
     if (linkedIdentity === null) {
-      await repository.createExternalIdentity({
-        userId,
-        provider: 'google',
-        providerSubject: identity.subject,
-        providerEmail: normalizeEmail(identity.email),
-      });
+      try {
+        await repository.createExternalIdentity({
+          userId,
+          provider: 'google',
+          providerSubject: identity.subject,
+          providerEmail: normalizeEmail(identity.email),
+        });
+      } catch (error) {
+        // Concurrent link race: re-read the identity and answer
+        // deterministically instead of leaking a unique-violation 500.
+        const racedIdentity = await repository.findExternalIdentity('google', identity.subject);
+        if (racedIdentity !== null && racedIdentity.userId === userId) return;
+        if (racedIdentity !== null || isUniqueViolation(error)) {
+          throw new AuthServiceError('google_account_already_linked', 409, 'Google account is already linked');
+        }
+        throw error;
+      }
     }
   },
 

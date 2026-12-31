@@ -195,6 +195,15 @@ export const createApp = (
     logController: options.logController ?? new LogController({ disableRequestLogging: shouldDisableRequestLogging }),
     ...(options.trustProxy === undefined ? {} : { trustProxy: options.trustProxy }),
   });
+  // Authenticated/sensitive API responses must never be stored by caches.
+  // Per-route handlers may still override this (e.g. public catalog recipe
+  // image assets set their own Cache-Control after this hook runs).
+  app.addHook('onRequest', async (request, reply) => {
+    const path = request.url.split('?')[0];
+    if (path === '/v1' || path?.startsWith('/v1/')) {
+      reply.header('cache-control', 'no-store');
+    }
+  });
   app.setErrorHandler((error, request, reply) => {
     if (reply.sent) return reply;
     const path = request.url.split('?')[0];

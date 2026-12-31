@@ -262,4 +262,64 @@ describe('authentication routes', () => {
     expect(response.json()).toEqual({ code: 'csrf_failed', message: 'CSRF token is invalid' });
     expect(logout).not.toHaveBeenCalled();
   });
+
+  it('returns 401 instead of 500 for a malformed session cookie on a protected route', async () => {
+    const logout = vi.fn();
+    const malformedService = { authenticate: vi.fn(), logout } as unknown as AuthService;
+    const app = createApp({
+      ...probes,
+      auth: { service: malformedService, appOrigin: 'http://127.0.0.1:5173', secureCookies: false },
+    });
+    const response = await app.inject({
+      method: 'POST',
+      url: '/v1/auth/logout',
+      headers: { origin: 'http://127.0.0.1:5173', cookie: 'ikuck_session=%E0%A4%A', 'x-csrf-token': 'csrf-token' },
+    });
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual({ code: 'session_required', message: 'Authentication is required' });
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(malformedService.authenticate).not.toHaveBeenCalled();
+    expect(logout).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it('treats a malformed session cookie as unauthenticated and clears it on session restore', async () => {
+    const restoreSession = vi.fn();
+    const malformedService = { restoreSession } as unknown as AuthService;
+    const app = createApp({
+      ...probes,
+      auth: { service: malformedService, appOrigin: 'http://127.0.0.1:5173', secureCookies: false },
+    });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/v1/auth/session',
+      headers: { cookie: 'ikuck_session=%zz' },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ authenticated: false });
+    expect(response.headers['set-cookie']).toContain('ikuck_session=;');
+    expect(response.headers['set-cookie']).toContain('Max-Age=0');
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(restoreSession).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it('marks authenticated and error /v1 responses no-store but leaves healthz alone', async () => {
+    const app = createApp({
+      ...probes,
+      auth: { service, appOrigin: 'http://127.0.0.1:5173', secureCookies: false },
+    });
+    const login = await app.inject({
+      method: 'POST',
+      url: '/v1/auth/login',
+      payload: { email: 'user@example.com', password: 'password' },
+      headers: { origin: 'http://127.0.0.1:5173' },
+    });
+    expect(login.statusCode).toBe(200);
+    expect(login.headers['cache-control']).toBe('no-store');
+    const health = await app.inject({ method: 'GET', url: '/healthz' });
+    expect(health.statusCode).toBe(200);
+    expect(health.headers['cache-control']).toBeUndefined();
+    await app.close();
+  });
 });
