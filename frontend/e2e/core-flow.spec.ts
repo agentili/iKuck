@@ -7,8 +7,11 @@ import {
   openPantryInventory,
 } from './helpers/appMode';
 
-const waitForDietProfilePersistence = async (page: Page): Promise<void> => {
-  await page.waitForFunction(() => new Promise<boolean>((resolve) => {
+const waitForDietProfilePersistence = async (
+  page: Page,
+  expected: { diet?: string; fishExcluded?: boolean } = { fishExcluded: true },
+): Promise<void> => {
+  await page.waitForFunction((expectedProfile) => new Promise<boolean>((resolve) => {
     const request = indexedDB.open('ikuck-local-v2');
     request.onerror = () => resolve(false);
     request.onsuccess = () => {
@@ -27,8 +30,12 @@ const waitForDietProfilePersistence = async (page: Page): Promise<void> => {
             return;
           }
           try {
-            const profile = JSON.parse(value) as { profile?: { excludedAllergens?: unknown } };
-            resolve(Array.isArray(profile.profile?.excludedAllergens) && profile.profile.excludedAllergens.includes('fish'));
+            const profile = JSON.parse(value) as { profile?: { diet?: unknown; excludedAllergens?: unknown } };
+            const allergens = profile.profile?.excludedAllergens;
+            const dietMatches = expectedProfile.diet === undefined || profile.profile?.diet === expectedProfile.diet;
+            const fishMatches = expectedProfile.fishExcluded === undefined
+              || (Array.isArray(allergens) && allergens.includes('fish') === expectedProfile.fishExcluded);
+            resolve(dietMatches && fishMatches);
           } catch {
             resolve(false);
           }
@@ -38,7 +45,7 @@ const waitForDietProfilePersistence = async (page: Page): Promise<void> => {
         resolve(false);
       }
     };
-  }));
+  }), expected);
 };
 
 const waitForActivityPersistence = async (page: Page): Promise<void> => {
@@ -369,6 +376,10 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
     await page.getByText('Preferenze e scadenze', { exact: true }).click();
     await page.getByText('Filtri alimentari', { exact: true }).click();
     await page.getByLabel('Dieta').selectOption(value);
+    // searchInKitchen() navigates with a full page.goto: wait until the diet
+    // profile is committed to IndexedDB, otherwise hydration after reload may
+    // read the stale profile (CI flake, PR #115).
+    await waitForDietProfilePersistence(page, { diet: value });
   };
   await searchInKitchen();
   await expect(page.getByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
@@ -393,6 +404,7 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Escludi pesce').check();
+  await waitForDietProfilePersistence(page);
   await searchInKitchen();
   await expect(page.getByText('Pasta tonno e pomodoro')).toHaveCount(0);
 
@@ -401,6 +413,7 @@ test('diet and allergen filters block recipes and explain nutrition estimates', 
   await page.getByText('Preferenze e scadenze', { exact: true }).click();
   await page.getByText('Filtri alimentari', { exact: true }).click();
   await page.getByLabel('Escludi pesce').uncheck();
+  await waitForDietProfilePersistence(page, { fishExcluded: false });
   await searchInKitchen();
   await expect(page.getByRole('heading', { name: 'Pasta tonno e pomodoro' })).toBeVisible();
 });
