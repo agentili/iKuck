@@ -92,4 +92,33 @@ describe('Drizzle auth repository', () => {
     expect(update).toHaveBeenCalledWith(emailVerificationTokens);
     expect(transaction.select).not.toHaveBeenCalled();
   });
+
+  it('creates the profile row for a Google user in the same transaction', async () => {
+    const createdUser = {
+      id: 'google-user-2',
+      email: 'google2@example.com',
+      passwordHash: null,
+      emailVerifiedAt: new Date('2026-09-13T12:00:00.000Z'),
+    };
+    const values = vi.fn((input: unknown) => {
+      void input;
+      return { returning: vi.fn(async () => [createdUser]) };
+    });
+    const insert = vi.fn(() => ({ values }));
+    const transaction = { insert };
+    const database = {
+      transaction: vi.fn(async (callback: (value: typeof transaction) => Promise<unknown>) => callback(transaction)),
+    } as unknown as ApplicationDatabase['db'];
+    const repository = createDrizzleAuthRepository(database);
+    await expect(repository.createGoogleUser({
+      email: createdUser.email,
+      providerSubject: 'google-subject-2',
+      providerEmail: createdUser.email,
+      emailVerifiedAt: createdUser.emailVerifiedAt,
+    })).resolves.toMatchObject({ id: 'google-user-2' });
+    expect(insert).toHaveBeenCalledWith(users);
+    expect(insert).toHaveBeenCalledWith(accountIdentities);
+    expect(insert).toHaveBeenCalledWith(userProfiles);
+    expect(values).toHaveBeenCalledWith({ userId: 'google-user-2' });
+  });
 });

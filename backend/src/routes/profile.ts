@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
-import type { AuthService } from '../auth/service.js';
+import { AuthServiceError, type AuthService } from '../auth/service.js';
 import { clearSessionCookie, ensureCsrf, ensureSameOrigin, requireVerifiedSession } from './auth.js';
 import type { ProfileRepository } from '../profile/repository.js';
 
@@ -15,7 +15,7 @@ const profileSchema = z.object({ displayName: z.string().trim().max(80).nullable
 
 const parseProfile = (body: unknown): { displayName: string | null } => {
   const result = profileSchema.safeParse(body);
-  if (!result.success) throw new Error('Invalid profile payload');
+  if (!result.success) throw new AuthServiceError('invalid_payload', 400, 'Profile payload is invalid');
   return result.data;
 };
 
