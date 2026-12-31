@@ -71,4 +71,37 @@ describe('profile routes', () => {
     }
     await app.close();
   });
+
+  it('returns 400 with a snake_case code for an invalid profile payload', async () => {
+    const app = createApp({
+      database: { ping: async () => undefined },
+      cache: { ping: async () => undefined },
+      profile: { repository: createMemoryProfileRepository(), authService: sessionService, appOrigin: 'http://127.0.0.1:5173', secureCookies: false },
+    });
+    const headers = { cookie: 'ikuck_session=session-token', origin: 'http://127.0.0.1:5173', 'x-csrf-token': 'csrf-token' };
+    for (const payload of [{}, { displayName: 42 }, { displayName: 'x'.repeat(81) }, null]) {
+      const response = await app.inject({ method: 'PATCH', url: '/v1/profile', payload: payload as never, headers });
+      expect(response.statusCode, JSON.stringify(payload)).toBe(400);
+      expect(response.json()).toMatchObject({ code: 'invalid_payload' });
+      expect(response.headers['cache-control']).toBe('no-store');
+    }
+    await app.close();
+  });
+
+  it('returns a non-null empty profile for a user without a profile row (e.g. Google sign-up)', async () => {
+    const app = createApp({
+      database: { ping: async () => undefined },
+      cache: { ping: async () => undefined },
+      profile: { repository: createMemoryProfileRepository(), authService: sessionService, appOrigin: 'http://127.0.0.1:5173', secureCookies: false },
+    });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/v1/profile',
+      headers: { cookie: 'ikuck_session=session-token' },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json().profile).toMatchObject({ displayName: null });
+    expect(response.headers['cache-control']).toBe('no-store');
+    await app.close();
+  });
 });

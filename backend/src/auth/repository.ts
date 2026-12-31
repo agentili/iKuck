@@ -75,6 +75,9 @@ export const createDrizzleAuthRepository = (database: ApplicationDatabase['db'])
       providerSubject,
       providerEmail,
     });
+    // Same invariant as createUser: every account owns a profile row, so
+    // GET /v1/profile never returns a null profile for Google sign-ups.
+    await transaction.insert(userProfiles).values({ userId: user.id });
     return toUserRecord(user);
   }),
 

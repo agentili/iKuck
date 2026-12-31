@@ -227,4 +227,64 @@ describe('authentication service', () => {
     await expect(service.resetPassword({ token: 'reset-token', password: 'a long enough password' }))
       .rejects.toMatchObject({ code: 'invalid_token', status: 400 });
   });
+
+  it('maps a concurrent register race (unique violation) to 409 email_already_registered', async () => {
+    const uniqueViolation = Object.assign(new Error('duplicate key value violates unique constraint "users_email_unique"'), { code: '23505' });
+    const service = createAuthService({
+      repository: repositoryWith({
+        findUserByEmail: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(user),
+        createUser: vi.fn().mockRejectedValue(uniqueViolation),
+      }),
+      email,
+      appOrigin: 'http://127.0.0.1:5173',
+      password: { hash: vi.fn().mockResolvedValue('new-hash'), verify: vi.fn() },
+    });
+    await expect(service.register({ email: 'user@example.com', password: 'a long enough password' }))
+      .rejects.toMatchObject({ code: 'email_already_registered', status: 409 });
+  });
+
+  it('does not mask a non-unique register failure as a conflict', async () => {
+    const failure = new Error('database unavailable');
+    const service = createAuthService({
+      repository: repositoryWith({
+        findUserByEmail: vi.fn().mockResolvedValue(null),
+        createUser: vi.fn().mockRejectedValue(failure),
+      }),
+      email,
+      appOrigin: 'http://127.0.0.1:5173',
+      password: { hash: vi.fn().mockResolvedValue('new-hash'), verify: vi.fn() },
+    });
+    await expect(service.register({ email: 'new@example.com', password: 'a long enough password' }))
+      .rejects.toBe(failure);
+  });
+
+  it('maps a concurrent Google link race to 409 instead of leaking a unique violation', async () => {
+    const uniqueViolation = Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' });
+    const service = createAuthService({
+      repository: repositoryWith({
+        findUserById: vi.fn().mockResolvedValue({ ...user, emailVerifiedAt: new Date() }),
+        findExternalIdentity: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ userId: 'other-user' }),
+        createExternalIdentity: vi.fn().mockRejectedValue(uniqueViolation),
+      }),
+      email,
+      appOrigin: 'http://127.0.0.1:5173',
+    });
+    await expect(service.linkGoogle('user-1', { subject: 'google-subject-1', email: 'user@example.com', emailVerified: true }))
+      .rejects.toMatchObject({ code: 'google_account_already_linked', status: 409 });
+  });
+
+  it('treats a concurrent Google link for the same user as already linked (idempotent)', async () => {
+    const uniqueViolation = Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' });
+    const service = createAuthService({
+      repository: repositoryWith({
+        findUserById: vi.fn().mockResolvedValue({ ...user, emailVerifiedAt: new Date() }),
+        findExternalIdentity: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ userId: 'user-1' }),
+        createExternalIdentity: vi.fn().mockRejectedValue(uniqueViolation),
+      }),
+      email,
+      appOrigin: 'http://127.0.0.1:5173',
+    });
+    await expect(service.linkGoogle('user-1', { subject: 'google-subject-1', email: 'user@example.com', emailVerified: true }))
+      .resolves.toBeUndefined();
+  });
 });

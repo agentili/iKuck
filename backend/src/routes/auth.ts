@@ -36,8 +36,17 @@ const readCookie = (header: string | undefined, name: string): string | null => 
   if (header === undefined) return null;
   const entry = header.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
   if (entry === undefined) return null;
-  return decodeURIComponent(entry.slice(name.length + 1));
+  try {
+    return decodeURIComponent(entry.slice(name.length + 1));
+  } catch {
+    // Malformed percent-encoding: treat as no valid session (401 on
+    // protected routes) instead of leaking a 500 URIError.
+    return null;
+  }
 };
+
+const hasCookie = (header: string | undefined, name: string): boolean =>
+  header !== undefined && header.split(';').some((part) => part.trim().startsWith(`${name}=`));
 
 const sessionCookie = (token: string, secure: boolean): string => [
   `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
@@ -178,7 +187,13 @@ export const registerAuthRoutes = ({ service, google, appOrigin, secureCookies, 
 
   app.get('/v1/auth/session', async (request, reply) => {
     const token = readCookie(request.headers.cookie, SESSION_COOKIE_NAME);
-    if (token === null) return { authenticated: false };
+    if (token === null) {
+      // A present but malformed cookie is cleared so the client self-heals.
+      if (hasCookie(request.headers.cookie, SESSION_COOKIE_NAME)) {
+        reply.header('set-cookie', clearSessionCookie(secureCookies));
+      }
+      return { authenticated: false };
+    }
     const result = await service.restoreSession(token);
     if (result === null) {
       reply.header('set-cookie', clearSessionCookie(secureCookies));

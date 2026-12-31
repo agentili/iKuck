@@ -29,7 +29,15 @@ export interface ProfileRepository {
 export const createMemoryProfileRepository = (): ProfileRepository => {
   const profiles = new Map<string, ProfileRecord>();
   return {
-    getProfile: async (userId) => profiles.get(userId) ?? null,
+    getProfile: async (userId) => {
+      // Mirror the Drizzle repository: a missing row (e.g. legacy Google
+      // sign-up) self-heals to an empty profile instead of returning null.
+      const existing = profiles.get(userId);
+      if (existing !== undefined) return existing;
+      const created = { displayName: null, updatedAt: new Date() };
+      profiles.set(userId, created);
+      return created;
+    },
     updateProfile: async (userId, displayName) => {
       const profile = { displayName, updatedAt: new Date() };
       profiles.set(userId, profile);
@@ -52,11 +60,32 @@ export const createDrizzleProfileRepository = (
   sync: SyncRepository,
 ): ProfileRepository => {
   const getProfile = async (userId: string): Promise<ProfileRecord | null> => {
-    const [profile] = await database.select({
-      displayName: userProfiles.displayName,
-      updatedAt: userProfiles.updatedAt,
-    }).from(userProfiles).where(eq(userProfiles.userId, userId)).limit(1);
-    return profile ?? null;
+    const selectProfile = async (): Promise<ProfileRecord | undefined> => {
+      const [profile] = await database.select({
+        displayName: userProfiles.displayName,
+        updatedAt: userProfiles.updatedAt,
+      }).from(userProfiles).where(eq(userProfiles.userId, userId)).limit(1);
+      return profile;
+    };
+    const existing = await selectProfile();
+    if (existing !== undefined) return existing;
+    // Self-heal accounts created without a profile row (legacy Google
+    // sign-ups): clients expect a non-null profile object.
+    try {
+      await database.insert(userProfiles).values({ userId })
+        .onConflictDoNothing({ target: userProfiles.userId });
+    } catch (error) {
+      // Account deleted between session check and here: no profile to heal.
+      const code = typeof error === 'object' && error !== null && 'code' in error
+        ? (error as { code?: unknown }).code : undefined;
+      const cause = typeof error === 'object' && error !== null && 'cause' in error
+        ? (error as { cause?: unknown }).cause : undefined;
+      const causeCode = typeof cause === 'object' && cause !== null && 'code' in cause
+        ? (cause as { code?: unknown }).code : undefined;
+      if (code !== '23503' && causeCode !== '23503') throw error;
+      return null;
+    }
+    return (await selectProfile()) ?? null;
   };
 
   const updateProfile = async (userId: string, displayName: string | null): Promise<ProfileRecord> => {
@@ -76,7 +105,7 @@ export const createDrizzleProfileRepository = (
       email: users.email,
       emailVerifiedAt: users.emailVerifiedAt,
     }).from(users).where(eq(users.id, userId)).limit(1);
-    if (user === undefined || user.emailVerifiedAt === null) throw new Error('Account not found');
+    if (user === undefined || user.emailVerifiedAt === null) throw new AuthServiceError('session_required', 401, 'Authentication is required');
     const changes = await sync.readAll(userId);
     return {
       account: {
